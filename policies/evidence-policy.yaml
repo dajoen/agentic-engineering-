@@ -1,0 +1,37 @@
+# Policy: "No Evidence, No Done"
+# Bepaalt per taaktype welke bewijsstukken aanwezig, succesvol (status=PASS)
+# en niet ouder dan max_age_minutes moeten zijn alvorens een agent mag stoppen.
+
+version: "1.0"
+max_age_minutes: 60
+
+task_policies:
+  story_execution:
+    description: "Uitvoeren van een Jira story (code + K8s + tests + build)"
+    required_evidence:
+      - jira_story_read
+      - lint_passed
+      - tests_passed
+      - k8s_manifest_validated
+      - bamboo_status_checked
+      - jira_comment_posted
+
+  code_review:
+    description: "Reviewen van Python code en Kubernetes manifests"
+    required_evidence:
+      - lint_passed
+      - tests_passed
+      - k8s_manifest_validated
+
+  story_writing:
+    description: "Schrijven van een goed onderbouwde Jira story"
+    required_evidence:
+      - confluence_checked
+      - jira_story_created
+
+  platform_deploy:
+    description: "Inspectie en deployment-validatie op Rancher/Kubernetes & Bamboo"
+    required_evidence:
+      - rancher_cluster_inspected
+      - k8s_manifest_validated
+      - bamboo_status_checked

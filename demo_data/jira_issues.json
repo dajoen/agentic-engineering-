@@ -1,0 +1,20 @@
+{
+  "issues": {
+    "DEVOPS-142": {
+      "key": "DEVOPS-142",
+      "summary": "Voeg /healthz en /readyz endpoints + K8s probes toe aan deploy-guard-api",
+      "status": "In Progress",
+      "priority": "High",
+      "description": "De deploy-guard-api pod herstart zonder zichtbare oorzaak bij uitrol op Rancher cluster c-m-prod01. Volg Confluence ADR-301: voeg /healthz en /readyz toe, valideer het K8s manifest en borg met unit tests.",
+      "acceptance_criteria": [
+        "GET /healthz retourneert HTTP 200 met {'status': 'alive'}",
+        "GET /readyz retourneert HTTP 200 als dependencies gereed zijn, anders HTTP 503",
+        "k8s/deployment.yaml bevat livenessProbe, readinessProbe, resource limits en runAsNonRoot: true",
+        "Python linting en unit tests slagen met 0 fouten",
+        "Jira ticket bijgewerkt met bewijs-samenvatting"
+      ],
+      "confluence_ref": "CONF-301",
+      "comments": []
+    }
+  }
+}

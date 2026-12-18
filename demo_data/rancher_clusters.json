@@ -1,0 +1,27 @@
+{
+  "clusters": [
+    {
+      "id": "c-m-acc01",
+      "name": "aks-acceptatie-eu",
+      "state": "active",
+      "k8s_version": "v1.31.2"
+    },
+    {
+      "id": "c-m-prod01",
+      "name": "rke2-productie-nl",
+      "state": "active",
+      "k8s_version": "v1.31.2"
+    }
+  ],
+  "workloads": [
+    {
+      "name": "deploy-guard-api",
+      "namespace": "payments",
+      "cluster": "rke2-productie-nl",
+      "replicas_ready": "2/2",
+      "image": "registry.intern.bedrijf.nl/devops/deploy-guard-api:1.4.2",
+      "probes_configured": true,
+      "restarts_24h": 0
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "plans": {
+    "DEVOPS-SVC": {
+      "latest_build": "DEVOPS-SVC-88",
+      "state": "Successful",
+      "duration_sec": 74,
+      "branch": "main",
+      "failed_stage": null
+    },
+    "DEVOPS-LEGACY": {
+      "latest_build": "DEVOPS-LEGACY-41",
+      "state": "Failed",
+      "duration_sec": 192,
+      "branch": "feature/probes",
+      "failed_stage": "K8s Manifest Check"
+    }
+  },
+  "build_logs": {
+    "DEVOPS-SVC-88": [
+      "[INFO] Starting Bamboo build DEVOPS-SVC-88",
+      "[INFO] Running python lint... OK",
+      "[INFO] Running unit tests... 4 passed",
+      "[INFO] Validating Kubernetes manifests... OK",
+      "[INFO] Build finished: Successful"
+    ],
+    "DEVOPS-LEGACY-41": [
+      "[INFO] Starting Bamboo build DEVOPS-LEGACY-41",
+      "[INFO] Pulling python:3.12-slim...",
+      "[INFO] Installing dependencies (line 1..850 omitted in demo)...",
+      "[ERROR] k8s/deployment.yaml: readinessProbe missing (ADR-301 violation)",
+      "[ERROR] k8s/deployment.yaml: container image uses ':latest' tag",
+      "[FAIL] Stage 'K8s Manifest Check' exited with code 1"
+    ]
+  }
+}

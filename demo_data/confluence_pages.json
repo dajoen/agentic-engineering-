@@ -1,0 +1,11 @@
+{
+  "pages": {
+    "CONF-301": {
+      "id": "CONF-301",
+      "space": "DEVOPS",
+      "title": "ADR-301: Kubernetes Probes, Resource Limits & Security Baseline",
+      "summary": "Elke productie-workload op Rancher moet /healthz, /readyz, limits/requests en runAsNonRoot hebben.",
+      "content": "Standaard voor alle Kubernetes deployments op Rancher:\n1. Implementeer /healthz (liveness) en /readyz (readiness).\n2. Configureer resources.requests en resources.limits.\n3. Zet securityContext.runAsNonRoot: true.\n4. Gebruik nooit ':latest' als container image tag."
+    }
+  }
+}
