@@ -233,6 +233,30 @@ class TestMcpServer(unittest.TestCase):
         )
         self.assertTrue(bool_run["result"]["isError"])
 
+        for bad_task_type in (False, 0, [], {}, None, "", "   "):
+            bad_gate = self._call_isolated(
+                {
+                    "jsonrpc": "2.0",
+                    "id": 120,
+                    "method": "tools/call",
+                    "params": {"name": "verify_evidence_gate", "arguments": {"task_type": bad_task_type}},
+                }
+            )
+            self.assertTrue(bad_gate["result"]["isError"], f"Expected error for task_type={bad_task_type!r}")
+            self.assertIn("'task_type' must be a non-empty string", bad_gate["result"]["content"][0]["text"])
+
+        with mock.patch.object(mcp_server, "verify", return_value=(0, {"status": "PASS"})) as m_verify:
+            default_gate = mcp_server.handle_message(
+                {
+                    "jsonrpc": "2.0",
+                    "id": 121,
+                    "method": "tools/call",
+                    "params": {"name": "verify_evidence_gate", "arguments": {}},
+                }
+            )
+            self.assertFalse(default_gate["result"]["isError"])
+            m_verify.assert_called_once_with("github_story_execution")
+
         non_obj = mcp_server.handle_message([1, 2, 3])
         self.assertEqual(non_obj["error"]["code"], -32600)
 

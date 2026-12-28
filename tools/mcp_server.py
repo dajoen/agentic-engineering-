@@ -199,9 +199,12 @@ def _call_tool(name: str, arguments: dict) -> tuple[dict, bool]:
         )
 
     if name == "verify_evidence_gate":
-        task_type = arguments.get("task_type") or "github_story_execution"
-        if not isinstance(task_type, str):
-            return {"error": "'task_type' must be a string"}, True
+        if "task_type" not in arguments:
+            task_type = "github_story_execution"
+        else:
+            task_type = arguments["task_type"]
+            if not isinstance(task_type, str) or not task_type.strip():
+                return {"error": "'task_type' must be a non-empty string"}, True
         code, report = verify(task_type)
         return report, code != 0
 
