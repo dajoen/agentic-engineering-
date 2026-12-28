@@ -233,6 +233,30 @@ class TestMcpServer(unittest.TestCase):
         )
         self.assertTrue(bool_run["result"]["isError"])
 
+        with mock.patch.dict(os.environ, {"DEMO_MODE": "false"}, clear=False):
+            for bad_repo in (123, True, None, "", "   "):
+                bad_issue_repo = mcp_server.handle_message(
+                    {
+                        "jsonrpc": "2.0",
+                        "id": 122,
+                        "method": "tools/call",
+                        "params": {"name": "get_github_issue", "arguments": {"number": 2, "repo": bad_repo}},
+                    }
+                )
+                self.assertTrue(bad_issue_repo["result"]["isError"])
+                self.assertIn("'repo' must be a non-empty string", bad_issue_repo["result"]["content"][0]["text"])
+
+                bad_logs_repo = mcp_server.handle_message(
+                    {
+                        "jsonrpc": "2.0",
+                        "id": 123,
+                        "method": "tools/call",
+                        "params": {"name": "get_ci_error_logs", "arguments": {"run_id": 1, "repo": bad_repo}},
+                    }
+                )
+                self.assertTrue(bad_logs_repo["result"]["isError"])
+                self.assertIn("'repo' must be a non-empty string", bad_logs_repo["result"]["content"][0]["text"])
+
         for bad_task_type in (False, 0, [], {}, None, "", "   "):
             bad_gate = self._call_isolated(
                 {

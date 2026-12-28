@@ -96,6 +96,15 @@ def _is_strict_int(value) -> bool:
     return isinstance(value, int) and not isinstance(value, bool)
 
 
+def _validate_optional_repo(arguments: dict) -> tuple[str | None, str | None]:
+    if "repo" not in arguments:
+        return None, None
+    repo = arguments["repo"]
+    if not isinstance(repo, str) or not repo.strip():
+        return None, "'repo' must be a non-empty string"
+    return repo.strip(), None
+
+
 _ALLOWED_MANIFEST_SUFFIXES = {".yaml", ".yml"}
 
 
@@ -144,9 +153,12 @@ def _call_tool(name: str, arguments: dict) -> tuple[dict, bool]:
         number = arguments.get("number")
         if not _is_strict_int(number) or number <= 0:
             return {"error": "'number' must be a positive integer"}, True
+        repo, repo_error = _validate_optional_repo(arguments)
+        if repo_error is not None:
+            return {"error": repo_error}, True
         return _capture_cli_json(
             github_issues_cli.cmd_get,
-            SimpleNamespace(number=number, repo=arguments.get("repo")),
+            SimpleNamespace(number=number, repo=repo),
         )
 
     if name == "read_adr":
@@ -193,9 +205,12 @@ def _call_tool(name: str, arguments: dict) -> tuple[dict, bool]:
         errors_only = arguments.get("errors_only", True)
         if not isinstance(errors_only, bool):
             return {"error": "'errors_only' must be a boolean"}, True
+        repo, repo_error = _validate_optional_repo(arguments)
+        if repo_error is not None:
+            return {"error": repo_error}, True
         return _capture_cli_json(
             github_actions_cli.cmd_logs,
-            SimpleNamespace(run_id=run_id, errors_only=errors_only, repo=arguments.get("repo")),
+            SimpleNamespace(run_id=run_id, errors_only=errors_only, repo=repo),
         )
 
     if name == "verify_evidence_gate":
