@@ -39,21 +39,30 @@ Een lichtgewicht, productiegericht AI-framework voor DevOps Engineers die werken
 
 ## Snelstart (Zero Dependencies — Python 3.10+)
 
-### 1. Live Podium-Demo draaien (werkt 100% offline in `DEMO_MODE=true`)
+### 1. Live Podium-Demo draaien (GitHub-native, zonder Atlassian nodig!)
+**100% offline (`DEMO_MODE=true`):**
+```bash
+python3 demo_runner_github.py
+```
+**Live tegen echte GitHub Issues & GitHub Actions (via `gh` CLI):**
+```bash
+python3 demo_runner_github.py --live --issue 2
+```
+**Liever de Enterprise/Atlassian-referentie (Jira + Bamboo + Confluence + Rancher, offline)?**
 ```bash
 python3 demo_runner.py
 ```
 
 ### 2. Losse tools en policy gate testen
 ```bash
-# Test een kapot Kubernetes manifest (faalt op ADR-301)
-python3 tools/quality_cli.py validate-k8s --file k8s/deployment-broken-demo.yaml
+# Test een kapot Kubernetes manifest (faalt deterministisch op ADR-301)
+python3 tools/quality_cli.py validate-k8s --file k8s/deployment-broken-demo.yaml --no-evidence
 
 # Test het goede Kubernetes manifest (PASS)
 python3 tools/quality_cli.py validate-k8s --file k8s/deployment.yaml
 
-# Bekijk compacte foutregels uit een gefaalde Bamboo build
-python3 tools/bamboo_cli.py logs --build DEVOPS-LEGACY-41 --errors-only
+# Bekijk compacte foutregels uit een gefaalde GitHub Actions run
+python3 tools/github_actions_cli.py logs --run-id 52291855600 --errors-only
 ```
 
 ### 3. Overschakelen naar echte interne systemen
@@ -70,8 +79,7 @@ bash scripts/push_to_github.sh
 ```
 
 ## Ondersteunde DevOps Workflows
-- **Jira**: Stories ophalen, schrijven, updaten en bewijs-comments plaatsen
-- **Bamboo**: Buildstatus opvragen, compacte foutlogs filteren, builds triggeren
-- **Confluence**: Runbooks en ADR's doorzoeken, lezen en bijwerken
-- **Rancher & Kubernetes**: Clusters en workloads inspecteren, manifests valideren
-- **Kwaliteit & Review**: Python linten, unit tests draaien, code & K8s reviewen
+- **GitHub-native (direct demo-baar zonder Atlassian)**: GitHub Issues (`github_issues_cli.py`), GitHub Actions (`github_actions_cli.py`), lokale ADR's in Git (`docs_cli.py`) én CI PR Gate (`.github/workflows/ci.yml`)
+- **Enterprise / Atlassian**: Jira (`jira_cli.py`), Bamboo (`bamboo_cli.py`), Confluence (`confluence_cli.py`)
+- **Rancher & Kubernetes**: Clusters, workloads en pods inspecteren (`rancher_k8s_cli.py`), gestructureerde YAML manifest-validatie (`quality_cli.py`)
+- **Kwaliteit & Review**: Python linten, unit tests draaien, workspace-gekoppelde Evidence Policy Gate (`hooks/verify_evidence.py`)

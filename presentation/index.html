@@ -1493,16 +1493,16 @@
             <div class="code-window">
               <div class="code-header">
                 <div class="code-dots"><span></span><span></span><span></span></div>
-                <span>Token-filtering: bamboo_cli.py --errors-only</span>
+                <span>Token-filtering: github_actions_cli.py --errors-only</span>
               </div>
-              <pre style="font-size:12px; line-height:1.42; padding:12px 15px;"><span class="tok-cmd">$ python3 tools/bamboo_cli.py logs --build DEVOPS-LEGACY-41 --errors-only</span>
+              <pre style="font-size:12px; line-height:1.42; padding:12px 15px;"><span class="tok-cmd">$ python3 tools/github_actions_cli.py logs --run-id 52291855600 --errors-only</span>
 {
-  <span class="tok-key">"build"</span>: <span class="tok-str">"DEVOPS-LEGACY-41"</span>,
+  <span class="tok-key">"run_id"</span>: 52291855600,
   <span class="tok-key">"returned_lines_count"</span>: 3,
   <span class="tok-key">"lines"</span>: [
-    <span class="tok-err">"[ERROR] readinessProbe missing (ADR-301)"</span>,
-    <span class="tok-err">"[ERROR] container image uses ':latest' tag"</span>,
-    <span class="tok-err">"[FAIL] Stage 'K8s Manifest Check' exited 1"</span>
+    <span class="tok-err">"[ERROR] k8s/deployment.yaml: readinessProbe ontbreekt (ADR-301)"</span>,
+    <span class="tok-err">"[ERROR] k8s/deployment.yaml: image gebruikt ':latest'"</span>,
+    <span class="tok-err">"[FAIL] Evidence Policy Gate BLOCKED (exit code 2)"</span>
   ]
 }</pre>
             </div>
@@ -1699,7 +1699,7 @@
       <!-- SLIDE 11: LIVE DEMO INTERMEZZO (YELLOW IMPACT SLIDE)      -->
       <!-- ========================================================= -->
       <section class="slide theme-yellow" data-title="Live Demo Time!" data-time="~5 min"
-        data-notes="Tijd voor de live demo! Schakel nu over naar je terminal (lettertype 16-18pt) en draai `python3 demo_runner.py`. Loop de 3 stappen hardop mee: (1) Rood/BLOCKED zonder bewijs, (2) Lokale CLI's verzamelen 6 bewijsstukken voor DEVOPS-142 zonder MCP, (3) Groen/PASS. Heb je nog 60 seconden over? Draai de twee bonuscommando's (kapot K8s manifest & Bamboo --errors-only). Tip: mocht je terminal ooit haperen, klik dan op 'BACKUP TERMINAL SIMULATIE' op deze slide!">
+        data-notes="Tijd voor de live demo! Schakel over naar je terminal (lettertype 16-18pt) en draai `python3 demo_runner_github.py` (100% offline) of `python3 demo_runner_github.py --live --issue 2` (echt live op GitHub zonder Atlassian!). Loop de 3 stappen hardop mee: (1) Rood/BLOCKED zonder bewijs, (2) Lokale CLI's verzamelen 7 bewijsstukken via GitHub Issues, lokale ADR-301, lint, unittest, K8s-check & GitHub Actions — nul MCP, (3) Groen/PASS. Laat daarna evt. de broken K8s validator, GitHub Actions --errors-only en de live GitHub Actions PR Evidence Gate zien. Mocht je terminal ooit haperen: klik op 'BACKUP TERMINAL SIMULATIE'!">
         <div class="top-stripe"></div>
 
         <div class="slide-header">
@@ -1707,34 +1707,34 @@
             <div class="kicker">06 // TALK IS CHEAP, SHOW ME THE TERMINAL</div>
             <h2 style="font-size:64px; color:#0B0B0C;">LIVE DEMO TIME ⚡</h2>
           </div>
-          <span class="tag" style="background:#0B0B0C; color:#FFE000; padding:6px 14px; font-size:13px;">100% OFFLINE • DEMO_MODE=true</span>
+          <span class="tag" style="background:#0B0B0C; color:#FFE000; padding:6px 14px; font-size:13px;">GITHUB-NATIVE • OFFLINE OF LIVE</span>
         </div>
 
         <div class="grid-3" style="margin-top:4px;">
           <div style="background:#0B0B0C; color:#FFF; border-radius:8px; padding:22px; display:flex; flex-direction:column; gap:10px;">
             <span class="tag tag-red" style="align-self:flex-start;">STAP 1 // ROOD (EXIT 2)</span>
             <h3 style="color:#FFF;">Stoppen Zonder Bewijs</h3>
-            <p style="font-size:15px; color:#D4D4D8; line-height:1.5;">De agent wil afronden. <code>verify_evidence.py</code> grijpt direct in met <strong>BLOCKED</strong> en meldt 6 ontbrekende checks.</p>
+            <p style="font-size:15px; color:#D4D4D8; line-height:1.5;">De agent wil afronden. <code>verify_evidence.py</code> grijpt direct in met <strong>BLOCKED</strong> en meldt 7 ontbrekende checks.</p>
           </div>
 
           <div style="background:#0B0B0C; color:#FFF; border-radius:8px; padding:22px; display:flex; flex-direction:column; gap:10px;">
-            <span class="tag tag-cyan" style="align-self:flex-start;">STAP 2 // LOKALE CLI'S</span>
-            <h3 style="color:#FFF;">DEVOPS-142 Uitvoeren</h3>
-            <p style="font-size:15px; color:#D4D4D8; line-height:1.5;">Jira, Confluence ADR-301, Rancher, Lint, Unittest, K8s-check &amp; Bamboo draaien lokaal — <strong>nul MCP</strong>, compacte JSON.</p>
+            <span class="tag tag-cyan" style="align-self:flex-start;">STAP 2 // GITHUB + LOKALE CLI'S</span>
+            <h3 style="color:#FFF;">Issue Uitvoeren (No MCP)</h3>
+            <p style="font-size:15px; color:#D4D4D8; line-height:1.5;">GitHub Issue, Git <code>ADR-301</code>, Lint, Unittest, K8s-check &amp; GitHub Actions draaien lokaal — <strong>zonder Atlassian &amp; nul MCP</strong>.</p>
           </div>
 
           <div style="background:#0B0B0C; color:#FFF; border-radius:8px; padding:22px; display:flex; flex-direction:column; gap:10px;">
             <span class="tag tag-green" style="align-self:flex-start;">STAP 3 // GROEN (EXIT 0)</span>
             <h3 style="color:#FFF;">Policy Gate PASS</h3>
-            <p style="font-size:15px; color:#D4D4D8; line-height:1.5;">De stop-hook her-evalueert <code>.evidence/evidence_log.jsonl</code>, ziet 6/6 verse PASS-checks en geeft groen licht.</p>
+            <p style="font-size:15px; color:#D4D4D8; line-height:1.5;">De stop-hook her-evalueert <code>.evidence/evidence_log.jsonl</code>, ziet 7/7 verse PASS-checks + workspace-fingerprint en geeft groen licht.</p>
           </div>
         </div>
 
         <div style="margin-top:20px; background:rgba(11,11,12,0.1); border:2px solid #0B0B0C; border-radius:8px; padding:16px 22px; display:flex; align-items:center; justify-content:space-between; gap:20px;">
-          <div style="font-family:var(--font-mono); font-size:14.5px; color:#0B0B0C; line-height:1.7;">
-            <div><strong>$ python3 demo_runner.py</strong> <span style="opacity:0.75;"># Volledige end-to-end demo</span></div>
+          <div style="font-family:var(--font-mono); font-size:14px; color:#0B0B0C; line-height:1.7;">
+            <div><strong>$ python3 demo_runner_github.py</strong> <span style="opacity:0.75;"># Offline (of --live --issue 2)</span></div>
             <div><strong>$ python3 tools/quality_cli.py validate-k8s --file k8s/deployment-broken-demo.yaml</strong></div>
-            <div><strong>$ python3 tools/bamboo_cli.py logs --build DEVOPS-LEGACY-41 --errors-only</strong></div>
+            <div><strong>$ python3 tools/github_actions_cli.py logs --run-id 52291855600 --errors-only</strong></div>
           </div>
           <button class="btn-rock no-print" id="open-demo-btn" type="button">
             ▶ Backup Terminal Simulatie
@@ -1925,7 +1925,7 @@
         <div style="margin-top:auto; display:flex; align-items:center; gap:16px;">
           <div class="code-window" style="display:inline-flex; flex-direction:row; align-items:center; padding:10px 18px; gap:14px;">
             <span style="font-family:var(--font-mono); font-size:13px; color:var(--rs-muted);">ZELF PROBEREN:</span>
-            <span style="font-family:var(--font-mono); font-size:14.5px; color:var(--rs-yellow); font-weight:700;">python3 demo_runner.py</span>
+            <span style="font-family:var(--font-mono); font-size:14.5px; color:var(--rs-yellow); font-weight:700;">python3 demo_runner_github.py</span>
           </div>
           <span class="tag tag-dark">ZERO DEPENDENCIES • PYTHON 3.10+</span>
         </div>
@@ -2003,10 +2003,10 @@
     <div class="demo-shell">
       <div class="demo-tabs">
         <button class="demo-tab active" data-demo="step1">1. Stop Hook (BLOCKED)</button>
-        <button class="demo-tab" data-demo="step2">2. Lokale CLI's (DEVOPS-142)</button>
+        <button class="demo-tab" data-demo="step2">2. GitHub + Lokale CLI's</button>
         <button class="demo-tab" data-demo="step3">3. Policy Gate (PASS)</button>
         <button class="demo-tab" data-demo="bonus-k8s">Bonus: Broken K8s</button>
-        <button class="demo-tab" data-demo="bonus-bamboo">Bonus: Bamboo Logs</button>
+        <button class="demo-tab" data-demo="bonus-actions">Bonus: Actions Logs</button>
         <button class="hud-btn" id="demo-close" style="margin-left:auto; border:1px solid #3A3A44;">✕ Sluit (Esc)</button>
       </div>
       <div id="demo-output"></div>
@@ -2170,61 +2170,62 @@
 ========================================================================</span>
 
 <span style="color:#38BDF8;">▶ Policy Gate controleren vóórdat er lokaal bewijs is verzameld</span>
-<span style="color:#71717A;">  $ python3 hooks/verify_evidence.py --task-type story_execution</span>
+<span style="color:#71717A;">  $ python3 hooks/verify_evidence.py --task-type github_story_execution</span>
 {
   <span style="color:#FFE000;">"status"</span>: <span style="color:#EF4444;font-weight:700;">"BLOCKED"</span>,
-  <span style="color:#FFE000;">"task_type"</span>: "story_execution",
-  <span style="color:#FFE000;">"reason"</span>: "Policy gate weigert afronding: niet alle verplichte bewijsstukken zijn groen.",
+  <span style="color:#FFE000;">"task_type"</span>: "github_story_execution",
+  <span style="color:#FFE000;">"reason"</span>: "Policy gate weigert afronding: niet alle verplichte bewijsstukken zijn actueel en groen.",
   <span style="color:#FFE000;">"passed_count"</span>: 0,
-  <span style="color:#FFE000;">"required_count"</span>: 6,
+  <span style="color:#FFE000;">"required_count"</span>: 7,
   <span style="color:#FFE000;">"missing_evidence"</span>: [
-    "jira_story_read", "lint_passed", "tests_passed",
-    "k8s_manifest_validated", "bamboo_status_checked", "jira_comment_posted"
+    "github_issue_read", "docs_adr_checked", "lint_passed", "tests_passed",
+    "k8s_manifest_validated", "github_actions_checked", "github_issue_commented"
   ]
 }
   Status: <span style="color:#EF4444;font-weight:700;">GEBLOKKEERD zoals verwacht (exit 2)</span>`,
 
         step2: `<span style="color:#FFE000;font-weight:700;">========================================================================
-  STAP 2/3 — SUBAGENT + SKILLS + LOKALE TOOLS (GEEN MCP)
+  STAP 2/3 — GITHUB ISSUES + GIT ADR + QUALITY/K8S + GITHUB ACTIONS
 ========================================================================</span>
 
-<span style="color:#38BDF8;">▶ Jira Skill: Story DEVOPS-142 ophalen</span>
-  { "key": "DEVOPS-142", "summary": "Voeg /healthz en /readyz endpoints + K8s probes toe", "confluence_ref": "CONF-301" }
+<span style="color:#38BDF8;">▶ GitHub Issues Skill: Issue ophalen</span>
+  { "number": 2, "title": "Voeg /healthz en /readyz endpoints + K8s probes toe", "state": "OPEN" }
   Status: <span style="color:#22C55E;font-weight:700;">OK (exit 0)</span>
 
-<span style="color:#38BDF8;">▶ Confluence Skill: ADR-301 ophalen</span>
-  { "id": "CONF-301", "title": "ADR-301: Kubernetes Probes, Resource Limits & Security Baseline" }
+<span style="color:#38BDF8;">▶ Local ADR Skill: docs/adr/ADR-301 ophalen uit Git</span>
+  { "id": "ADR-301", "file": "docs/adr/ADR-301-k8s-probes-security.md" }
   Status: <span style="color:#22C55E;font-weight:700;">OK (exit 0)</span>
 
 <span style="color:#38BDF8;">▶ Quality Skill: Python lint &amp; unittest</span>
   lint (demo_app): <span style="color:#22C55E;">PASS (0 issues)</span>  |  unittest (tests): <span style="color:#22C55E;">PASS (OK)</span>
 
-<span style="color:#38BDF8;">▶ K8s Skill: Manifest valideren tegen ADR-301</span>
+<span style="color:#38BDF8;">▶ K8s Skill: Gestructureerde YAML validatie tegen ADR-301</span>
   { "file": "k8s/deployment.yaml", "status": <span style="color:#22C55E;">"PASS"</span>, "violations": [] }
 
-<span style="color:#38BDF8;">▶ Bamboo Skill &amp; Jira Comment</span>
-  Bamboo DEVOPS-SVC-88: <span style="color:#22C55E;">Successful (74s)</span>  |  Jira comment geplaatst op DEVOPS-142`,
+<span style="color:#38BDF8;">▶ GitHub Actions Skill &amp; Issue Bewijs-Comment</span>
+  GitHub Actions CI: <span style="color:#22C55E;">success</span>  |  Bewijs-comment geplaatst op GitHub Issue`,
 
         step3: `<span style="color:#FFE000;font-weight:700;">========================================================================
   STAP 3/3 — POLICY GATE OPNIEUW CONTROLEREN (NO EVIDENCE, NO DONE)
 ========================================================================</span>
 
-<span style="color:#38BDF8;">▶ Stop-hook her-evalueren met verzamelde evidence trail</span>
-<span style="color:#71717A;">  $ python3 hooks/verify_evidence.py --task-type story_execution</span>
+<span style="color:#38BDF8;">▶ Stop-hook her-evalueren met verzamelde GitHub evidence trail</span>
+<span style="color:#71717A;">  $ python3 hooks/verify_evidence.py --task-type github_story_execution</span>
 {
   <span style="color:#FFE000;">"status"</span>: <span style="color:#22C55E;font-weight:700;">"PASS"</span>,
-  <span style="color:#FFE000;">"task_type"</span>: "story_execution",
-  <span style="color:#FFE000;">"message"</span>: "Alle verplichte bewijsstukken zijn aanwezig en gevalideerd. Afronding toegestaan.",
-  <span style="color:#FFE000;">"passed_count"</span>: <span style="color:#22C55E;font-weight:700;">6</span>,
-  <span style="color:#FFE000;">"required_count"</span>: 6,
+  <span style="color:#FFE000;">"task_type"</span>: "github_story_execution",
+  <span style="color:#FFE000;">"message"</span>: "Alle verplichte bewijsstukken zijn aanwezig, actueel en gevalideerd. Afronding toegestaan.",
+  <span style="color:#FFE000;">"passed_count"</span>: <span style="color:#22C55E;font-weight:700;">7</span>,
+  <span style="color:#FFE000;">"required_count"</span>: 7,
   <span style="color:#FFE000;">"evidence"</span>: [
-    "jira_story_read (PASS)", "lint_passed (PASS)", "tests_passed (PASS)",
-    "k8s_manifest_validated (PASS)", "bamboo_status_checked (PASS)", "jira_comment_posted (PASS)"
+    "github_issue_read (PASS)", "docs_adr_checked (PASS)", "lint_passed (PASS)",
+    "tests_passed (PASS)", "k8s_manifest_validated (PASS)",
+    "github_actions_checked (PASS)", "github_issue_commented (PASS)"
   ]
 }
   Status: <span style="color:#22C55E;font-weight:700;">OK (exit 0)</span>`,
 
-        'bonus-k8s': `<span style="color:#38BDF8;">$ python3 tools/quality_cli.py validate-k8s --file k8s/deployment-broken-demo.yaml</span>
+        'bonus-k8s': `<span style="color:#38BDF8;">$ python3 tools/quality_cli.py validate-k8s --file k8s/deployment-broken-demo.yaml --no-evidence</span>
 {
   <span style="color:#FFE000;">"check"</span>: "validate-k8s",
   <span style="color:#FFE000;">"file"</span>: "k8s/deployment-broken-demo.yaml",
@@ -2240,17 +2241,17 @@
 }
 <span style="color:#71717A;">Exit code: 1 — deterministisch gevangen zonder extra LLM-tokens!</span>`,
 
-        'bonus-bamboo': `<span style="color:#38BDF8;">$ python3 tools/bamboo_cli.py logs --build DEVOPS-LEGACY-41 --errors-only</span>
+        'bonus-actions': `<span style="color:#38BDF8;">$ python3 tools/github_actions_cli.py logs --run-id 52291855600 --errors-only</span>
 {
-  <span style="color:#FFE000;">"build"</span>: "DEVOPS-LEGACY-41",
+  <span style="color:#FFE000;">"run_id"</span>: 52291855600,
   <span style="color:#FFE000;">"returned_lines_count"</span>: 3,
   <span style="color:#FFE000;">"lines"</span>: [
-    <span style="color:#FCA5A5;">"[ERROR] k8s/deployment.yaml: readinessProbe missing (ADR-301 violation)"</span>,
-    <span style="color:#FCA5A5;">"[ERROR] k8s/deployment.yaml: container image uses ':latest' tag"</span>,
-    <span style="color:#FCA5A5;">"[FAIL] Stage 'K8s Manifest Check' exited with code 1"</span>
+    <span style="color:#FCA5A5;">"[ERROR] k8s/deployment.yaml: readinessProbe ontbreekt (vereist per ADR-301)"</span>,
+    <span style="color:#FCA5A5;">"[ERROR] k8s/deployment.yaml: Container image gebruikt ':latest' — pin altijd een specifieke tag"</span>,
+    <span style="color:#FCA5A5;">"[FAIL] Evidence Policy Gate BLOCKED (exit code 2): k8s_manifest_validated FAILED"</span>
   ]
 }
-<span style="color:#22C55E;">→ 3 relevante foutregels naar de LLM i.p.v. 10.000 regels ruwe buildlog.</span>`
+<span style="color:#22C55E;">→ 3 relevante foutregels naar de LLM i.p.v. 10.000 regels ruwe GitHub Actions log.</span>`
       };
 
       function showDemoTab(key) {

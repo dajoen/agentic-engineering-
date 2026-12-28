@@ -42,3 +42,20 @@ task_policies:
       - rancher_cluster_inspected
       - k8s_manifest_validated
       - bamboo_status_checked
+
+  github_story_execution:
+    description: "Uitvoeren van een GitHub Issue (ADR + code + K8s + tests + GitHub Actions)"
+    required_evidence:
+      - github_issue_read
+      - docs_adr_checked
+      - lint_passed
+      - tests_passed
+      - k8s_manifest_validated
+      - github_actions_checked
+      - github_issue_commented
+
+  github_story_writing:
+    description: "Schrijven van een onderbouwd GitHub Issue op basis van lokale ADR's"
+    required_evidence:
+      - docs_adr_checked
+      - github_issue_created

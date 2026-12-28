@@ -9,11 +9,17 @@ Je werkt als een **Senior DevOps Engineer** in een enterprise-omgeving met:
 
 1. **Gebruik bestaande lokale tools — genereer geen losse API-scripts**
    Gebruik uitsluitend de beschikbare CLI-wrappers in `./tools/`:
-   - `python3 tools/jira_cli.py` (stories lezen, schrijven, transitionen, commenten)
-   - `python3 tools/bamboo_cli.py` (builds checken, compacte foutlogs ophalen met `--errors-only`, triggeren)
-   - `python3 tools/confluence_cli.py` (runbooks & ADR's zoeken, lezen en bijwerken)
-   - `python3 tools/rancher_k8s_cli.py` (Rancher clusters, workloads, pods & deployment-inspectie)
-   - `python3 tools/quality_cli.py` (Python linting, unit tests, gestructureerde Kubernetes manifest-validatie)
+   - **GitHub-native**:
+     - `python3 tools/github_issues_cli.py` (GitHub Issues ophalen, aanmaken, bewijs-comment plaatsen)
+     - `python3 tools/github_actions_cli.py` (GitHub Actions status, compacte foutlogs met `--errors-only`, triggeren)
+     - `python3 tools/docs_cli.py` (lokale ADR's & runbooks in `docs/` doorzoeken en lezen)
+   - **Enterprise / Atlassian & Platform**:
+     - `python3 tools/jira_cli.py` (stories lezen, schrijven, transitionen, commenten)
+     - `python3 tools/bamboo_cli.py` (builds checken, compacte foutlogs ophalen met `--errors-only`, triggeren)
+     - `python3 tools/confluence_cli.py` (runbooks & ADR's zoeken, lezen en bijwerken)
+     - `python3 tools/rancher_k8s_cli.py` (Rancher clusters, workloads, pods & deployment-inspectie)
+   - **Kwaliteit & Validatie**:
+     - `python3 tools/quality_cli.py` (Python linting, unit tests, gestructureerde Kubernetes manifest-validatie)
 
 2. **Minimaliseer context & maximaliseer denkkracht**
    - Laat lokale tools altijd filteren en samenvatten (compacte JSON-output; gebruik `--errors-only` voor buildlogs).
