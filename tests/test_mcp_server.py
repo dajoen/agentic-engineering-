@@ -143,6 +143,76 @@ class TestMcpServer(unittest.TestCase):
         self.assertTrue(traversal["result"]["isError"])
         self.assertIn("outside repository root", traversal["result"]["content"][0]["text"])
 
+        dotfile = self._call_isolated(
+            {
+                "jsonrpc": "2.0",
+                "id": 101,
+                "method": "tools/call",
+                "params": {"name": "validate_k8s_manifest", "arguments": {"file": ".env", "record": False}},
+            }
+        )
+        self.assertTrue(dotfile["result"]["isError"])
+        self.assertIn("Hidden files", dotfile["result"]["content"][0]["text"])
+
+        non_yaml = self._call_isolated(
+            {
+                "jsonrpc": "2.0",
+                "id": 102,
+                "method": "tools/call",
+                "params": {"name": "validate_k8s_manifest", "arguments": {"file": "README.md", "record": False}},
+            }
+        )
+        self.assertTrue(non_yaml["result"]["isError"])
+        self.assertIn(".yaml/.yml", non_yaml["result"]["content"][0]["text"])
+
+        abs_path = self._call_isolated(
+            {
+                "jsonrpc": "2.0",
+                "id": 103,
+                "method": "tools/call",
+                "params": {
+                    "name": "validate_k8s_manifest",
+                    "arguments": {"file": str(common.ROOT / "k8s" / "deployment.yaml"), "record": False},
+                },
+            }
+        )
+        self.assertTrue(abs_path["result"]["isError"])
+        self.assertIn("Absolute path", abs_path["result"]["content"][0]["text"])
+
+        bad_record = self._call_isolated(
+            {
+                "jsonrpc": "2.0",
+                "id": 104,
+                "method": "tools/call",
+                "params": {
+                    "name": "validate_k8s_manifest",
+                    "arguments": {"file": "k8s/nonexistent.yaml", "record": "yes"},
+                },
+            }
+        )
+        self.assertTrue(bad_record["result"]["isError"])
+        self.assertIn("'record' must be a boolean", bad_record["result"]["content"][0]["text"])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            fake_root = Path(tmp)
+            bad_utf8 = fake_root / "k8s" / "binary.yaml"
+            bad_utf8.parent.mkdir(parents=True, exist_ok=True)
+            bad_utf8.write_bytes(b"\xff\xfe\x00\x01")
+            with mock.patch.object(mcp_server, "ROOT", fake_root):
+                utf8_err = self._call_isolated(
+                    {
+                        "jsonrpc": "2.0",
+                        "id": 105,
+                        "method": "tools/call",
+                        "params": {
+                            "name": "validate_k8s_manifest",
+                            "arguments": {"file": "k8s/binary.yaml", "record": False},
+                        },
+                    }
+                )
+        self.assertTrue(utf8_err["result"]["isError"])
+        self.assertIn("UTF-8", utf8_err["result"]["content"][0]["text"])
+
         bool_issue = self._call_isolated(
             {
                 "jsonrpc": "2.0",

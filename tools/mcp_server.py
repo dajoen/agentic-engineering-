@@ -96,16 +96,24 @@ def _is_strict_int(value) -> bool:
     return isinstance(value, int) and not isinstance(value, bool)
 
 
-def _resolve_repo_file(raw_path: str) -> Path | None:
-    """Resolve a path strictly inside ROOT to prevent directory traversal."""
+_ALLOWED_MANIFEST_SUFFIXES = {".yaml", ".yml"}
+
+
+def _resolve_repo_file(raw_path: str) -> tuple[Path | None, str | None]:
+    """Resolve a repo-relative YAML manifest path strictly inside ROOT."""
     candidate = Path(raw_path)
     if candidate.is_absolute():
-        resolved = candidate.resolve()
-    else:
-        resolved = (ROOT / candidate).resolve()
-    if not resolved.is_relative_to(ROOT.resolve()):
-        return None
-    return resolved
+        return None, f"Absolute path is not permitted (use a repo-relative YAML path): {raw_path}"
+    root_resolved = ROOT.resolve()
+    resolved = (root_resolved / candidate).resolve()
+    if not resolved.is_relative_to(root_resolved):
+        return None, f"Path outside repository root is not permitted: {raw_path}"
+    rel = resolved.relative_to(root_resolved)
+    if any(part.startswith(".") for part in rel.parts):
+        return None, f"Hidden files and dotfiles are not permitted: {raw_path}"
+    if resolved.suffix.lower() not in _ALLOWED_MANIFEST_SUFFIXES:
+        return None, f"Only .yaml/.yml manifest files are permitted: {raw_path}"
+    return resolved, None
 
 
 def _capture_cli_json(func, args) -> tuple[dict, bool]:
@@ -151,16 +159,20 @@ def _call_tool(name: str, arguments: dict) -> tuple[dict, bool]:
         file_path = arguments.get("file")
         if not isinstance(file_path, str) or not file_path.strip():
             return {"error": "'file' must be a non-empty string"}, True
-        target = _resolve_repo_file(file_path)
-        if target is None:
-            return {"error": f"Path outside repository root is not permitted: {file_path}"}, True
-        if not target.is_file():
-            return {"error": f"Manifest not found: {file_path}"}, True
-        violations = quality_cli.validate_k8s_manifest(target.read_text(encoding="utf-8"))
-        status = "PASS" if not violations else "FAIL"
         record = arguments.get("record", True)
         if not isinstance(record, bool):
             return {"error": "'record' must be a boolean"}, True
+        target, path_error = _resolve_repo_file(file_path)
+        if path_error is not None:
+            return {"error": path_error}, True
+        if not target.is_file():
+            return {"error": f"Manifest not found: {file_path}"}, True
+        try:
+            manifest_text = target.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as exc:
+            return {"error": f"Unable to read manifest as UTF-8 text ({file_path}): {exc}"}, True
+        violations = quality_cli.validate_k8s_manifest(manifest_text)
+        status = "PASS" if not violations else "FAIL"
         if record:
             record_evidence(
                 "k8s_manifest_validated",
