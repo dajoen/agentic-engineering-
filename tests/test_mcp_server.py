@@ -104,8 +104,13 @@ class TestMcpServer(unittest.TestCase):
 
     def test_tools_call_verify_evidence_gate_blocked_and_pass(self):
         with tempfile.TemporaryDirectory() as tmp:
-            log_path = Path(tmp) / "evidence_log.jsonl"
-            with mock.patch.object(mcp_server, "verify") as m_verify:
+            evidence_dir = Path(tmp) / ".evidence"
+            log_path = evidence_dir / "evidence_log.jsonl"
+            with (
+                mock.patch.object(common, "EVIDENCE_DIR", evidence_dir),
+                mock.patch.object(common, "EVIDENCE_LOG", log_path),
+                mock.patch.object(mcp_server, "verify") as m_verify,
+            ):
                 m_verify.return_value = (2, {"status": "BLOCKED", "missing_evidence": ["lint_passed"]})
                 blocked = mcp_server.handle_message(
                     {
@@ -117,6 +122,7 @@ class TestMcpServer(unittest.TestCase):
                 )
                 self.assertTrue(blocked["result"]["isError"])
                 self.assertEqual(json.loads(blocked["result"]["content"][0]["text"])["status"], "BLOCKED")
+                m_verify.assert_called_with("code_review")
 
                 m_verify.return_value = (0, {"status": "PASS", "passed_count": 3, "required_count": 3})
                 passed = mcp_server.handle_message(
@@ -129,6 +135,7 @@ class TestMcpServer(unittest.TestCase):
                 )
                 self.assertFalse(passed["result"]["isError"])
                 self.assertEqual(json.loads(passed["result"]["content"][0]["text"])["status"], "PASS")
+                self.assertEqual(m_verify.call_count, 2)
             self.assertFalse(log_path.exists())
 
     def test_rejects_path_traversal_and_boolean_ints_and_malformed_requests(self):
