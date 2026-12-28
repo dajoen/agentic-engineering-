@@ -1,4 +1,4 @@
-"""Unit tests voor hooks/verify_evidence.py (Policy Gate & YAML parser)."""
+"""Unit tests for hooks/verify_evidence.py (Policy Gate & YAML parser)."""
 import json
 import tempfile
 import unittest
@@ -27,14 +27,14 @@ class TestVerifyEvidence(unittest.TestCase):
                 "max_age_minutes: 30 # inline comment\n"
                 "task_policies:\n"
                 "  demo_task:\n"
-                '    description: "Check #1 voor release"\n'
+                '    description: "Check #1 for release"\n'
                 "    required_evidence:\n"
                 "      - lint_passed\n",
                 encoding="utf-8",
             )
             parsed = parse_simple_policy_yaml(p)
             self.assertEqual(parsed["max_age_minutes"], 30)
-            self.assertEqual(parsed["task_policies"]["demo_task"]["description"], "Check #1 voor release")
+            self.assertEqual(parsed["task_policies"]["demo_task"]["description"], "Check #1 for release")
 
     def test_parse_policy_rejects_tabs_and_invalid_age(self):
         with tempfile.TemporaryDirectory() as tmp:

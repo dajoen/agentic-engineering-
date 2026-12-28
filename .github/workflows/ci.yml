@@ -85,5 +85,11 @@ jobs:
           fi
           echo "Broken manifest blocked as expected."
 
+      - name: Verify curated MCP stdio server responds cleanly
+        env:
+          DEMO_MODE: "true"
+        run: |
+          printf '{"jsonrpc":"2.0","id":1,"method":"tools/list"}\n{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_ci_error_logs","arguments":{"run_id":52291855600,"errors_only":true}}}\n' | python3 tools/mcp_server.py
+
       - name: Ensure demo run did not dirty tracked files
         run: git diff --exit-code

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lokale Git Docs & ADR CLI-wrapper (GitHub-native alternatief voor Confluence, geen MCP)."""
+"""Local Git Docs & ADR CLI wrapper (GitHub-native alternative to Confluence, no MCP)."""
 import argparse
 import sys
 from pathlib import Path
@@ -50,7 +50,7 @@ def cmd_search(args):
         "docs_adr_checked",
         "PASS",
         "docs_cli",
-        f"Git docs gezocht op '{args.query}' ({len(hits)} hit(s))",
+        f"Searched Git docs for '{args.query}' ({len(hits)} hit(s))",
         details={"query": args.query, "hits": len(hits)},
     )
     emit_json({"query": args.query, "hits": hits})
@@ -71,7 +71,7 @@ def cmd_get(args):
 
     if not match:
         target = args.id or args.file
-        emit_json({"error": f"Document/ADR '{target}' niet gevonden onder docs/"})
+        emit_json({"error": f"Document/ADR '{target}' not found under docs/"})
         sys.exit(1)
 
     content = match.read_text(encoding="utf-8")
@@ -87,14 +87,14 @@ def cmd_get(args):
         "docs_adr_checked",
         "PASS",
         "docs_cli",
-        f"ADR/document {doc_id} gelezen ({rel})",
+        f"Read ADR/document {doc_id} ({rel})",
         details={"id": doc_id, "file": rel},
     )
     emit_json(result)
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Lokale Git Docs & ADR CLI (No-MCP)")
+    parser = argparse.ArgumentParser(description="Local Git Docs & ADR CLI (No-MCP)")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_s = sub.add_parser("search")
@@ -102,13 +102,13 @@ def main():
     p_s.set_defaults(func=cmd_search)
 
     p_g = sub.add_parser("get")
-    p_g.add_argument("--id", default=None, help="Bijv. ADR-301")
-    p_g.add_argument("--file", default=None, help="Relatief pad, bijv. docs/adr/ADR-301-k8s-probes-security.md")
+    p_g.add_argument("--id", default=None, help="e.g. ADR-301")
+    p_g.add_argument("--file", default=None, help="Relative path, e.g. docs/adr/ADR-301-k8s-probes-security.md")
     p_g.set_defaults(func=cmd_get)
 
     args = parser.parse_args()
     if args.cmd == "get" and not args.id and not args.file:
-        parser.error("Geef --id of --file op bij 'get'")
+        parser.error("Provide --id or --file with 'get'")
     run_cli(args.func, args)
 
 

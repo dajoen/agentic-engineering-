@@ -1,12 +1,12 @@
 ---
 name: adr-docs-read
-description: Zoek en lees lokale ADR's en runbooks in docs/ als lichtgewicht Git-alternatief voor Confluence.
+description: Search and read local ADRs and runbooks in docs/ as a lightweight Git-native alternative to Confluence.
 ---
 
 # Skill: Local ADR & Docs Read
 
-## Commando's
-- **ADR's / runbooks doorzoeken**:
+## Commands
+- **Search ADRs / runbooks**:
   `python3 tools/docs_cli.py search --query "probes"`
-- **Specifieke ADR lezen (samengevat)**:
+- **Read a specific ADR (compact summary)**:
   `python3 tools/docs_cli.py get --id ADR-301`

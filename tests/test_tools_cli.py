@@ -1,4 +1,4 @@
-"""Unit tests voor lokale DevOps CLI-wrappers (demo-isolatie & live-mode hardening)."""
+"""Unit tests for local DevOps CLI wrappers (demo isolation & live-mode hardening)."""
 import argparse
 import io
 import json
@@ -67,8 +67,8 @@ class TestToolsCli(unittest.TestCase):
             out = self._run_with_isolated_state(
                 jira_cli.cmd_create,
                 argparse.Namespace(
-                    summary="Nieuwe story",
-                    description="Basis",
+                    summary="New story",
+                    description="Base description",
                     criteria="AC1;AC2",
                     priority="High",
                 ),
@@ -186,7 +186,7 @@ class TestToolsCli(unittest.TestCase):
                             "spec": {
                                 "containers": [
                                     {
-                                        "image": "registry.intern/api:1.4.2",
+                                        "image": "registry.internal/api:1.4.2",
                                         "livenessProbe": {"httpGet": {"path": "/healthz"}},
                                         "readinessProbe": {"httpGet": {"path": "/readyz"}},
                                     }

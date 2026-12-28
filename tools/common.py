@@ -1,4 +1,4 @@
-"""Gedeelde utilities voor lokale DevOps CLI-tools (zero-dependency)."""
+"""Shared utilities for local DevOps CLI tools (zero-dependency)."""
 import base64
 import hashlib
 import json
@@ -21,7 +21,7 @@ _FINGERPRINT_IGNORED_PARTS = {".git", ".evidence", "__pycache__", ".pytest_cache
 
 
 def _load_dotenv():
-    """Laadt optionele .env uit de repo-root zonder externe dependencies."""
+    """Load optional .env from the repository root without external dependencies."""
     env_file = ROOT / ".env"
     if not env_file.is_file():
         return
@@ -46,17 +46,17 @@ def is_demo_mode() -> bool:
 
 
 def require_env(name: str) -> str:
-    """Haalt een verplichte environment variable op met een duidelijke foutmelding."""
+    """Fetch a required environment variable with a clear error message."""
     val = os.getenv(name, "").strip()
     if not val:
-        raise RuntimeError(f"Verplichte omgevingsvariabele '{name}' ontbreekt (of zet DEMO_MODE=true).")
+        raise RuntimeError(f"Required environment variable '{name}' is missing (or set DEMO_MODE=true).")
     return val
 
 
 def compute_workspace_fingerprint(root: Path = ROOT) -> str:
     """
-    Berekent een deterministische SHA-256 fingerprint van de relevante code & manifests.
-    Zo vervalt eerder lokaal bewijs (lint/test/k8s) direct zodra een bestand wordt aangepast.
+    Compute a deterministic SHA-256 fingerprint of relevant code and manifests.
+    Previously recorded local evidence (lint/test/k8s) expires as soon as any file changes.
     """
     hasher = hashlib.sha256()
 
@@ -99,12 +99,12 @@ def compute_workspace_fingerprint(root: Path = ROOT) -> str:
 
 
 def record_evidence(evidence_type: str, status: str, tool: str, summary: str, details: dict | None = None):
-    """Legt een gestructureerd bewijsstuk vast voor de policy gate."""
+    """Record a structured evidence entry for the policy gate."""
     EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
     entry = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "evidence_type": evidence_type,
-        "status": status,  # PASS of FAIL
+        "status": status,  # PASS or FAIL
         "tool": tool,
         "summary": summary,
         "workspace_fingerprint": compute_workspace_fingerprint(),
@@ -120,7 +120,7 @@ def clear_evidence():
 
 
 def clear_demo_state():
-    """Verwijdert tijdelijke demo-mutaties zodat demo_data/ in Git schoon blijft."""
+    """Remove temporary demo mutations so tracked demo_data/ files stay clean in Git."""
     if DEMO_STATE_DIR.exists():
         for path in DEMO_STATE_DIR.glob("*.json"):
             path.unlink()
@@ -135,14 +135,14 @@ def load_demo_json(filename: str) -> dict:
 
 
 def save_demo_json(filename: str, data: dict):
-    """Schrijft demo-wijzigingen naar .evidence/demo_state/ in plaats van tracked demo_data/."""
+    """Write demo mutations to .evidence/demo_state/ instead of tracked demo_data/."""
     DEMO_STATE_DIR.mkdir(parents=True, exist_ok=True)
     state_path = DEMO_STATE_DIR / filename
     state_path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 def build_auth_header(token: str, username: str | None = None) -> str:
-    """Gebruikt Basic Auth als username is gezet (bijv. Jira Cloud), anders Bearer PAT."""
+    """Use Basic Auth when username is set (e.g. Atlassian Cloud), otherwise Bearer PAT."""
     if username:
         encoded = base64.b64encode(f"{username}:{token}".encode("utf-8")).decode("ascii")
         return f"Basic {encoded}"
@@ -158,7 +158,7 @@ def http_request(
     accept: str = "application/json",
     timeout: int = 15,
 ) -> str:
-    """Lichtgewicht HTTP-client voor live interne endpoints (zonder pip packages)."""
+    """Lightweight HTTP client for live internal endpoints (zero external packages)."""
     headers = {
         "Authorization": build_auth_header(token, username=username),
         "Accept": accept,
@@ -173,11 +173,11 @@ def http_request(
             return resp.read().decode("utf-8", errors="replace")
     except urllib.error.HTTPError as exc:
         body_err = exc.read().decode("utf-8", errors="ignore")[:500]
-        raise RuntimeError(f"HTTP {exc.code} op {url}: {body_err}") from exc
+        raise RuntimeError(f"HTTP {exc.code} on {url}: {body_err}") from exc
     except urllib.error.URLError as exc:
-        raise RuntimeError(f"Verbindingsfout op {url}: {exc.reason}") from exc
+        raise RuntimeError(f"Connection error on {url}: {exc.reason}") from exc
     except TimeoutError as exc:
-        raise RuntimeError(f"Timeout op {url}") from exc
+        raise RuntimeError(f"Request timed out on {url}") from exc
 
 
 def http_json(
@@ -187,23 +187,23 @@ def http_json(
     payload: dict | None = None,
     username: str | None = None,
 ) -> dict:
-    """Voert een JSON REST-aanroep uit en parseert het antwoord veilig."""
+    """Execute a JSON REST request and parse the response safely."""
     raw = http_request(url, token, method=method, payload=payload, username=username, accept="application/json")
     if not raw.strip():
         return {"ok": True}
     try:
         return json.loads(raw)
     except json.JSONDecodeError as exc:
-        raise RuntimeError(f"Ongeldig JSON-antwoord van {url}: {raw[:200]}") from exc
+        raise RuntimeError(f"Invalid JSON response from {url}: {raw[:200]}") from exc
 
 
 def emit_json(data: dict):
-    """Print compacte JSON-output voor laag tokenverbruik in de LLM-context."""
+    """Print compact JSON output to keep LLM context token usage low."""
     print(json.dumps(data, indent=2, ensure_ascii=False))
 
 
 def run_cli(func, args):
-    """Voert een CLI-commando uit en vangt fouten af als compacte JSON (exit 1)."""
+    """Run a CLI command and emit errors as compact JSON (exit code 1)."""
     try:
         func(args)
     except RuntimeError as exc:

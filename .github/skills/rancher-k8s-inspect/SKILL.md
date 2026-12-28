@@ -1,14 +1,14 @@
 ---
 name: rancher-k8s-inspect
-description: Inspecteer Rancher clusters en Kubernetes workloads via de lokale Rancher/K8s CLI.
+description: Inspect Rancher clusters and Kubernetes workloads/pods via the local Rancher/K8s CLI.
 ---
 
 # Skill: Rancher & Kubernetes Inspect
 
-## Commando's
-- **Cluster & project overzicht**:
+## Commands
+- **Cluster & project overview**:
   `python3 tools/rancher_k8s_cli.py clusters`
-- **Workload overzicht in namespace**:
+- **Workload overview in namespace**:
   `python3 tools/rancher_k8s_cli.py workloads --namespace payments`
 - **Pod health & restarts in namespace**:
   `python3 tools/rancher_k8s_cli.py pods --namespace payments`

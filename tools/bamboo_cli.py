@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lokale Bamboo CLI-wrapper met tokenzuinige logfiltering."""
+"""Local Bamboo CLI wrapper with token-efficient log filtering."""
 import argparse
 import json
 import os
@@ -29,7 +29,7 @@ def _filter_log_lines(lines: list[str], errors_only: bool) -> list[str]:
 
 
 def _extract_bamboo_log_lines(raw_text: str) -> list[str]:
-    """Ondersteunt zowel Bamboo JSON logEntries als plain-text buildlogs."""
+    """Support both Bamboo JSON logEntries and plain-text build logs."""
     stripped = raw_text.strip()
     if stripped.startswith("{"):
         try:
@@ -46,7 +46,7 @@ def cmd_status(args):
         db = load_demo_json("bamboo_builds.json")
         plan = db["plans"].get(args.plan)
         if not plan:
-            emit_json({"error": f"Bamboo plan {args.plan} niet gevonden"})
+            emit_json({"error": f"Bamboo plan {args.plan} not found"})
             sys.exit(1)
         result = {
             "plan": args.plan,
@@ -93,7 +93,7 @@ def cmd_logs(args):
     if is_demo_mode():
         db = load_demo_json("bamboo_builds.json")
         if args.build not in db["build_logs"]:
-            emit_json({"error": f"Bamboo build logs voor {args.build} niet gevonden"})
+            emit_json({"error": f"Bamboo build logs for {args.build} not found"})
             sys.exit(1)
         lines = db["build_logs"][args.build]
     else:
@@ -125,7 +125,7 @@ def cmd_trigger(args):
             "triggered": True,
             "mode": "demo",
             "queued_build": f"{args.plan}-89",
-            "note": "Controleer de uiteindelijke buildstatus met 'bamboo_cli.py status' voor evidence.",
+            "note": "Check final build status with 'bamboo_cli.py status' to record evidence.",
         }
     else:
         base = require_env("BAMBOO_BASE_URL").rstrip("/")
@@ -142,7 +142,7 @@ def cmd_trigger(args):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Lokale Bamboo CLI (No-MCP)")
+    parser = argparse.ArgumentParser(description="Local Bamboo CLI (No-MCP)")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_st = sub.add_parser("status")

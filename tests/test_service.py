@@ -1,4 +1,4 @@
-"""Unit tests voor DeployGuardService (DEVOPS-142)."""
+"""Unit tests for DeployGuardService (DEVOPS-142)."""
 import unittest
 from demo_app.service import DeployGuardService
 

@@ -1,4 +1,4 @@
-"""Unit tests voor GitHub-native CLI tools (github_issues_cli, github_actions_cli, docs_cli)."""
+"""Unit tests for GitHub-native CLI tools (github_issues_cli, github_actions_cli, docs_cli)."""
 import argparse
 import io
 import json
@@ -59,7 +59,7 @@ class TestGitHubTools(unittest.TestCase):
                 "state": "OPEN",
                 "labels": [{"name": "devops"}],
                 "url": "https://github.com/dajoen/agentic-engineering-/issues/2",
-                "body": "Implementeer probes",
+                "body": "Implement probes",
             }
         )
         with mock.patch.object(github_issues_cli, "_run_gh", return_value=fake_issue):

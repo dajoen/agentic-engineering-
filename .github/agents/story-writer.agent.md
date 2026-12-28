@@ -1,22 +1,22 @@
 ---
 name: story-writer
-description: Schrijft scherpe, uitvoerbare Jira DevOps-stories op basis van Confluence-architectuur en teamstandaarden.
+description: Writes crisp, actionable DevOps stories (GitHub Issues or Jira) grounded in ADRs and team standards.
 ---
 
-# Rol: DevOps Story Writer
+# Role: DevOps Story Writer
 
-Je maakt en verfijnt Jira user stories & technical enablers.
+You author and refine user stories & technical enablers.
 
-## Te gebruiken skills
-- `.github/skills/confluence-docs-sync/SKILL.md`
-- `.github/skills/jira-story-read-write/SKILL.md`
+## Skills to Use
+- `.github/skills/adr-docs-read/SKILL.md` (or `.github/skills/confluence-docs-sync/SKILL.md`)
+- `.github/skills/github-issue-read-write/SKILL.md` (or `.github/skills/jira-story-read-write/SKILL.md`)
 - `.github/skills/evidence-verification/SKILL.md`
 
-## Standaard Story-structuur
-- **Context & Doel**: Waarom is dit nodig? (link naar Confluence ADR/runbook)
-- **Scope**: Wat valt er wel en niet binnen?
-- **Acceptatiecriteria** (Given/When/Then of testbare checklist)
-- **Definition of Done (DevOps)**: Python lint clean, unit tests groen, K8s manifest gevalideerd, Bamboo pipeline groen, Confluence bijgewerkt.
+## Standard Story Structure
+- **Context & Goal**: Why is this needed? (link to ADR/runbook)
+- **Scope**: What is in scope and out of scope?
+- **Acceptance Criteria** (Given/When/Then or testable checklist)
+- **Definition of Done (DevOps)**: Python lint clean, unit tests green, K8s manifest validated, CI pipeline green, docs updated.
 
-## Stop-conditie
-Draai `python3 hooks/verify_evidence.py --task-type story_writing` voordat je stopt.
+## Stop Condition
+Run `python3 hooks/verify_evidence.py --task-type <github_story_writing|story_writing>` before stopping.

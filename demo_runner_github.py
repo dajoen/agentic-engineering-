@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
-GitHub-Native Live Podium-Demo voor het Agentic DevOps Framework (zonder Atlassian & zonder MCP).
-Werkt zowel:
-  - 100% offline: python3 demo_runner_github.py                 (DEMO_MODE=true)
-  - Live op GitHub: python3 demo_runner_github.py --live --issue 2
+GitHub-Native Live Stage Demo for the Agentic DevOps Framework (MCP-compatible & Local CLI).
+Works in both modes:
+  - 100% offline: python3 demo_runner_github.py                  (DEMO_MODE=true)
+  - Live GitHub:  python3 demo_runner_github.py --live --issue 2 (via `gh` CLI)
 
-Laat in 3 overzichtelijke stappen zien:
-  1. Policy Gate BLOKKEERT als een agent stopt zonder bewijs (exit 2)
-  2. GitHub Issues + lokale ADR + Quality/K8s + GitHub Actions verzamelen deterministisch bewijs
-  3. Policy Gate GEEFT GROEN LICHT (exit 0) met workspace-gekoppelde evidence trail
+Demonstrates in 3 clear steps:
+  1. Policy Gate BLOCKS when an agent stops without evidence (exit 2)
+  2. GitHub Issues + local ADR + Quality/K8s + GitHub Actions collect deterministic evidence
+  3. Policy Gate PASSES (exit 0) with a workspace-bound evidence trail
 """
 import argparse
 import os
@@ -45,13 +45,13 @@ def run_step(label: str, cmd: list[str], env: dict[str, str], expect_fail: bool 
         print(proc.stderr.strip())
     if expect_fail:
         if proc.returncode != 0:
-            status_txt = f"{RED}GEBLOKKEERD zoals verwacht (exit {proc.returncode}){RESET}"
+            status_txt = f"{RED}BLOCKED as expected (exit {proc.returncode}){RESET}"
         else:
-            status_txt = f"{RED}FOUT: onverwachte PASS terwijl blokkade verwacht was (exit 0){RESET}"
+            status_txt = f"{RED}ERROR: unexpected PASS when block was expected (exit 0){RESET}"
     elif proc.returncode == 0:
         status_txt = f"{GREEN}OK (exit 0){RESET}"
     else:
-        status_txt = f"{RED}FOUT (exit {proc.returncode}){RESET}"
+        status_txt = f"{RED}ERROR (exit {proc.returncode}){RESET}"
     print(f"  Status: {status_txt}")
     return proc.returncode
 
@@ -73,11 +73,11 @@ def _current_branch() -> str:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="GitHub-native Agentic DevOps Demo (offline of live)")
-    parser.add_argument("--live", action="store_true", help="Praat live tegen GitHub via 'gh' CLI (DEMO_MODE=false)")
-    parser.add_argument("--issue", type=int, default=142, help="GitHub Issue nummer (default: 142 in demo-mode)")
-    parser.add_argument("--branch", default=None, help="Branch om GitHub Actions status op te controleren")
-    parser.add_argument("--repo", default=None, help="Optioneel: owner/repo override voor live modus")
+    parser = argparse.ArgumentParser(description="GitHub-native Agentic DevOps Demo (offline or live)")
+    parser.add_argument("--live", action="store_true", help="Talk live to GitHub via 'gh' CLI (DEMO_MODE=false)")
+    parser.add_argument("--issue", type=int, default=142, help="GitHub Issue number (default: 142 in demo mode)")
+    parser.add_argument("--branch", default=None, help="Branch to check GitHub Actions status on")
+    parser.add_argument("--repo", default=None, help="Optional: owner/repo override for live mode")
     args = parser.parse_args()
 
     env = os.environ.copy()
@@ -99,52 +99,52 @@ def main():
     print(f"  Issue:  #{args.issue}")
     print(f"  Branch: {branch}")
 
-    banner("STAP 1/3 — AGENT PROBEERT TE STOPPEN ZONDER BEWIJS (STOP HOOK)")
+    banner("STEP 1/3 — AGENT TRIES TO STOP WITHOUT EVIDENCE (STOP HOOK)")
     step1_rc = run_step(
-        "Policy Gate controleren vóórdat er lokaal bewijs is verzameld",
+        "Check Policy Gate before any local evidence is collected",
         [sys.executable, "hooks/verify_evidence.py", "--task-type", "github_story_execution"],
         env=env,
         expect_fail=True,
     )
     if step1_rc == 0:
-        print(f"\n{RED}Fout: Stap 1 had geblokkeerd moeten worden door de policy gate.{RESET}")
+        print(f"\n{RED}Error: Step 1 should have been blocked by the policy gate.{RESET}")
         sys.exit(1)
 
-    banner("STAP 2/3 — GITHUB ISSUES + GIT ADR + QUALITY/K8S + GITHUB ACTIONS (GEEN MCP)")
+    banner("STEP 2/3 — FILTERED TOOLS: GITHUB ISSUES + GIT ADR + QUALITY/K8S + ACTIONS")
     fp = compute_workspace_fingerprint()
     comment_msg = (
-        f"Agentic Evidence Gate — alle lokale & CI checks PASS "
-        f"(lint, unittest, ADR-301 K8s validatie & GitHub Actions op branch `{branch}`, "
+        f"Agentic Evidence Gate — all local & CI checks PASS "
+        f"(lint, unittest, ADR-301 K8s validation & GitHub Actions on branch `{branch}`, "
         f"workspace fingerprint `{fp}`)."
     )
 
     step2_commands = [
         (
-            f"GitHub Issues Skill: Issue #{args.issue} ophalen",
+            f"GitHub Issues Skill: Fetch Issue #{args.issue}",
             [sys.executable, "tools/github_issues_cli.py", "get", str(args.issue)],
         ),
         (
-            "Local ADR Skill: docs/adr/ADR-301 ophalen uit Git",
+            "Local ADR Skill: Read docs/adr/ADR-301 from Git",
             [sys.executable, "tools/docs_cli.py", "get", "--id", "ADR-301"],
         ),
         (
-            "Quality Skill: Python linting uitvoeren",
+            "Quality Skill: Run Python linter",
             [sys.executable, "tools/quality_cli.py", "lint", "--path", "demo_app"],
         ),
         (
-            "Quality Skill: Unit tests uitvoeren",
+            "Quality Skill: Run unit tests",
             [sys.executable, "tools/quality_cli.py", "test", "--path", "tests"],
         ),
         (
-            "K8s Skill: Manifest valideren tegen ADR-301",
+            "K8s Skill: Validate manifest against ADR-301",
             [sys.executable, "tools/quality_cli.py", "validate-k8s", "--file", "k8s/deployment.yaml"],
         ),
         (
-            f"GitHub Actions Skill: Laatste CI run op '{branch}' controleren",
+            f"GitHub Actions Skill: Check latest CI run on '{branch}'",
             [sys.executable, "tools/github_actions_cli.py", "status", "--branch", branch],
         ),
         (
-            f"GitHub Issues Skill: Bewijs-comment terugschrijven op Issue #{args.issue}",
+            f"GitHub Issues Skill: Post evidence comment on Issue #{args.issue}",
             [sys.executable, "tools/github_issues_cli.py", "comment", str(args.issue), "--message", comment_msg],
         ),
     ]
@@ -155,20 +155,20 @@ def main():
             failed_steps.append(label)
 
     if failed_steps:
-        print(f"\n{RED}Fout: Stap 2 faalde op {len(failed_steps)} onderdeel(en): {', '.join(failed_steps)}{RESET}")
+        print(f"\n{RED}Error: Step 2 failed on {len(failed_steps)} step(s): {', '.join(failed_steps)}{RESET}")
         sys.exit(1)
 
-    banner("STAP 3/3 — POLICY GATE OPNIEUW CONTROLEREN (NO EVIDENCE, NO DONE)")
+    banner("STEP 3/3 — RE-VERIFY POLICY GATE (NO EVIDENCE, NO DONE)")
     rc = run_step(
-        "Stop-hook her-evalueren met verzamelde GitHub evidence trail",
+        "Re-evaluate stop hook with collected GitHub evidence trail",
         [sys.executable, "hooks/verify_evidence.py", "--task-type", "github_story_execution"],
         env=env,
     )
 
-    banner("ZERO VENDOR LOCK-IN — ZELFDE FRAMEWORK, GEEN ATLASSIAN NODIG")
-    print(f"  {GREEN}GitHub-native:{RESET} GitHub Issues + Git ADR's + Quality/K8s + GitHub Actions")
-    print(f"  {CYAN}Enterprise:   {RESET} Jira + Confluence + Rancher/K8s + Bamboo (exact dezelfde gate!)")
-    print(f"  {YELLOW}Resultaat:    {RESET} Compacte JSON naar LLM, nul MCP, 100% bewijsbare uitvoer.\n")
+    banner("PROTOCOL-AGNOSTIC — WORKS WITH CURATED MCP OR LOCAL CLIS")
+    print(f"  {GREEN}GitHub-native:{RESET} GitHub Issues + Git ADRs + Quality/K8s + GitHub Actions")
+    print(f"  {CYAN}MCP & CLI:    {RESET} Same backend exposed via ./tools/*_cli.py AND ./tools/mcp_server.py")
+    print(f"  {YELLOW}Outcome:      {RESET} Compact JSON to LLM, scoped tool surface, 100% verifiable output.\n")
 
     sys.exit(rc)
 

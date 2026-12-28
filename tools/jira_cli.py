@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lokale Jira CLI-wrapper (geen MCP vereist). Ondersteunt DEMO_MODE en live Jira REST API."""
+"""Local Jira CLI wrapper (no MCP required). Supports DEMO_MODE and live Jira REST API."""
 import argparse
 import os
 import sys
@@ -31,7 +31,7 @@ def cmd_get(args):
         db = load_demo_json("jira_issues.json")
         issue = db["issues"].get(args.key)
         if not issue:
-            emit_json({"error": f"Ticket {args.key} niet gevonden"})
+            emit_json({"error": f"Ticket {args.key} not found"})
             sys.exit(1)
         compact = {
             "key": issue["key"],
@@ -55,7 +55,7 @@ def cmd_get(args):
             "description": (fields.get("description") or "")[:1500],
         }
 
-    record_evidence("jira_story_read", "PASS", "jira_cli", f"Jira ticket {args.key} opgehaald")
+    record_evidence("jira_story_read", "PASS", "jira_cli", f"Fetched Jira ticket {args.key}")
     emit_json(compact)
 
 
@@ -81,7 +81,7 @@ def cmd_create(args):
         description = args.description
         if criteria:
             bullet_list = "\n".join(f"- {item}" for item in criteria)
-            description = f"{description}\n\nAcceptatiecriteria:\n{bullet_list}"
+            description = f"{description}\n\nAcceptance Criteria:\n{bullet_list}"
         fields = {
             "project": {"key": os.getenv("JIRA_PROJECT_KEY", "DEVOPS")},
             "summary": args.summary,
@@ -99,7 +99,7 @@ def cmd_create(args):
         )
         result = {"created": raw.get("key"), "summary": args.summary, "priority": args.priority}
 
-    record_evidence("jira_story_created", "PASS", "jira_cli", f"Story aangemaakt: {result['created']}")
+    record_evidence("jira_story_created", "PASS", "jira_cli", f"Created story: {result['created']}")
     emit_json(result)
 
 
@@ -108,7 +108,7 @@ def cmd_comment(args):
         db = load_demo_json("jira_issues.json")
         issue = db["issues"].get(args.key)
         if not issue:
-            emit_json({"error": f"Ticket {args.key} niet gevonden"})
+            emit_json({"error": f"Ticket {args.key} not found"})
             sys.exit(1)
         issue.setdefault("comments", []).append(args.message)
         save_demo_json("jira_issues.json", db)
@@ -125,7 +125,7 @@ def cmd_comment(args):
         )
         result = {"key": args.key, "comment_added": True}
 
-    record_evidence("jira_comment_posted", "PASS", "jira_cli", f"Bewijs-comment geplaatst op {args.key}")
+    record_evidence("jira_comment_posted", "PASS", "jira_cli", f"Posted evidence comment on {args.key}")
     emit_json(result)
 
 
@@ -134,7 +134,7 @@ def cmd_transition(args):
         db = load_demo_json("jira_issues.json")
         issue = db["issues"].get(args.key)
         if not issue:
-            emit_json({"error": f"Ticket {args.key} niet gevonden"})
+            emit_json({"error": f"Ticket {args.key} not found"})
             sys.exit(1)
         old = issue["status"]
         issue["status"] = args.status
@@ -158,7 +158,7 @@ def cmd_transition(args):
         if not match:
             available = [t.get("name") for t in transitions if t.get("name")]
             raise RuntimeError(
-                f"Transitie naar '{args.status}' niet gevonden voor {args.key}. Beschikbaar: {available}"
+                f"Transition to '{args.status}' not found for {args.key}. Available: {available}"
             )
         http_json(
             f"{base}/rest/api/2/issue/{key_q}/transitions",
@@ -173,7 +173,7 @@ def cmd_transition(args):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Lokale Jira CLI (No-MCP)")
+    parser = argparse.ArgumentParser(description="Local Jira CLI (No-MCP)")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_get = sub.add_parser("get")

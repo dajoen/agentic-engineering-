@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
 Evidence Policy Gate (Stop Hook)
-Controleert of alle vereiste bewijsstukken voor het opgegeven taaktype
-aanwezig, recent, succesvol (PASS) én geldig voor de huidige workspace-state
-zijn in .evidence/evidence_log.jsonl.
+Verifies that all required evidence entries for the specified task type
+are present, fresh, successful (PASS), and valid for the current workspace state
+in .evidence/evidence_log.jsonl.
 
 Exit codes:
-  0 -> PASS (agent mag stoppen / push toegestaan)
-  2 -> BLOCKED (ontbrekend, verouderd of gefaald bewijs -> agent moet werk afmaken)
-  1 -> Configuratie- of aanroepfout
+  0 -> PASS (agent may stop / push allowed)
+  2 -> BLOCKED (missing, failed, or stale evidence -> agent must finish work first)
+  1 -> Configuration or invocation error
 """
 import argparse
 import json
@@ -28,7 +28,7 @@ DEFAULT_CODE_BOUND_EVIDENCE = ["lint_passed", "tests_passed", "k8s_manifest_vali
 
 
 def _strip_yaml_comment(raw_line: str) -> str:
-    """Verwijdert YAML-commentaar (#) zonder '#' binnen quotes weg te knippen."""
+    """Strip YAML comments (#) without removing '#' inside quoted strings."""
     in_single = False
     in_double = False
     escaped = False
@@ -57,7 +57,7 @@ def _unquote(value: str) -> str:
 
 
 def parse_simple_policy_yaml(path: Path) -> dict:
-    """Zero-dependency parser voor policies/evidence-policy.yaml met sectie-validatie."""
+    """Zero-dependency parser for policies/evidence-policy.yaml with section validation."""
     data = {
         "max_age_minutes": 60,
         "code_bound_evidence": None,
@@ -72,7 +72,7 @@ def parse_simple_policy_yaml(path: Path) -> dict:
         if not line.strip():
             continue
         if "\t" in line[: len(line) - len(line.lstrip())]:
-            raise ValueError(f"Ongeldige tab-indentatie in {path}:{lineno}")
+            raise ValueError(f"Invalid tab indentation in {path}:{lineno}")
 
         indent = len(line) - len(line.lstrip(" "))
         stripped = line.strip()
@@ -85,9 +85,9 @@ def parse_simple_policy_yaml(path: Path) -> dict:
                 try:
                     age = int(raw_age)
                 except ValueError as exc:
-                    raise ValueError(f"max_age_minutes moet een geheel getal zijn ({path}:{lineno})") from exc
+                    raise ValueError(f"max_age_minutes must be an integer ({path}:{lineno})") from exc
                 if age <= 0:
-                    raise ValueError(f"max_age_minutes moet > 0 zijn ({path}:{lineno})")
+                    raise ValueError(f"max_age_minutes must be > 0 ({path}:{lineno})")
                 data["max_age_minutes"] = age
                 section = None
             elif stripped == "task_policies:":
@@ -98,12 +98,12 @@ def parse_simple_policy_yaml(path: Path) -> dict:
             elif stripped.startswith("version:"):
                 section = None
             else:
-                raise ValueError(f"Onbekende top-level sleutel '{stripped}' ({path}:{lineno})")
+                raise ValueError(f"Unknown top-level key '{stripped}' ({path}:{lineno})")
         elif section == "code_bound_evidence":
             if stripped.startswith("- "):
                 data["code_bound_evidence"].append(_unquote(stripped[2:]))
             else:
-                raise ValueError(f"Lijstitem verwacht onder code_bound_evidence ({path}:{lineno})")
+                raise ValueError(f"Expected list item under code_bound_evidence ({path}:{lineno})")
         elif section == "task_policies":
             if indent == 2 and stripped.endswith(":"):
                 current_task = stripped[:-1].strip()
@@ -116,24 +116,24 @@ def parse_simple_policy_yaml(path: Path) -> dict:
                 elif stripped == "required_evidence:":
                     in_required = True
                 else:
-                    raise ValueError(f"Onbekend veld '{stripped}' in taak '{current_task}' ({path}:{lineno})")
+                    raise ValueError(f"Unknown field '{stripped}' in task '{current_task}' ({path}:{lineno})")
             elif current_task and in_required and indent >= 6 and stripped.startswith("- "):
                 data["task_policies"][current_task]["required_evidence"].append(_unquote(stripped[2:]))
             else:
-                raise ValueError(f"Onverwachte YAML-structuur op regel {lineno}: {stripped}")
+                raise ValueError(f"Unexpected YAML structure on line {lineno}: {stripped}")
         else:
-            raise ValueError(f"Onverwachte geneste regel buiten sectie op regel {lineno}: {stripped}")
+            raise ValueError(f"Unexpected nested line outside a section on line {lineno}: {stripped}")
 
     if data["code_bound_evidence"] is None:
         data["code_bound_evidence"] = list(DEFAULT_CODE_BOUND_EVIDENCE)
     if not data["task_policies"]:
-        raise ValueError(f"Geen task_policies gevonden in {path}")
+        raise ValueError(f"No task_policies found in {path}")
 
     return data
 
 
 def load_recent_evidence(max_age_minutes: int, evidence_log: Path = EVIDENCE_LOG) -> dict:
-    """Laadt het meest recente bewijs per evidence_type binnen het tijdvenster."""
+    """Load the most recent evidence entry per evidence_type within the time window."""
     latest = {}
     if not evidence_log.exists():
         return latest
@@ -161,18 +161,18 @@ def verify(
     workspace_fingerprint: str | None = None,
 ) -> tuple[int, dict]:
     if not policy_path.exists():
-        return 1, {"status": "ERROR", "message": f"Policy niet gevonden: {policy_path}"}
+        return 1, {"status": "ERROR", "message": f"Policy file not found: {policy_path}"}
 
     try:
         policy = parse_simple_policy_yaml(policy_path)
     except ValueError as exc:
-        return 1, {"status": "ERROR", "message": f"Ongeldige policy YAML: {exc}"}
+        return 1, {"status": "ERROR", "message": f"Invalid policy YAML: {exc}"}
 
     task_cfg = policy["task_policies"].get(task_type)
     if not task_cfg:
         return 1, {
             "status": "ERROR",
-            "message": f"Onbekend taaktype '{task_type}'. Kies uit: {list(policy['task_policies'].keys())}",
+            "message": f"Unknown task type '{task_type}'. Choose from: {list(policy['task_policies'].keys())}",
         }
 
     current_fp = workspace_fingerprint if workspace_fingerprint is not None else compute_workspace_fingerprint()
@@ -204,7 +204,7 @@ def verify(
                     "evidence_type": req,
                     "recorded_fingerprint": item.get("workspace_fingerprint"),
                     "current_fingerprint": current_fp,
-                    "reason": "Code, tests of manifests zijn gewijzigd sinds dit bewijs werd vastgelegd.",
+                    "reason": "Code, tests, or manifests changed since this evidence was recorded.",
                 }
             )
         else:
@@ -223,15 +223,15 @@ def verify(
             "status": "BLOCKED",
             "task_type": task_type,
             "workspace_fingerprint": current_fp,
-            "reason": "Policy gate weigert afronding: niet alle verplichte bewijsstukken zijn actueel en groen.",
+            "reason": "Policy gate refuses completion: not all required evidence entries are fresh and green.",
             "passed_count": len(passed),
             "required_count": len(required),
             "missing_evidence": missing,
             "failed_evidence": failed,
             "stale_evidence": stale,
             "next_action": (
-                "Voer de ontbrekende of verouderde lokale tools/skills opnieuw uit "
-                "en draai verify_evidence.py opnieuw."
+                "Re-run the missing, failed, or stale local tools/skills "
+                "and execute verify_evidence.py again."
             ),
         }
 
@@ -239,7 +239,7 @@ def verify(
         "status": "PASS",
         "task_type": task_type,
         "workspace_fingerprint": current_fp,
-        "message": "Alle verplichte bewijsstukken zijn aanwezig, actueel en gevalideerd. Afronding toegestaan.",
+        "message": "All required evidence entries are present, fresh, and verified. Completion allowed.",
         "passed_count": len(passed),
         "required_count": len(required),
         "evidence": passed,
@@ -247,7 +247,7 @@ def verify(
 
 
 def format_markdown_summary(code: int, report: dict) -> str:
-    """Genereert een compacte Markdown-samenvatting (bijv. voor GitHub Actions Step Summary)."""
+    """Generate a compact Markdown summary (e.g. for GitHub Actions Step Summary)."""
     status = report.get("status", "UNKNOWN")
     icon = "✅" if code == 0 else ("🚫" if code == 2 else "❌")
     lines = [
@@ -306,17 +306,17 @@ def main():
     parser.add_argument(
         "--task-type",
         default="story_execution",
-        help="Taaktype uit policies/evidence-policy.yaml (default: story_execution)",
+        help="Task type from policies/evidence-policy.yaml (default: story_execution)",
     )
     parser.add_argument(
         "--github-summary",
         action="store_true",
-        help="Schrijf Markdown-samenvatting naar $GITHUB_STEP_SUMMARY (indien aanwezig)",
+        help="Append Markdown summary to $GITHUB_STEP_SUMMARY (when set)",
     )
     parser.add_argument(
         "--summary-file",
         default=None,
-        help="Optioneel bestandspad om de Markdown-samenvatting naar weg te schrijven",
+        help="Optional file path to write the Markdown summary to",
     )
     args = parser.parse_args()
     code, report = verify(args.task_type)

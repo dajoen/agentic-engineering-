@@ -1,12 +1,12 @@
 # Policy: "No Evidence, No Done"
-# Bepaalt per taaktype welke bewijsstukken aanwezig, succesvol (status=PASS),
-# niet ouder dan max_age_minutes én (voor code-checks) geldig voor de huidige
-# workspace-state moeten zijn alvorens een agent mag stoppen.
+# Defines per task type which evidence entries must be present, successful (status=PASS),
+# newer than max_age_minutes, and (for code checks) valid for the current workspace state
+# before an agent is allowed to stop.
 
 version: "1.1"
 max_age_minutes: 60
 
-# Bewijsstukken die direct vervallen zodra code, tests of manifests worden gewijzigd
+# Evidence entries that expire immediately whenever code, tests, or manifests change
 code_bound_evidence:
   - lint_passed
   - tests_passed
@@ -14,7 +14,7 @@ code_bound_evidence:
 
 task_policies:
   story_execution:
-    description: "Uitvoeren van een Jira story (code + K8s + tests + build)"
+    description: "Execute a Jira story (code + K8s + tests + build)"
     required_evidence:
       - jira_story_read
       - lint_passed
@@ -24,27 +24,27 @@ task_policies:
       - jira_comment_posted
 
   code_review:
-    description: "Reviewen van Python code en Kubernetes manifests"
+    description: "Review Python code and Kubernetes manifests"
     required_evidence:
       - lint_passed
       - tests_passed
       - k8s_manifest_validated
 
   story_writing:
-    description: "Schrijven van een goed onderbouwde Jira story"
+    description: "Write a well-grounded Jira story"
     required_evidence:
       - confluence_checked
       - jira_story_created
 
   platform_deploy:
-    description: "Inspectie en deployment-validatie op Rancher/Kubernetes & Bamboo"
+    description: "Inspect and validate deployments on Rancher/Kubernetes & Bamboo"
     required_evidence:
       - rancher_cluster_inspected
       - k8s_manifest_validated
       - bamboo_status_checked
 
   github_story_execution:
-    description: "Uitvoeren van een GitHub Issue (ADR + code + K8s + tests + GitHub Actions)"
+    description: "Execute a GitHub Issue (ADR + code + K8s + tests + GitHub Actions)"
     required_evidence:
       - github_issue_read
       - docs_adr_checked
@@ -55,7 +55,7 @@ task_policies:
       - github_issue_commented
 
   github_story_writing:
-    description: "Schrijven van een onderbouwd GitHub Issue op basis van lokale ADR's"
+    description: "Write a well-grounded GitHub Issue based on local ADRs"
     required_evidence:
       - docs_adr_checked
       - github_issue_created

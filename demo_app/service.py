@@ -1,19 +1,19 @@
-"""Voorbeeld DevOps microservice (zero-dependency) voor de DEVOPS-142 demo."""
+"""Sample DevOps microservice (zero-dependency) for the DEVOPS-142 demo."""
 
 
 class DeployGuardService:
-    """Beheert health/readiness status voor Kubernetes probes."""
+    """Manages health and readiness status for Kubernetes probes."""
 
     def __init__(self, db_connected: bool = True, rancher_reachable: bool = True):
         self.db_connected = db_connected
         self.rancher_reachable = rancher_reachable
 
     def healthz(self) -> tuple[int, dict]:
-        """Liveness probe: geeft aan of het proces zelf gezond is."""
+        """Liveness probe: reports whether the process itself is alive."""
         return 200, {"status": "alive"}
 
     def readyz(self) -> tuple[int, dict]:
-        """Readiness probe: geeft alleen 200 als alle keten-dependencies klaar zijn."""
+        """Readiness probe: returns 200 only when all downstream dependencies are ready."""
         if self.db_connected and self.rancher_reachable:
             return 200, {"status": "ready", "dependencies": {"db": "up", "rancher": "up"}}
         return 503, {

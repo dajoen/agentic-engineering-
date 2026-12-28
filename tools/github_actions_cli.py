@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lokale GitHub Actions CLI-wrapper met tokenzuinige logfiltering (geen MCP vereist)."""
+"""Local GitHub Actions CLI wrapper with token-efficient log filtering (no MCP required)."""
 import argparse
 import json
 import os
@@ -35,10 +35,10 @@ def _run_gh(args: list[str]) -> str:
             check=False,
         )
     except FileNotFoundError as exc:
-        raise RuntimeError("GitHub CLI ('gh') is niet geïnstalleerd of niet aanwezig in PATH.") from exc
+        raise RuntimeError("GitHub CLI ('gh') is not installed or not found in PATH.") from exc
     if proc.returncode != 0:
-        msg = (proc.stderr or proc.stdout or "gh opdracht gefaald").strip()[:500]
-        raise RuntimeError(f"gh fout (exit {proc.returncode}): {msg}")
+        msg = (proc.stderr or proc.stdout or "gh command failed").strip()[:500]
+        raise RuntimeError(f"gh error (exit {proc.returncode}): {msg}")
     return proc.stdout
 
 
@@ -58,7 +58,7 @@ def cmd_status(args):
         else:
             run = runs[0] if runs else None
         if not run:
-            emit_json({"error": "Geen GitHub Actions runs gevonden in demo_data"})
+            emit_json({"error": "No GitHub Actions runs found in demo_data"})
             sys.exit(1)
         result = {
             "run_id": run["run_id"],
@@ -84,7 +84,7 @@ def cmd_status(args):
             gh_args.extend(["--workflow", args.workflow])
         raw_list = json.loads(_run_gh(gh_args))
         if not raw_list:
-            emit_json({"error": f"Geen GitHub Actions runs gevonden (branch={args.branch or 'any'})"})
+            emit_json({"error": f"No GitHub Actions runs found (branch={args.branch or 'any'})"})
             sys.exit(1)
         latest = raw_list[0]
         result = {
@@ -118,7 +118,7 @@ def cmd_logs(args):
         db = load_demo_json("github_actions.json")
         run_key = str(args.run_id)
         if run_key not in db.get("run_logs", {}):
-            emit_json({"error": f"Geen demo logs gevonden voor GitHub Actions run {args.run_id}"})
+            emit_json({"error": f"No demo logs found for GitHub Actions run {args.run_id}"})
             sys.exit(1)
         lines = db["run_logs"][run_key]
     else:
@@ -144,7 +144,7 @@ def cmd_trigger(args):
             "branch": args.branch or "main",
             "triggered": True,
             "mode": "demo",
-            "note": "Controleer de uiteindelijke runstatus met 'github_actions_cli.py status' voor evidence.",
+            "note": "Check final run status with 'github_actions_cli.py status' to record evidence.",
         }
     else:
         gh_args = ["workflow", "run", args.workflow, *_repo_args(args.repo)]
@@ -161,8 +161,8 @@ def cmd_trigger(args):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Lokale GitHub Actions CLI (No-MCP)")
-    parser.add_argument("--repo", default=None, help="Optioneel: owner/repo override")
+    parser = argparse.ArgumentParser(description="Local GitHub Actions CLI (No-MCP)")
+    parser.add_argument("--repo", default=None, help="Optional: owner/repo override")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_st = sub.add_parser("status")

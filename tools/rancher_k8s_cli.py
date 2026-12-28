@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lokale Rancher & Kubernetes inspectie CLI (zonder MCP)."""
+"""Local Rancher & Kubernetes inspection CLI (no MCP required)."""
 import argparse
 import json
 import os
@@ -20,7 +20,7 @@ from tools.common import (
 
 
 def _run_kubectl_json(kubectl_args: list[str]) -> tuple[str, dict | None, str]:
-    """Draait kubectl en parseert JSON veilig zonder ruwe stdout af te kappen."""
+    """Run kubectl and parse JSON safely without truncating raw stdout."""
     try:
         proc = subprocess.run(
             ["kubectl", *kubectl_args, "-o", "json"],
@@ -29,14 +29,14 @@ def _run_kubectl_json(kubectl_args: list[str]) -> tuple[str, dict | None, str]:
             check=False,
         )
     except FileNotFoundError:
-        return "FAIL", None, "kubectl is niet geïnstalleerd of niet aanwezig in PATH"
+        return "FAIL", None, "kubectl is not installed or not found in PATH"
 
     if proc.returncode != 0:
-        return "FAIL", None, (proc.stderr or proc.stdout or "kubectl opdracht gefaald").strip()[:500]
+        return "FAIL", None, (proc.stderr or proc.stdout or "kubectl command failed").strip()[:500]
     try:
         return "PASS", json.loads(proc.stdout), ""
     except json.JSONDecodeError as exc:
-        return "FAIL", None, f"Kon kubectl JSON-output niet parsen: {exc}"
+        return "FAIL", None, f"Failed to parse kubectl JSON output: {exc}"
 
 
 def _summarize_deployment(item: dict) -> dict:
@@ -101,7 +101,7 @@ def cmd_clusters(args):
         "rancher_cluster_inspected",
         "PASS",
         "rancher_k8s_cli",
-        f"{len(clusters)} cluster(s) geïnspecteerd",
+        f"Inspected {len(clusters)} cluster(s)",
         details={"cluster_count": len(clusters)},
     )
     emit_json(result)
@@ -125,7 +125,7 @@ def cmd_workloads(args):
         "rancher_cluster_inspected",
         status,
         "rancher_k8s_cli",
-        f"Workloads in namespace '{args.namespace}' gecontroleerd",
+        f"Checked workloads in namespace '{args.namespace}'",
         details={"namespace": args.namespace, "status": status},
     )
     emit_json(result)
@@ -150,7 +150,7 @@ def cmd_pods(args):
         "rancher_cluster_inspected",
         status,
         "rancher_k8s_cli",
-        f"Pods in namespace '{args.namespace}' gecontroleerd",
+        f"Checked pods in namespace '{args.namespace}'",
         details={"namespace": args.namespace, "status": status},
     )
     emit_json(result)
@@ -165,7 +165,7 @@ def cmd_inspect(args):
             None,
         )
         if not match:
-            emit_json({"error": f"Deployment {args.namespace}/{args.deployment} niet gevonden"})
+            emit_json({"error": f"Deployment {args.namespace}/{args.deployment} not found"})
             sys.exit(1)
         result = match
         status = "PASS"
@@ -180,7 +180,7 @@ def cmd_inspect(args):
         "rancher_cluster_inspected",
         status,
         "rancher_k8s_cli",
-        f"Deployment {args.deployment} geïnspecteerd",
+        f"Inspected deployment {args.deployment}",
         details={"namespace": args.namespace, "deployment": args.deployment, "status": status},
     )
     emit_json(result)
@@ -188,11 +188,11 @@ def cmd_inspect(args):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Lokale Rancher & Kubernetes CLI (No-MCP)")
+    parser = argparse.ArgumentParser(description="Local Rancher & Kubernetes CLI (No-MCP)")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_c = sub.add_parser("clusters")
-    p_c.add_argument("--cluster-id", default=None, help="Filter op specifiek Rancher cluster ID")
+    p_c.add_argument("--cluster-id", default=None, help="Filter by a specific Rancher cluster ID")
     p_c.set_defaults(func=cmd_clusters)
 
     p_w = sub.add_parser("workloads")

@@ -5,11 +5,11 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$REPO_ROOT"
 
-REPO_URL="${1:-https://github.com/dajoen/agentic-engineering-.git}"
+REPO_URL="${1:-git@github.com:dajoen/agentic-engineering-.git}"
 COMMIT_MSG="${2:-}"
 
 echo "============================================================"
-echo " Pushing Agentic DevOps Framework naar:"
+echo " Pushing Agentic DevOps Framework to:"
 echo " $REPO_URL"
 echo "============================================================"
 
@@ -36,16 +36,16 @@ elif ! git diff --cached --quiet; then
 else
   UNSTAGED="$(git status --short)"
   if [ -n "$UNSTAGED" ]; then
-    echo "Let op: er zijn nog niet-gestagede wijzigingen (worden NIET blind toegevoegd):"
+    echo "Notice: unstaged changes detected (NOT auto-staged):"
     echo "$UNSTAGED"
-    echo "Stage gewenste bestanden eerst met 'git add <bestanden>' en draai dit script opnieuw."
+    echo "Stage desired files first with 'git add <files>' and re-run this script."
   else
-    echo "Geen nieuwe wijzigingen om te committen."
+    echo "No new changes to commit."
   fi
 fi
 
 CURRENT_BRANCH="$(git rev-parse --abbrev-ref HEAD)"
 echo ""
-echo "Nu pushen van branch '$CURRENT_BRANCH' naar origin/$CURRENT_BRANCH..."
+echo "Pushing branch '$CURRENT_BRANCH' to origin/$CURRENT_BRANCH..."
 git push -u origin "$CURRENT_BRANCH"
-echo "Klaar! Bekijk je repo op: ${REPO_URL%.git}"
+echo "Done! View your repository at: ${REPO_URL%.git}"

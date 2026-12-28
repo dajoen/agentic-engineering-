@@ -20,7 +20,7 @@ spec:
         runAsUser: 10001
       containers:
         - name: api
-          image: registry.intern.bedrijf.nl/devops/deploy-guard-api:1.4.2
+          image: registry.internal.company.com/devops/deploy-guard-api:1.4.2
           ports:
             - containerPort: 8080
           resources:

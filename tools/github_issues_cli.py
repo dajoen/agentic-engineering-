@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lokale GitHub Issues CLI-wrapper (geen MCP vereist). Ondersteunt DEMO_MODE en live `gh` CLI."""
+"""Local GitHub Issues CLI wrapper (no MCP required). Supports DEMO_MODE and live `gh` CLI."""
 import argparse
 import json
 import os
@@ -34,10 +34,10 @@ def _run_gh(args: list[str]) -> str:
             check=False,
         )
     except FileNotFoundError as exc:
-        raise RuntimeError("GitHub CLI ('gh') is niet geïnstalleerd of niet aanwezig in PATH.") from exc
+        raise RuntimeError("GitHub CLI ('gh') is not installed or not found in PATH.") from exc
     if proc.returncode != 0:
-        msg = (proc.stderr or proc.stdout or "gh opdracht gefaald").strip()[:500]
-        raise RuntimeError(f"gh fout (exit {proc.returncode}): {msg}")
+        msg = (proc.stderr or proc.stdout or "gh command failed").strip()[:500]
+        raise RuntimeError(f"gh error (exit {proc.returncode}): {msg}")
     return proc.stdout
 
 
@@ -46,7 +46,7 @@ def cmd_get(args):
         db = load_demo_json("github_issues.json")
         issue = db["issues"].get(str(args.number))
         if not issue:
-            emit_json({"error": f"GitHub Issue #{args.number} niet gevonden in demo_data"})
+            emit_json({"error": f"GitHub Issue #{args.number} not found in demo_data"})
             sys.exit(1)
         compact = {
             "number": issue["number"],
@@ -81,7 +81,7 @@ def cmd_get(args):
         "github_issue_read",
         "PASS",
         "github_issues_cli",
-        f"GitHub Issue #{compact['number']} opgehaald",
+        f"Fetched GitHub Issue #{compact['number']}",
         details={"issue": compact["number"], "url": compact.get("url")},
     )
     emit_json(compact)
@@ -117,7 +117,7 @@ def cmd_create(args):
         "github_issue_created",
         "PASS",
         "github_issues_cli",
-        f"GitHub Issue #{result['created']} aangemaakt",
+        f"Created GitHub Issue #{result['created']}",
         details={"issue": result["created"], "url": result.get("url")},
     )
     emit_json(result)
@@ -128,7 +128,7 @@ def cmd_comment(args):
         db = load_demo_json("github_issues.json")
         issue = db["issues"].get(str(args.number))
         if not issue:
-            emit_json({"error": f"GitHub Issue #{args.number} niet gevonden in demo_data"})
+            emit_json({"error": f"GitHub Issue #{args.number} not found in demo_data"})
             sys.exit(1)
         issue.setdefault("comments", []).append(args.message)
         save_demo_json("github_issues.json", db)
@@ -161,15 +161,15 @@ def cmd_comment(args):
         "github_issue_commented",
         "PASS",
         "github_issues_cli",
-        f"Bewijs-comment geplaatst op GitHub Issue #{args.number}",
+        f"Posted evidence comment on GitHub Issue #{args.number}",
         details={"issue": int(args.number), "comment_url": result.get("comment_url")},
     )
     emit_json(result)
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Lokale GitHub Issues CLI (No-MCP)")
-    parser.add_argument("--repo", default=None, help="Optioneel: owner/repo override")
+    parser = argparse.ArgumentParser(description="Local GitHub Issues CLI (No-MCP)")
+    parser.add_argument("--repo", default=None, help="Optional: owner/repo override")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_get = sub.add_parser("get")

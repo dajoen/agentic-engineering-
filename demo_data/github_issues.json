@@ -2,11 +2,11 @@
   "issues": {
     "142": {
       "number": 142,
-      "title": "Voeg /healthz en /readyz endpoints + K8s probes toe aan deploy-guard-api",
+      "title": "Add /healthz and /readyz endpoints + K8s probes to deploy-guard-api",
       "state": "OPEN",
       "labels": ["devops", "kubernetes", "adr-301"],
       "url": "https://github.com/dajoen/agentic-engineering-/issues/142",
-      "body": "De deploy-guard-api pod herstart zonder zichtbare oorzaak bij uitrol. Volg docs/adr/ADR-301-k8s-probes-security.md:\n- GET /healthz retourneert HTTP 200 met {'status': 'alive'}\n- GET /readyz retourneert HTTP 200 als dependencies gereed zijn, anders HTTP 503\n- k8s/deployment.yaml bevat livenessProbe, readinessProbe, resource limits en runAsNonRoot: true\n- Python linting en unit tests slagen met 0 fouten\n- GitHub Issue bijgewerkt met bewijs-samenvatting",
+      "body": "The deploy-guard-api pod restarts without a visible root cause during rollouts. Follow docs/adr/ADR-301-k8s-probes-security.md:\n- GET /healthz returns HTTP 200 with {'status': 'alive'}\n- GET /readyz returns HTTP 200 when dependencies are ready, otherwise HTTP 503\n- k8s/deployment.yaml includes livenessProbe, readinessProbe, resource limits, and runAsNonRoot: true\n- Python linting and unit tests pass with 0 errors\n- GitHub Issue updated with evidence summary",
       "comments": []
     }
   }

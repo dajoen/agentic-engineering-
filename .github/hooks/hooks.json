@@ -6,7 +6,7 @@
         "type": "command",
         "command": "python3 hooks/verify_evidence.py --task-type ${AGENT_TASK_TYPE:-story_execution}",
         "timeoutSec": 15,
-        "description": "Blokkeer afronding zolang verplichte bewijsstukken uit policies/evidence-policy.yaml ontbreken."
+        "description": "Block completion while required evidence entries from policies/evidence-policy.yaml are missing, failed, or stale."
       }
     ]
   }

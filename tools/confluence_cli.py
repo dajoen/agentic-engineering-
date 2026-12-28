@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lokale Confluence CLI-wrapper voor runbooks & ADR's."""
+"""Local Confluence CLI wrapper for runbooks & ADRs."""
 import argparse
 import html
 import os
@@ -56,7 +56,7 @@ def cmd_search(args):
         "confluence_checked",
         "PASS",
         "confluence_cli",
-        f"Confluence gezocht op '{args.query}' ({len(matches)} hits)",
+        f"Searched Confluence for '{args.query}' ({len(matches)} hit(s))",
     )
     emit_json({"query": args.query, "hits": matches})
 
@@ -66,7 +66,7 @@ def cmd_get(args):
         db = load_demo_json("confluence_pages.json")
         page = db["pages"].get(args.page_id)
         if not page:
-            emit_json({"error": f"Pagina {args.page_id} niet gevonden"})
+            emit_json({"error": f"Page {args.page_id} not found"})
             sys.exit(1)
     else:
         base, token, user = _confluence_auth()
@@ -83,7 +83,7 @@ def cmd_get(args):
             "title": raw.get("title"),
             "content": (storage.get("value") or "")[:1500],
         }
-    record_evidence("confluence_checked", "PASS", "confluence_cli", f"Confluence pagina {args.page_id} gelezen")
+    record_evidence("confluence_checked", "PASS", "confluence_cli", f"Read Confluence page {args.page_id}")
     emit_json(page)
 
 
@@ -92,7 +92,7 @@ def cmd_update(args):
         db = load_demo_json("confluence_pages.json")
         page = db["pages"].get(args.page_id)
         if not page:
-            emit_json({"error": f"Pagina {args.page_id} niet gevonden"})
+            emit_json({"error": f"Page {args.page_id} not found"})
             sys.exit(1)
         page["content"] = page["content"] + f"\n- Update: {args.note}"
         save_demo_json("confluence_pages.json", db)
@@ -125,12 +125,12 @@ def cmd_update(args):
             payload["space"] = {"key": space_key}
         http_json(f"{base}/rest/api/content/{page_q}", token, method="PUT", payload=payload, username=user)
         result = {"updated": args.page_id, "note": args.note, "mode": "live", "version": version}
-    record_evidence("confluence_checked", "PASS", "confluence_cli", f"Confluence pagina {args.page_id} bijgewerkt")
+    record_evidence("confluence_checked", "PASS", "confluence_cli", f"Updated Confluence page {args.page_id}")
     emit_json(result)
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Lokale Confluence CLI (No-MCP)")
+    parser = argparse.ArgumentParser(description="Local Confluence CLI (No-MCP)")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_s = sub.add_parser("search")

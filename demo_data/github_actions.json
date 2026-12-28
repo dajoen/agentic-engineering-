@@ -28,8 +28,8 @@
     "52291855600": [
       "[INFO] Starting GitHub Actions workflow: CI — Agentic DevOps Evidence Gate",
       "[INFO] Setting up Python 3.12 (lines 1..940 omitted in demo)...",
-      "[ERROR] k8s/deployment.yaml: readinessProbe ontbreekt (vereist per ADR-301)",
-      "[ERROR] k8s/deployment.yaml: Container image gebruikt ':latest' — pin altijd een specifieke tag",
+      "[ERROR] k8s/deployment.yaml: readinessProbe missing (required by ADR-301)",
+      "[ERROR] k8s/deployment.yaml: Container image uses ':latest' — always pin a specific tag",
       "[FAIL] Evidence Policy Gate BLOCKED (exit code 2): k8s_manifest_validated FAILED"
     ]
   }

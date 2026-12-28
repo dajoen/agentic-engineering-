@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-Lokale Quality Gate CLI:
-- Python linting (gebruikt ruff indien aanwezig, anders ingebouwde AST/style linter)
+Local Quality Gate CLI:
+- Python linting (uses ruff if installed, otherwise built-in AST/style linter)
 - Python unit tests (unittest)
-- Gestructureerde Kubernetes YAML manifest-validatie (syntax, probes, limits, non-root, pinned image tags)
-Schrijft automatisch bewijs naar .evidence/evidence_log.jsonl.
+- Structured Kubernetes YAML manifest validation (syntax, probes, limits, non-root, pinned image tags)
+Automatically writes evidence to .evidence/evidence_log.jsonl.
 """
 import argparse
 import ast
@@ -32,7 +32,7 @@ def _resolve_path(raw_path: str) -> Path:
 
 
 # ---------------------------------------------------------------------------
-# Zero-dependency gestructureerde YAML-parser voor Kubernetes manifests
+# Zero-dependency structured YAML parser for Kubernetes manifests
 # ---------------------------------------------------------------------------
 
 
@@ -65,7 +65,7 @@ def _strip_yaml_comment(raw_line: str) -> str:
 
 
 def _split_key_value(text: str) -> tuple[str, str] | None:
-    """Splitst 'key: value' volgens YAML-regels (':' aan het eind of gevolgd door witruimte)."""
+    """Split 'key: value' per YAML rules (':' at end of line or followed by whitespace)."""
     in_single = False
     in_double = False
     escaped = False
@@ -100,7 +100,7 @@ def _parse_scalar(value: str):
         try:
             return json.loads(value)
         except json.JSONDecodeError as exc:
-            raise ValueError(f"Ongeldige inline flow-structuur: {value}") from exc
+            raise ValueError(f"Invalid inline flow structure: {value}") from exc
     low = value.lower()
     if low == "true":
         return True
@@ -122,7 +122,7 @@ def _parse_scalar(value: str):
 def _parse_block(lines: list[_YamlLine], pos: int, expected_indent: int):
     cur = lines[pos]
     if cur.indent < expected_indent:
-        raise ValueError(f"Onverwachte indentatie op regel {cur.lineno}")
+        raise ValueError(f"Unexpected indentation on line {cur.lineno}")
     if cur.text == "-" or cur.text.startswith("- "):
         return _parse_list(lines, pos, cur.indent)
     return _parse_map(lines, pos, cur.indent)
@@ -174,7 +174,7 @@ def _parse_map(lines: list[_YamlLine], pos: int, map_indent: int):
             break
         kv = _split_key_value(cur.text)
         if kv is None:
-            raise ValueError(f"Ongeldige YAML mapping op regel {cur.lineno}: '{cur.text}'")
+            raise ValueError(f"Invalid YAML mapping on line {cur.lineno}: '{cur.text}'")
         key, raw_val = kv
         pos += 1
         if raw_val == "":
@@ -189,7 +189,7 @@ def _parse_map(lines: list[_YamlLine], pos: int, map_indent: int):
 
 
 def parse_yaml_documents(raw_content: str) -> list:
-    """Parseert één of meerdere YAML-documenten zonder externe packages."""
+    """Parse one or more YAML documents without external packages."""
     doc_chunks: list[list[_YamlLine]] = []
     current_chunk: list[_YamlLine] = []
 
@@ -200,7 +200,7 @@ def parse_yaml_documents(raw_content: str) -> list:
             continue
         leading = cleaned[: len(cleaned) - len(cleaned.lstrip())]
         if "\t" in leading:
-            raise ValueError(f"Tab-indentatie is niet toegestaan in YAML (regel {lineno})")
+            raise ValueError(f"Tab indentation is not allowed in YAML (line {lineno})")
         if stripped == "---":
             if current_chunk:
                 doc_chunks.append(current_chunk)
@@ -222,23 +222,23 @@ def parse_yaml_documents(raw_content: str) -> list:
         root_indent = chunk[0].indent
         parsed, pos = _parse_block(chunk, 0, root_indent)
         if pos < len(chunk):
-            raise ValueError(f"Onverwachte YAML-structuur op regel {chunk[pos].lineno}: '{chunk[pos].text}'")
+            raise ValueError(f"Unexpected YAML structure on line {chunk[pos].lineno}: '{chunk[pos].text}'")
         docs.append(parsed)
     return docs
 
 
 def _validate_image_tag(image) -> str | None:
     if not isinstance(image, str) or not image.strip():
-        return "container image ontbreekt"
+        return "container image is missing"
     img = image.strip()
     if "@sha256:" in img:
         return None
     last_segment = img.rsplit("/", 1)[-1]
     if ":" not in last_segment:
-        return f"image '{img}' heeft geen expliciete tag (voorkom impliciete ':latest')"
+        return f"image '{img}' has no explicit tag (avoid implicit ':latest')"
     tag = last_segment.rsplit(":", 1)[1].strip()
     if not tag or tag.lower() == "latest":
-        return "Container image gebruikt ':latest' — pin altijd een specifieke tag"
+        return "Container image uses ':latest' — always pin a specific tag"
     return None
 
 
@@ -259,14 +259,14 @@ def _extract_pod_spec(kind: str, spec: dict) -> dict | None:
 
 
 def validate_k8s_manifest(raw_content: str) -> list[str]:
-    """Valideert Kubernetes manifest(s) structureel op YAML-syntax en ADR-301 baseline."""
+    """Structurally validate Kubernetes manifest(s) for YAML syntax and the ADR-301 baseline."""
     try:
         docs = parse_yaml_documents(raw_content)
     except ValueError as exc:
-        return [f"Ongeldige YAML-syntax: {exc}"]
+        return [f"Invalid YAML syntax: {exc}"]
 
     if not docs:
-        return ["Manifest is leeg of bevat geen geldig YAML-document"]
+        return ["Manifest is empty or contains no valid YAML document"]
 
     violations: list[str] = []
     multi = len(docs) > 1
@@ -274,24 +274,24 @@ def validate_k8s_manifest(raw_content: str) -> list[str]:
     for idx, doc in enumerate(docs, start=1):
         prefix = f"[doc {idx}] " if multi else ""
         if not isinstance(doc, dict):
-            violations.append(f"{prefix}Root van YAML-document moet een mapping zijn")
+            violations.append(f"{prefix}Root of YAML document must be a mapping")
             continue
 
         api_version = doc.get("apiVersion")
         if not isinstance(api_version, str) or not api_version.strip():
-            violations.append(f"{prefix}apiVersion ontbreekt")
+            violations.append(f"{prefix}apiVersion is missing")
 
         kind = doc.get("kind")
         if not isinstance(kind, str) or not kind.strip():
-            violations.append(f"{prefix}kind ontbreekt")
+            violations.append(f"{prefix}kind is missing")
 
         metadata = doc.get("metadata")
         if not isinstance(metadata, dict) or not isinstance(metadata.get("name"), str) or not metadata["name"].strip():
-            violations.append(f"{prefix}metadata.name ontbreekt")
+            violations.append(f"{prefix}metadata.name is missing")
 
         spec = doc.get("spec")
         if not isinstance(spec, dict):
-            violations.append(f"{prefix}spec ontbreekt")
+            violations.append(f"{prefix}spec is missing")
             continue
 
         if kind not in WORKLOAD_KINDS:
@@ -299,12 +299,12 @@ def validate_k8s_manifest(raw_content: str) -> list[str]:
 
         pod_spec = _extract_pod_spec(kind, spec)
         if not isinstance(pod_spec, dict):
-            violations.append(f"{prefix}spec.template.spec ontbreekt")
+            violations.append(f"{prefix}spec.template.spec is missing")
             continue
 
         containers = pod_spec.get("containers")
         if not isinstance(containers, list) or not containers:
-            violations.append(f"{prefix}spec.template.spec.containers ontbreekt of is leeg")
+            violations.append(f"{prefix}spec.template.spec.containers is missing or empty")
             continue
 
         pod_sc = pod_spec.get("securityContext")
@@ -312,29 +312,29 @@ def validate_k8s_manifest(raw_content: str) -> list[str]:
 
         for c_idx, container in enumerate(containers, start=1):
             if not isinstance(container, dict):
-                violations.append(f"{prefix}Container #{c_idx} is geen geldige mapping")
+                violations.append(f"{prefix}Container #{c_idx} is not a valid mapping")
                 continue
             cname = container.get("name") or f"container-{c_idx}"
             c_prefix = f"{prefix}container '{cname}': " if len(containers) > 1 else prefix
 
             if not isinstance(container.get("livenessProbe"), dict) or not container["livenessProbe"]:
-                violations.append(f"{c_prefix}livenessProbe ontbreekt (vereist per ADR-301)")
+                violations.append(f"{c_prefix}livenessProbe is missing (required by ADR-301)")
             if not isinstance(container.get("readinessProbe"), dict) or not container["readinessProbe"]:
-                violations.append(f"{c_prefix}readinessProbe ontbreekt (vereist per ADR-301)")
+                violations.append(f"{c_prefix}readinessProbe is missing (required by ADR-301)")
 
             resources = container.get("resources")
             limits = resources.get("limits") if isinstance(resources, dict) else None
             requests = resources.get("requests") if isinstance(resources, dict) else None
             if not isinstance(limits, dict) or not limits:
-                violations.append(f"{c_prefix}resources.limits ontbreekt")
+                violations.append(f"{c_prefix}resources.limits is missing")
             if not isinstance(requests, dict) or not requests:
-                violations.append(f"{c_prefix}resources.requests ontbreekt")
+                violations.append(f"{c_prefix}resources.requests is missing")
 
             c_sc = container.get("securityContext")
             c_non_root = c_sc.get("runAsNonRoot") if isinstance(c_sc, dict) else None
             effective_non_root = c_non_root if c_non_root is not None else pod_non_root
             if effective_non_root is not True:
-                violations.append(f"{c_prefix}securityContext.runAsNonRoot: true ontbreekt")
+                violations.append(f"{c_prefix}securityContext.runAsNonRoot: true is missing")
 
             img_err = _validate_image_tag(container.get("image"))
             if img_err:
@@ -349,7 +349,7 @@ def validate_k8s_manifest(raw_content: str) -> list[str]:
 
 
 def builtin_python_lint(target: Path) -> list[str]:
-    """Zero-dependency Python syntax & style check als fallback wanneer ruff niet geïnstalleerd is."""
+    """Zero-dependency Python syntax & style check used when ruff is not installed."""
     issues = []
     files = [target] if target.is_file() else sorted(target.rglob("*.py"))
     for py_file in files:
@@ -364,10 +364,10 @@ def builtin_python_lint(target: Path) -> list[str]:
 
         for node in ast.walk(tree):
             if isinstance(node, ast.ExceptHandler) and node.type is None:
-                issues.append(f"{py_file}:{node.lineno}: E722 Gebruik geen bare 'except:'")
+                issues.append(f"{py_file}:{node.lineno}: E722 Do not use bare 'except:'")
         for idx, line in enumerate(source.splitlines(), start=1):
             if len(line) > 120:
-                issues.append(f"{py_file}:{idx}: E501 Regel langer dan 120 tekens ({len(line)})")
+                issues.append(f"{py_file}:{idx}: E501 Line longer than 120 characters ({len(line)})")
             if line.endswith(" ") or line.endswith("\t"):
                 issues.append(f"{py_file}:{idx}: W291 Trailing whitespace")
     return issues
@@ -376,7 +376,7 @@ def builtin_python_lint(target: Path) -> list[str]:
 def cmd_lint(args):
     target = _resolve_path(args.path)
     if not target.exists():
-        emit_json({"error": f"Pad niet gevonden: {args.path}"})
+        emit_json({"error": f"Path not found: {args.path}"})
         sys.exit(1)
 
     if shutil.which("ruff"):
@@ -405,7 +405,7 @@ def cmd_lint(args):
 def cmd_test(args):
     target = _resolve_path(args.path)
     if not target.exists():
-        emit_json({"error": f"Testpad niet gevonden: {args.path}"})
+        emit_json({"error": f"Test path not found: {args.path}"})
         sys.exit(1)
 
     proc = subprocess.run(
@@ -435,7 +435,7 @@ def cmd_test(args):
 def cmd_validate_k8s(args):
     manifest = _resolve_path(args.file)
     if not manifest.exists():
-        emit_json({"error": f"Manifest niet gevonden: {args.file}"})
+        emit_json({"error": f"Manifest not found: {args.file}"})
         sys.exit(1)
 
     raw_content = manifest.read_text(encoding="utf-8")
@@ -447,7 +447,7 @@ def cmd_validate_k8s(args):
             "k8s_manifest_validated",
             status,
             "quality_cli:k8s-validator",
-            f"K8s validatie {args.file}: {len(violations)} bevinding(en)",
+            f"K8s validation {args.file}: {len(violations)} violation(s)",
             {"file": str(args.file), "violations": violations},
         )
     emit_json({"check": "validate-k8s", "file": str(args.file), "status": status, "violations": violations})
@@ -455,22 +455,22 @@ def cmd_validate_k8s(args):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Lokale Quality & Validation CLI")
+    parser = argparse.ArgumentParser(description="Local Quality & Validation CLI")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_l = sub.add_parser("lint")
     p_l.add_argument("--path", default="demo_app")
-    p_l.add_argument("--no-evidence", action="store_true", help="Log geen bewijs naar .evidence/")
+    p_l.add_argument("--no-evidence", action="store_true", help="Do not record evidence to .evidence/")
     p_l.set_defaults(func=cmd_lint)
 
     p_t = sub.add_parser("test")
     p_t.add_argument("--path", default="tests")
-    p_t.add_argument("--no-evidence", action="store_true", help="Log geen bewijs naar .evidence/")
+    p_t.add_argument("--no-evidence", action="store_true", help="Do not record evidence to .evidence/")
     p_t.set_defaults(func=cmd_test)
 
     p_k = sub.add_parser("validate-k8s")
     p_k.add_argument("--file", default="k8s/deployment.yaml")
-    p_k.add_argument("--no-evidence", action="store_true", help="Log geen bewijs naar .evidence/")
+    p_k.add_argument("--no-evidence", action="store_true", help="Do not record evidence to .evidence/")
     p_k.set_defaults(func=cmd_validate_k8s)
 
     args = parser.parse_args()

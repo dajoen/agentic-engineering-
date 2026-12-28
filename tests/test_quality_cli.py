@@ -1,4 +1,4 @@
-"""Unit tests voor tools/quality_cli.py (YAML parser, K8s validator & linter)."""
+"""Unit tests for tools/quality_cli.py (YAML parser, K8s validator & linter)."""
 import tempfile
 import unittest
 from pathlib import Path
@@ -19,7 +19,7 @@ spec:
         runAsNonRoot: true
       containers:
         - name: api
-          image: registry.intern.bedrijf.nl:5000/devops/sample-api:1.2.3
+          image: registry.internal.company.com:5000/devops/sample-api:1.2.3
           resources:
             requests:
               cpu: "100m"
@@ -57,17 +57,17 @@ class TestQualityCli(unittest.TestCase):
         broken_yaml = "apiVersion: apps/v1\nkind: Deployment\nnot a valid mapping line\n"
         violations = validate_k8s_manifest(broken_yaml)
         self.assertEqual(len(violations), 1)
-        self.assertIn("Ongeldige YAML-syntax", violations[0])
+        self.assertIn("Invalid YAML syntax", violations[0])
 
     def test_rejects_missing_metadata_name(self):
         manifest = VALID_BASE.replace("  name: sample-api\n", "  namespace: payments\n")
         violations = validate_k8s_manifest(manifest)
-        self.assertIn("metadata.name ontbreekt", violations)
+        self.assertIn("metadata.name is missing", violations)
 
     def test_rejects_untagged_image_even_with_registry_port(self):
         manifest = VALID_BASE.replace("sample-api:1.2.3", "sample-api")
         violations = validate_k8s_manifest(manifest)
-        self.assertTrue(any("geen expliciete tag" in v for v in violations))
+        self.assertTrue(any("no explicit tag" in v for v in violations))
 
     def test_allows_sha256_digest_pinned_image(self):
         manifest = VALID_BASE.replace(
@@ -85,7 +85,7 @@ class TestQualityCli(unittest.TestCase):
         multi = (
             VALID_BASE
             + "        - name: sidecar\n"
-            + "          image: registry.intern/sidecar:2.0.0\n"
+            + "          image: registry.internal/sidecar:2.0.0\n"
         )
         violations = validate_k8s_manifest(multi)
         self.assertTrue(any("sidecar" in v and "readinessProbe" in v for v in violations))
