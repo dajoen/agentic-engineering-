@@ -89,7 +89,7 @@ def main():
         env["GITHUB_REPO"] = args.repo
 
     is_live = env.get("DEMO_MODE", "true").lower() not in ("1", "true", "yes")
-    branch = args.branch or (_current_branch() if is_live else "feat/harden-evidence-gate-and-ci")
+    branch = args.branch or (_current_branch() if is_live else "main")
     mode_label = "LIVE GITHUB (gh CLI)" if is_live else "OFFLINE DEMO (DEMO_MODE=true)"
 
     clear_evidence()

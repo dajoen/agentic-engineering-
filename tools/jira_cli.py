@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local Jira CLI wrapper (no MCP required). Supports DEMO_MODE and live Jira REST API."""
+"""Local Jira CLI wrapper. Supports DEMO_MODE and live Jira REST API."""
 import argparse
 import os
 import sys
@@ -173,7 +173,7 @@ def cmd_transition(args):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Local Jira CLI (No-MCP)")
+    parser = argparse.ArgumentParser(description="Local Jira CLI")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_get = sub.add_parser("get")

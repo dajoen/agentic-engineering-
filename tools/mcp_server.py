@@ -57,7 +57,7 @@ TOOLS_SPEC = [
         "inputSchema": {
             "type": "object",
             "properties": {
-                "file": {"type": "string", "description": "Path to Kubernetes manifest (e.g. k8s/deployment.yaml)"},
+                "file": {"type": "string", "description": "Repo-relative manifest path (e.g. k8s/deployment.yaml)"},
                 "record": {"type": "boolean", "description": "Record evidence to .evidence/ (default: true)"},
             },
             "required": ["file"],
@@ -92,6 +92,22 @@ TOOLS_SPEC = [
 ]
 
 
+def _is_strict_int(value) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _resolve_repo_file(raw_path: str) -> Path | None:
+    """Resolve a path strictly inside ROOT to prevent directory traversal."""
+    candidate = Path(raw_path)
+    if candidate.is_absolute():
+        resolved = candidate.resolve()
+    else:
+        resolved = (ROOT / candidate).resolve()
+    if not resolved.is_relative_to(ROOT.resolve()):
+        return None
+    return resolved
+
+
 def _capture_cli_json(func, args) -> tuple[dict, bool]:
     buf = io.StringIO()
     is_error = False
@@ -113,10 +129,13 @@ def _capture_cli_json(func, args) -> tuple[dict, bool]:
 
 
 def _call_tool(name: str, arguments: dict) -> tuple[dict, bool]:
+    if not isinstance(arguments, dict):
+        return {"error": "'arguments' must be a JSON object"}, True
+
     if name == "get_github_issue":
         number = arguments.get("number")
-        if not isinstance(number, int):
-            return {"error": "'number' must be an integer"}, True
+        if not _is_strict_int(number) or number <= 0:
+            return {"error": "'number' must be a positive integer"}, True
         return _capture_cli_json(
             github_issues_cli.cmd_get,
             SimpleNamespace(number=number, repo=arguments.get("repo")),
@@ -132,12 +151,17 @@ def _call_tool(name: str, arguments: dict) -> tuple[dict, bool]:
         file_path = arguments.get("file")
         if not isinstance(file_path, str) or not file_path.strip():
             return {"error": "'file' must be a non-empty string"}, True
-        target = quality_cli._resolve_path(file_path)
-        if not target.exists():
+        target = _resolve_repo_file(file_path)
+        if target is None:
+            return {"error": f"Path outside repository root is not permitted: {file_path}"}, True
+        if not target.is_file():
             return {"error": f"Manifest not found: {file_path}"}, True
         violations = quality_cli.validate_k8s_manifest(target.read_text(encoding="utf-8"))
         status = "PASS" if not violations else "FAIL"
-        if arguments.get("record", True):
+        record = arguments.get("record", True)
+        if not isinstance(record, bool):
+            return {"error": "'record' must be a boolean"}, True
+        if record:
             record_evidence(
                 "k8s_manifest_validated",
                 status,
@@ -152,9 +176,11 @@ def _call_tool(name: str, arguments: dict) -> tuple[dict, bool]:
 
     if name == "get_ci_error_logs":
         run_id = arguments.get("run_id")
-        if not isinstance(run_id, int):
-            return {"error": "'run_id' must be an integer"}, True
-        errors_only = bool(arguments.get("errors_only", True))
+        if not _is_strict_int(run_id) or run_id <= 0:
+            return {"error": "'run_id' must be a positive integer"}, True
+        errors_only = arguments.get("errors_only", True)
+        if not isinstance(errors_only, bool):
+            return {"error": "'errors_only' must be a boolean"}, True
         return _capture_cli_json(
             github_actions_cli.cmd_logs,
             SimpleNamespace(run_id=run_id, errors_only=errors_only, repo=arguments.get("repo")),
@@ -162,17 +188,34 @@ def _call_tool(name: str, arguments: dict) -> tuple[dict, bool]:
 
     if name == "verify_evidence_gate":
         task_type = arguments.get("task_type") or "github_story_execution"
+        if not isinstance(task_type, str):
+            return {"error": "'task_type' must be a string"}, True
         code, report = verify(task_type)
         return report, code != 0
 
     return {"error": f"Unknown tool: {name}"}, True
 
 
-def handle_message(msg: dict) -> dict | None:
+def handle_message(msg) -> dict | None:
     """Process a single JSON-RPC 2.0 MCP request and return a response dict (or None for notifications)."""
+    if not isinstance(msg, dict):
+        return {
+            "jsonrpc": "2.0",
+            "id": None,
+            "error": {"code": -32600, "message": "Invalid Request: JSON-RPC message must be an object"},
+        }
+
     method = msg.get("method")
     msg_id = msg.get("id")
-    params = msg.get("params") or {}
+    params = msg.get("params")
+    if params is None:
+        params = {}
+    elif not isinstance(params, dict):
+        return {
+            "jsonrpc": "2.0",
+            "id": msg_id,
+            "error": {"code": -32602, "message": "Invalid params: expected JSON object"},
+        }
 
     if method == "notifications/initialized":
         return None
@@ -195,8 +238,22 @@ def handle_message(msg: dict) -> dict | None:
         return {"jsonrpc": "2.0", "id": msg_id, "result": {"tools": TOOLS_SPEC}}
 
     if method == "tools/call":
-        tool_name = params.get("name", "")
-        arguments = params.get("arguments") or {}
+        tool_name = params.get("name")
+        if not isinstance(tool_name, str) or not tool_name:
+            return {
+                "jsonrpc": "2.0",
+                "id": msg_id,
+                "error": {"code": -32602, "message": "Invalid params: 'name' must be a non-empty string"},
+            }
+        arguments = params.get("arguments")
+        if arguments is None:
+            arguments = {}
+        elif not isinstance(arguments, dict):
+            return {
+                "jsonrpc": "2.0",
+                "id": msg_id,
+                "error": {"code": -32602, "message": "Invalid params: 'arguments' must be a JSON object"},
+            }
         data, is_error = _call_tool(tool_name, arguments)
         return {
             "jsonrpc": "2.0",

@@ -29,7 +29,7 @@ try {
 
     if (-not $hasCommits) {
         git add .
-        $msg = if ($CommitMessage) { $CommitMessage } else { "feat: initial agentic DevOps framework (no-MCP, skills, subagents & evidence hooks)" }
+        $msg = if ($CommitMessage) { $CommitMessage } else { "feat: initial agentic DevOps framework (MCP & CLI, skills, subagents & evidence hooks)" }
         git commit -m $msg
     } else {
         $staged = git diff --cached --name-only

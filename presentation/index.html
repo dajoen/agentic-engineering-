@@ -1832,7 +1832,7 @@
   <span class="tok-key">"hooks"</span>: {
     <span class="tok-key">"stop"</span>: [{
       <span class="tok-key">"type"</span>: <span class="tok-str">"command"</span>,
-      <span class="tok-key">"command"</span>: <span class="tok-cmd">"python3 hooks/verify_evidence.py --task-type ${AGENT_TASK_TYPE:-story_execution}"</span>,
+      <span class="tok-key">"command"</span>: <span class="tok-cmd">"python3 hooks/verify_evidence.py --task-type ${AGENT_TASK_TYPE:-github_story_execution}"</span>,
       <span class="tok-key">"timeoutSec"</span>: 15
     }]
   }
@@ -1888,7 +1888,7 @@
           <div style="background:#0B0B0C; color:#FFF; border-radius:8px; padding:22px; display:flex; flex-direction:column; gap:10px;">
             <span class="tag tag-green" style="align-self:flex-start;">STEP 3 // GREEN (EXIT 0)</span>
             <h3 style="color:#FFF;">Policy Gate PASS</h3>
-            <p style="font-size:15px; color:#D4D4D8; line-height:1.5;">The stop hook verifies 7/7 fresh workspace-bound PASS checks — and GitHub Actions renders the exact same summary on PR #1.</p>
+            <p style="font-size:15px; color:#D4D4D8; line-height:1.5;">The stop hook verifies 7/7 fresh workspace-bound PASS checks — and GitHub Actions renders the exact same summary on every PR &amp; push to <code>main</code>.</p>
           </div>
         </div>
 

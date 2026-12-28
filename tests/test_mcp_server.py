@@ -102,6 +102,83 @@ class TestMcpServer(unittest.TestCase):
         logs_data = json.loads(logs_resp["result"]["content"][0]["text"])
         self.assertEqual(logs_data["returned_lines_count"], 3)
 
+    def test_tools_call_verify_evidence_gate_blocked_and_pass(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            log_path = Path(tmp) / "evidence_log.jsonl"
+            with mock.patch.object(mcp_server, "verify") as m_verify:
+                m_verify.return_value = (2, {"status": "BLOCKED", "missing_evidence": ["lint_passed"]})
+                blocked = mcp_server.handle_message(
+                    {
+                        "jsonrpc": "2.0",
+                        "id": 8,
+                        "method": "tools/call",
+                        "params": {"name": "verify_evidence_gate", "arguments": {"task_type": "code_review"}},
+                    }
+                )
+                self.assertTrue(blocked["result"]["isError"])
+                self.assertEqual(json.loads(blocked["result"]["content"][0]["text"])["status"], "BLOCKED")
+
+                m_verify.return_value = (0, {"status": "PASS", "passed_count": 3, "required_count": 3})
+                passed = mcp_server.handle_message(
+                    {
+                        "jsonrpc": "2.0",
+                        "id": 9,
+                        "method": "tools/call",
+                        "params": {"name": "verify_evidence_gate", "arguments": {"task_type": "code_review"}},
+                    }
+                )
+                self.assertFalse(passed["result"]["isError"])
+                self.assertEqual(json.loads(passed["result"]["content"][0]["text"])["status"], "PASS")
+            self.assertFalse(log_path.exists())
+
+    def test_rejects_path_traversal_and_boolean_ints_and_malformed_requests(self):
+        traversal = self._call_isolated(
+            {
+                "jsonrpc": "2.0",
+                "id": 10,
+                "method": "tools/call",
+                "params": {"name": "validate_k8s_manifest", "arguments": {"file": "../../etc/passwd"}},
+            }
+        )
+        self.assertTrue(traversal["result"]["isError"])
+        self.assertIn("outside repository root", traversal["result"]["content"][0]["text"])
+
+        bool_issue = self._call_isolated(
+            {
+                "jsonrpc": "2.0",
+                "id": 11,
+                "method": "tools/call",
+                "params": {"name": "get_github_issue", "arguments": {"number": True}},
+            }
+        )
+        self.assertTrue(bool_issue["result"]["isError"])
+
+        bool_run = self._call_isolated(
+            {
+                "jsonrpc": "2.0",
+                "id": 12,
+                "method": "tools/call",
+                "params": {"name": "get_ci_error_logs", "arguments": {"run_id": False}},
+            }
+        )
+        self.assertTrue(bool_run["result"]["isError"])
+
+        non_obj = mcp_server.handle_message([1, 2, 3])
+        self.assertEqual(non_obj["error"]["code"], -32600)
+
+        bad_params = mcp_server.handle_message({"jsonrpc": "2.0", "id": 13, "method": "tools/call", "params": "bad"})
+        self.assertEqual(bad_params["error"]["code"], -32602)
+
+        bad_args = mcp_server.handle_message(
+            {
+                "jsonrpc": "2.0",
+                "id": 14,
+                "method": "tools/call",
+                "params": {"name": "read_adr", "arguments": "not-a-dict"},
+            }
+        )
+        self.assertEqual(bad_args["error"]["code"], -32602)
+
     def test_serve_stdio_handles_requests_and_parse_errors(self):
         req_lines = "\n".join(
             [

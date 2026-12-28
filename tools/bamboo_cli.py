@@ -142,7 +142,7 @@ def cmd_trigger(args):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Local Bamboo CLI (No-MCP)")
+    parser = argparse.ArgumentParser(description="Local Bamboo CLI")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_st = sub.add_parser("status")

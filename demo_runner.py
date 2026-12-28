@@ -4,7 +4,7 @@ Interactive live stage demo for the Agentic DevOps Framework (Enterprise/Atlassi
 Demonstrates in 3 clear steps:
   1. Policy Gate BLOCKS when an agent stops without evidence
   2. Subagent + Skills + Local CLI tools execute DEVOPS-142 & collect evidence
-  3. Policy Gate PASSES + credit/token savings summary (no MCP required)
+  3. Policy Gate PASSES + credit/token savings summary (MCP & CLI ready)
 """
 import os
 import subprocess

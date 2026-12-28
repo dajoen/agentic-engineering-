@@ -121,6 +121,27 @@ class TestGitHubTools(unittest.TestCase):
                 )
             self.assertEqual(ctx.exception.code, 1)
 
+    def test_docs_cli_rejects_path_traversal(self):
+        with self.assertRaises(SystemExit) as ctx:
+            self._run_isolated(docs_cli.cmd_get, argparse.Namespace(id=None, file="../README.md"))
+        self.assertEqual(ctx.exception.code, 1)
+
+    def test_live_gh_invalid_json_raises_runtime_error(self):
+        with mock.patch.object(github_issues_cli, "_run_gh", return_value="not-json"):
+            with self.assertRaises(RuntimeError):
+                self._run_isolated(
+                    github_issues_cli.cmd_get,
+                    argparse.Namespace(number=2, repo=None),
+                    env_overrides={"DEMO_MODE": "false"},
+                )
+        with mock.patch.object(github_actions_cli, "_run_gh", return_value="not-json"):
+            with self.assertRaises(RuntimeError):
+                self._run_isolated(
+                    github_actions_cli.cmd_status,
+                    argparse.Namespace(branch="main", workflow=None, repo=None),
+                    env_overrides={"DEMO_MODE": "false"},
+                )
+
     def test_github_story_execution_policy_blocks_when_empty(self):
         with tempfile.TemporaryDirectory() as tmp:
             code, report = verify(
