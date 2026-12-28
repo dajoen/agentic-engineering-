@@ -13,6 +13,7 @@ Exit codes:
 import argparse
 import json
 import os
+import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -20,7 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from tools.common import compute_workspace_fingerprint  # noqa: E402
+from tools.common import _FINGERPRINT_DIRS, compute_workspace_fingerprint  # noqa: E402
 
 POLICY_PATH = ROOT / "policies" / "evidence-policy.yaml"
 EVIDENCE_LOG = ROOT / ".evidence" / "evidence_log.jsonl"
@@ -301,12 +302,143 @@ def format_markdown_summary(code: int, report: dict) -> str:
     return "\n".join(lines)
 
 
+def has_dirty_code_changes(root: Path = ROOT) -> bool:
+    """Return True if tracked/untracked code or manifest files have uncommitted changes."""
+    if not (root / ".git").exists():
+        return True
+    try:
+        proc = subprocess.run(
+            ["git", "status", "--porcelain"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except OSError:
+        return True
+    if proc.returncode != 0:
+        return True
+
+    for raw_line in proc.stdout.splitlines():
+        if len(raw_line) < 4:
+            continue
+        rel = raw_line[3:].strip()
+        if " -> " in rel:
+            rel = rel.split(" -> ", 1)[1].strip()
+        rel = rel.strip('"')
+        top_part = rel.split("/", 1)[0]
+        if top_part in _FINGERPRINT_DIRS:
+            return True
+        if "/" not in rel and rel.endswith(".py"):
+            return True
+    return False
+
+
+def format_stop_reason(report: dict) -> str:
+    """Build a concise, actionable stop-block reason for AI agent Stop hooks."""
+    parts = []
+    missing = report.get("missing_evidence") or []
+    failed = report.get("failed_evidence") or []
+    stale = report.get("stale_evidence") or []
+    if missing:
+        parts.append("missing: " + ", ".join(missing))
+    if failed:
+        parts.append("failed: " + ", ".join(item["evidence_type"] for item in failed))
+    if stale:
+        parts.append("stale (workspace changed): " + ", ".join(item["evidence_type"] for item in stale))
+    detail = "; ".join(parts) if parts else "required evidence is incomplete"
+    task_type = report.get("task_type", "code_review")
+    return (
+        f"Evidence Policy Gate BLOCKED ({task_type}): {detail}. "
+        f"Run the required checks in tools/ and verify with "
+        f"`python3 hooks/verify_evidence.py --task-type {task_type}` before stopping."
+    )
+
+
+def evaluate_hook_response(
+    hook_format: str,
+    task_type: str,
+    hook_input: dict | None = None,
+    *,
+    policy_path: Path = POLICY_PATH,
+    evidence_log: Path = EVIDENCE_LOG,
+    workspace_fingerprint: str | None = None,
+    only_when_dirty: bool = False,
+    task_env_set: bool = False,
+    dirty_checker=None,
+) -> tuple[int, dict, str]:
+    """
+    Evaluate the evidence gate and format output for raw CLI, Claude Code, or Antigravity hooks.
+    Returns (exit_code, stdout_payload, stderr_message).
+    """
+    payload_in = hook_input if isinstance(hook_input, dict) else {}
+    if hook_format == "antigravity":
+        term_reason = payload_in.get("terminationReason", "")
+        if term_reason and term_reason != "NO_TOOL_CALL":
+            return 0, {}, ""
+
+    if only_when_dirty and not task_env_set:
+        check_dirty = dirty_checker if dirty_checker is not None else has_dirty_code_changes
+        if not check_dirty():
+            if hook_format == "raw":
+                return 0, {"status": "SKIPPED", "task_type": task_type, "reason": "No code or manifest changes."}, ""
+            return 0, {}, ""
+
+    code, report = verify(
+        task_type,
+        policy_path=policy_path,
+        evidence_log=evidence_log,
+        workspace_fingerprint=workspace_fingerprint,
+    )
+
+    if hook_format == "antigravity":
+        if code == 0:
+            return 0, {}, ""
+        if code == 2:
+            return 0, {"decision": "continue", "reason": format_stop_reason(report)}, ""
+        return 0, {}, report.get("message", "Evidence gate configuration error.")
+
+    if hook_format == "claude":
+        if code == 0:
+            return 0, {}, ""
+        if code == 2:
+            reason = format_stop_reason(report)
+            return 2, {"decision": "block", "reason": reason}, reason
+        return 1, report, report.get("message", "")
+
+    return code, report, ""
+
+
+def _read_stdin_json() -> dict:
+    if sys.stdin is None or sys.stdin.isatty():
+        return {}
+    try:
+        raw = sys.stdin.read().strip()
+        if not raw:
+            return {}
+        parsed = json.loads(raw)
+        return parsed if isinstance(parsed, dict) else {}
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
 def main():
     parser = argparse.ArgumentParser(description="Verify DevOps evidence policy before stopping.")
     parser.add_argument(
         "--task-type",
         default="story_execution",
         help="Task type from policies/evidence-policy.yaml (default: story_execution)",
+    )
+    parser.add_argument(
+        "--hook-format",
+        choices=("raw", "claude", "antigravity"),
+        default="raw",
+        help="Output/exit-code contract for agent Stop hooks (default: raw)",
+    )
+    parser.add_argument(
+        "--only-when-dirty",
+        action="store_true",
+        help="Skip enforcement when AGENT_TASK_TYPE is unset and no code/manifest files changed",
     )
     parser.add_argument(
         "--github-summary",
@@ -319,13 +451,25 @@ def main():
         help="Optional file path to write the Markdown summary to",
     )
     args = parser.parse_args()
-    code, report = verify(args.task_type)
+
+    hook_input = _read_stdin_json() if args.hook_format != "raw" else {}
+    task_env_set = bool(os.getenv("AGENT_TASK_TYPE", "").strip())
+    code, report, stderr_msg = evaluate_hook_response(
+        args.hook_format,
+        args.task_type,
+        hook_input=hook_input,
+        only_when_dirty=args.only_when_dirty,
+        task_env_set=task_env_set,
+    )
+
+    if stderr_msg:
+        print(stderr_msg, file=sys.stderr)
     print(json.dumps(report, indent=2, ensure_ascii=False))
 
     summary_target = args.summary_file
     if not summary_target and args.github_summary:
         summary_target = os.getenv("GITHUB_STEP_SUMMARY")
-    if summary_target:
+    if summary_target and args.hook_format == "raw":
         md = format_markdown_summary(code, report)
         with Path(summary_target).open("a", encoding="utf-8") as fh:
             fh.write(md + "\n")

@@ -1,22 +1,22 @@
 # Agentic DevOps Engineering Framework (MCP & Local CLI Edition)
 
-A lightweight, production-oriented AI engineering framework for DevOps and Software Engineers working with **GitHub Copilot** (e.g., a $100/month credit budget), **Claude Code**, or **Cursor**.
+A lightweight, production-oriented AI engineering framework for DevOps and Software Engineers that works out-of-the-box across **GitHub Copilot / Copilot CLI**, **Claude Code**, **OpenCode**, **Antigravity CLI**, and **Cursor**.
 
-It is **protocol-agnostic**: use **curated MCP servers** where they shine, use **local CLI wrappers** where MCP is restricted or where custom local pre-filtering is faster — and apply the **exact same token-reduction and deterministic quality guardrails** to both.
+It is **tool- and protocol-agnostic**: canonical instructions, micro-skills, and subagents live once in `AGENTS.md` and `.agents/` with thin tool adapters, while **curated MCP servers** and **local CLI wrappers** share the **exact same token-reduction and deterministic quality guardrails**.
 
 ## Architecture at a Glance
 
 ```text
                     ┌─────────────────────────────────────────┐
                     │   AI Coding Agent + Smart Models        │
-                    │  (.github/copilot-instructions.md)      │
+                    │  (AGENTS.md + tool adapters)            │
                     └────────────────────┬────────────────────┘
                                          │ delegates selectively
                 ┌────────────────────────┼────────────────────────┐
                 ▼                        ▼                        ▼
       ┌──────────────────┐     ┌──────────────────┐     ┌──────────────────┐
       │    Subagents     │     │   Micro-Skills   │     │ Policy & Hooks   │
-      │ .github/agents/  │     │ .github/skills/  │     │ policies/ hooks/ │
+      │ .agents/agents/  │     │ .agents/skills/  │     │ policies/ hooks/ │
       │ - orchestrator   │     │ - github-issues  │     │ - evidence-policy│
       │ - story-writer   │     │ - github-actions │     │ - verify_evidence│
       │ - story-executor │     │ - adr-docs-read  │     │   (Stop Gate)    │
@@ -32,6 +32,21 @@ It is **protocol-agnostic**: use **curated MCP servers** where they shine, use *
                  │  ./tools/*_cli.py       │      same deterministic evidence trail!
                  └─────────────────────────┘
 ```
+
+## Multi-Tool Compatibility (Single Source of Truth)
+
+Canonical definitions live in `AGENTS.md`, `.agents/skills/`, `.agents/agents/`, `tools/`, and `hooks/verify_evidence.py`. Thin adapters wire each AI coding tool with zero content duplication:
+
+| Tool | Instructions | Skills | Subagents | Stop Hook | Curated MCP Server |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **GitHub Copilot / Copilot CLI** | `AGENTS.md` + `.github/copilot-instructions.md` | `.agents/skills/` (symlinked at `.github/skills/`) | `.github/agents/*.agent.md` -> `.agents/agents/` | `.github/hooks/hooks.json` | `.vscode/mcp.json.example` (or `~/.copilot/mcp-config.json` from `.mcp.json`) |
+| **Claude Code** | `CLAUDE.md` (`@AGENTS.md`) | `.claude/skills/` -> `.agents/skills/` | `.claude/agents/*.md` -> `.agents/agents/` | `.claude/settings.json` (`--hook-format claude`) | `.mcp.json` |
+| **OpenCode** | `AGENTS.md` | `.agents/skills/` (native) | `.opencode/agents/*.md` -> `.agents/agents/` | Instruction-driven + Git `pre-push` & CI gate* | `opencode.json` |
+| **Antigravity CLI** | `AGENTS.md` (native) | `.agents/skills/` (native) | `.agents/agents/` | `.agents/hooks.json` (`--hook-format antigravity`) | `.agents/plugins/agentic-devops/mcp_config.json` |
+
+*\*OpenCode does not support a blocking pre-stop hook; enforcement falls back to the agent workflow, `hooks/install_git_hooks.sh` (`pre-push`), and `.github/workflows/ci.yml`.*
+
+> **Tip (`AGENT_TASK_TYPE`):** In Claude Code and Antigravity CLI, the Stop hook runs with `--only-when-dirty` (enforcing `code_review` whenever code/manifests are modified, while leaving pure Q&A turns unblocked). Set `AGENT_TASK_TYPE=github_story_execution` (or any policy in `policies/evidence-policy.yaml`) to enforce a full workflow strictly.
 
 ## Choosing MCP vs. Local CLI Wrappers
 
@@ -75,7 +90,7 @@ python3 demo_runner.py
 ```
 
 ### 2. Try the Curated Zero-Dependency MCP Server
-Copy `.vscode/mcp.json.example` to `.vscode/mcp.json` (or connect any stdio MCP client to `python3 tools/mcp_server.py`). You can also test a live JSON-RPC call directly from the terminal:
+Project MCP configs are pre-wired for **Claude Code** (`.mcp.json`), **OpenCode** (`opencode.json`), and **Antigravity CLI** (`.agents/plugins/agentic-devops/mcp_config.json`). For VS Code / Copilot, copy `.vscode/mcp.json.example` to `.vscode/mcp.json` (or connect any stdio MCP client to `python3 tools/mcp_server.py`). You can also test a live JSON-RPC call directly from the terminal:
 ```bash
 printf '{"jsonrpc":"2.0","id":1,"method":"tools/list"}\n{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_ci_error_logs","arguments":{"run_id":52291855600,"errors_only":true}}}\n' | python3 tools/mcp_server.py
 ```

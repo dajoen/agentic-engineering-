@@ -1,0 +1,1 @@
+../../.agents/agents/story-writer.md

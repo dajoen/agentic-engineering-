@@ -5,7 +5,14 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from hooks.verify_evidence import POLICY_PATH, format_markdown_summary, parse_simple_policy_yaml, verify
+from hooks.verify_evidence import (
+    POLICY_PATH,
+    ROOT,
+    evaluate_hook_response,
+    format_markdown_summary,
+    parse_simple_policy_yaml,
+    verify,
+)
 
 
 def _write_entries(log_path: Path, entries: list[dict]):
@@ -242,6 +249,137 @@ class TestVerifyEvidence(unittest.TestCase):
         self.assertIn("Evidence Policy Gate — `BLOCKED`", blocked_md)
         self.assertIn("### Missing Evidence", blocked_md)
         self.assertIn("`tests_passed`", blocked_md)
+
+    def test_evaluate_hook_response_antigravity_contracts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp) / "evidence.jsonl"
+            # Blocked -> exit 0 with decision="continue" and actionable reason
+            code, payload, stderr = evaluate_hook_response(
+                "antigravity",
+                "code_review",
+                hook_input={"terminationReason": "NO_TOOL_CALL"},
+                evidence_log=log,
+                workspace_fingerprint="fp-1",
+            )
+            self.assertEqual(code, 0)
+            self.assertEqual(payload.get("decision"), "continue")
+            self.assertIn("lint_passed", payload.get("reason", ""))
+            self.assertEqual(stderr, "")
+
+            # Non-NO_TOOL_CALL termination (e.g. USER_CANCELED) -> always allow stop
+            code, payload, _ = evaluate_hook_response(
+                "antigravity",
+                "code_review",
+                hook_input={"terminationReason": "USER_CANCELED"},
+                evidence_log=log,
+                workspace_fingerprint="fp-1",
+            )
+            self.assertEqual(code, 0)
+            self.assertEqual(payload, {})
+
+            # Clean workspace with only_when_dirty and no AGENT_TASK_TYPE -> allow stop
+            code, payload, _ = evaluate_hook_response(
+                "antigravity",
+                "code_review",
+                hook_input={"terminationReason": "NO_TOOL_CALL"},
+                evidence_log=log,
+                workspace_fingerprint="fp-1",
+                only_when_dirty=True,
+                task_env_set=False,
+                dirty_checker=lambda: False,
+            )
+            self.assertEqual(code, 0)
+            self.assertEqual(payload, {})
+
+            # Clean workspace but AGENT_TASK_TYPE explicitly set -> still enforce
+            code, payload, _ = evaluate_hook_response(
+                "antigravity",
+                "code_review",
+                hook_input={"terminationReason": "NO_TOOL_CALL"},
+                evidence_log=log,
+                workspace_fingerprint="fp-1",
+                only_when_dirty=True,
+                task_env_set=True,
+                dirty_checker=lambda: False,
+            )
+            self.assertEqual(code, 0)
+            self.assertEqual(payload.get("decision"), "continue")
+
+    def test_evaluate_hook_response_claude_contracts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp) / "evidence.jsonl"
+            code, payload, stderr = evaluate_hook_response(
+                "claude",
+                "code_review",
+                evidence_log=log,
+                workspace_fingerprint="fp-1",
+            )
+            self.assertEqual(code, 2)
+            self.assertEqual(payload.get("decision"), "block")
+            self.assertIn("tests_passed", payload.get("reason", ""))
+            self.assertIn("tests_passed", stderr)
+
+            # Pass when all evidence is fresh and green
+            now = datetime.now(timezone.utc).isoformat()
+            _write_entries(
+                log,
+                [
+                    {"timestamp": now, "evidence_type": t, "status": "PASS", "workspace_fingerprint": "fp-1"}
+                    for t in ("lint_passed", "tests_passed", "k8s_manifest_validated")
+                ],
+            )
+            code, payload, stderr = evaluate_hook_response(
+                "claude",
+                "code_review",
+                evidence_log=log,
+                workspace_fingerprint="fp-1",
+            )
+            self.assertEqual(code, 0)
+            self.assertEqual(payload, {})
+            self.assertEqual(stderr, "")
+
+    def test_multi_tool_configs_and_symlinks_resolve_cleanly(self):
+        # Instructions
+        self.assertTrue((ROOT / "AGENTS.md").is_file())
+        self.assertIn("@AGENTS.md", (ROOT / "CLAUDE.md").read_text(encoding="utf-8"))
+        self.assertTrue((ROOT / ".github" / "copilot-instructions.md").is_file())
+
+        # Canonical skills & symlinks
+        canonical_skills = sorted(p.name for p in (ROOT / ".agents" / "skills").iterdir() if p.is_dir())
+        self.assertGreaterEqual(len(canonical_skills), 10)
+        for skill_dir in (ROOT / ".claude" / "skills", ROOT / ".github" / "skills"):
+            self.assertEqual(skill_dir.resolve(), (ROOT / ".agents" / "skills").resolve())
+
+        # Canonical agents & tool symlinks
+        expected_agents = ["code-reviewer", "devops-orchestrator", "platform-ops", "story-executor", "story-writer"]
+        for name in expected_agents:
+            canonical = (ROOT / ".agents" / "agents" / f"{name}.md").resolve()
+            self.assertTrue(canonical.is_file())
+            self.assertEqual((ROOT / ".claude" / "agents" / f"{name}.md").resolve(), canonical)
+            self.assertEqual((ROOT / ".opencode" / "agents" / f"{name}.md").resolve(), canonical)
+            self.assertEqual((ROOT / ".github" / "agents" / f"{name}.agent.md").resolve(), canonical)
+
+        # JSON configs are valid and point to real scripts
+        json_configs = [
+            ROOT / ".mcp.json",
+            ROOT / "opencode.json",
+            ROOT / ".vscode" / "mcp.json.example",
+            ROOT / ".claude" / "settings.json",
+            ROOT / ".agents" / "hooks.json",
+            ROOT / ".github" / "hooks" / "hooks.json",
+            ROOT / ".agents" / "plugins" / "agentic-devops" / "plugin.json",
+            ROOT / ".agents" / "plugins" / "agentic-devops" / "mcp_config.json",
+        ]
+        for cfg in json_configs:
+            self.assertTrue(cfg.is_file(), f"Missing config: {cfg}")
+            data = json.loads(cfg.read_text(encoding="utf-8"))
+            self.assertIsInstance(data, dict)
+
+        # Antigravity plugin MCP server path resolves to tools/mcp_server.py
+        plugin_dir = ROOT / ".agents" / "plugins" / "agentic-devops"
+        agy_mcp = json.loads((plugin_dir / "mcp_config.json").read_text(encoding="utf-8"))
+        server_arg = agy_mcp["mcpServers"]["agentic-devops-curated"]["args"][0]
+        self.assertEqual((plugin_dir / server_arg).resolve(), (ROOT / "tools" / "mcp_server.py").resolve())
 
 
 if __name__ == "__main__":

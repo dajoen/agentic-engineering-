@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "hooks": {
+    "Stop": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 hooks/verify_evidence.py --hook-format claude --only-when-dirty --task-type \"${AGENT_TASK_TYPE:-code_review}\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}

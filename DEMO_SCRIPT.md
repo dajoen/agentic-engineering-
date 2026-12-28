@@ -5,13 +5,13 @@ Use this runbook during your presentation for a smooth live demo **without needi
 ## Preparation (1 minute before the talk)
 1. Open a terminal in the repository root (`presentatie-ai`).
 2. Increase the terminal font size (16–18pt) so the audience can read along easily.
-3. Optionally open `.github/copilot-instructions.md`, `policies/evidence-policy.yaml`, `.github/workflows/ci.yml`, and `tools/mcp_server.py` in VS Code tabs.
+3. Optionally open `AGENTS.md`, `policies/evidence-policy.yaml`, `.github/workflows/ci.yml`, and `tools/mcp_server.py` in your editor tabs.
 4. Tip: Demo mutations go to `.evidence/demo_state/`, so you can rehearse freely without dirtying `demo_data/` in Git.
 
 ## Live Demo Steps on Stage
 
 ### 1. Show the Structure (30 sec)
-- Open `.github/agents/` and `.github/skills/`: *"Notice how small each skill is — under 30 lines. That keeps token overhead tiny."*
+- Open `.agents/agents/` and `.agents/skills/` (symlinked to `.github/`, `.claude/`, and `.opencode/`): *"Notice how small each skill is — under 30 lines. That keeps token overhead tiny and portable across Copilot, Claude Code, OpenCode, and Antigravity."*
 - Open `policies/evidence-policy.yaml`: *"This is where we define 'done' deterministically — including a workspace fingerprint so code edits invalidate stale checks."*
 
 ### 2. Run the Full GitHub-Native End-to-End Demo (90 sec)
