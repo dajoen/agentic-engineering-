@@ -222,15 +222,16 @@ def handle_message(msg) -> dict | None:
 
     method = msg.get("method")
     msg_id = msg.get("id")
-    params = msg.get("params")
-    if params is None:
+    if "params" not in msg:
         params = {}
-    elif not isinstance(params, dict):
-        return {
-            "jsonrpc": "2.0",
-            "id": msg_id,
-            "error": {"code": -32602, "message": "Invalid params: expected JSON object"},
-        }
+    else:
+        params = msg["params"]
+        if not isinstance(params, dict):
+            return {
+                "jsonrpc": "2.0",
+                "id": msg_id,
+                "error": {"code": -32602, "message": "Invalid params: expected JSON object"},
+            }
 
     if method == "notifications/initialized":
         return None
@@ -260,15 +261,16 @@ def handle_message(msg) -> dict | None:
                 "id": msg_id,
                 "error": {"code": -32602, "message": "Invalid params: 'name' must be a non-empty string"},
             }
-        arguments = params.get("arguments")
-        if arguments is None:
+        if "arguments" not in params:
             arguments = {}
-        elif not isinstance(arguments, dict):
-            return {
-                "jsonrpc": "2.0",
-                "id": msg_id,
-                "error": {"code": -32602, "message": "Invalid params: 'arguments' must be a JSON object"},
-            }
+        else:
+            arguments = params["arguments"]
+            if not isinstance(arguments, dict):
+                return {
+                    "jsonrpc": "2.0",
+                    "id": msg_id,
+                    "error": {"code": -32602, "message": "Invalid params: 'arguments' must be a JSON object"},
+                }
         data, is_error = _call_tool(tool_name, arguments)
         return {
             "jsonrpc": "2.0",

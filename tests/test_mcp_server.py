@@ -263,6 +263,9 @@ class TestMcpServer(unittest.TestCase):
         bad_params = mcp_server.handle_message({"jsonrpc": "2.0", "id": 13, "method": "tools/call", "params": "bad"})
         self.assertEqual(bad_params["error"]["code"], -32602)
 
+        null_params = mcp_server.handle_message({"jsonrpc": "2.0", "id": 130, "method": "tools/list", "params": None})
+        self.assertEqual(null_params["error"]["code"], -32602)
+
         bad_args = mcp_server.handle_message(
             {
                 "jsonrpc": "2.0",
@@ -272,6 +275,22 @@ class TestMcpServer(unittest.TestCase):
             }
         )
         self.assertEqual(bad_args["error"]["code"], -32602)
+
+        null_args = mcp_server.handle_message(
+            {
+                "jsonrpc": "2.0",
+                "id": 140,
+                "method": "tools/call",
+                "params": {"name": "verify_evidence_gate", "arguments": None},
+            }
+        )
+        self.assertEqual(null_args["error"]["code"], -32602)
+
+        with mock.patch.object(mcp_server, "verify", return_value=(0, {"status": "PASS"})):
+            omitted_args = mcp_server.handle_message(
+                {"jsonrpc": "2.0", "id": 141, "method": "tools/call", "params": {"name": "verify_evidence_gate"}}
+            )
+            self.assertFalse(omitted_args["result"]["isError"])
 
     def test_serve_stdio_handles_requests_and_parse_errors(self):
         req_lines = "\n".join(
