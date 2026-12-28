@@ -705,6 +705,39 @@
       padding: 0 8px;
     }
 
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      background: #1C1C22;
+      border: 1px solid #30303A;
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: #A1A1AA;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 4px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .lang-btn:hover {
+      color: var(--rs-yellow);
+    }
+
+    .lang-btn.active {
+      background: var(--rs-yellow);
+      color: var(--rs-black);
+    }
+
     /* Speaker Notes Drawer */
     #notes-drawer {
       position: fixed;
@@ -972,32 +1005,32 @@
         </div>
 
         <div style="max-width: 780px; margin-top: 34px; z-index:2;">
-          <h1>
+          <h1 data-i18n-html="s1.h1">
             FROM VIBE CODING<br/>
             TO <span class="accent">AGENTIC<br/>ENGINEERING</span>
           </h1>
-          <p class="subtitle" style="margin-top: 24px; max-width: 680px; font-size: 22px; color: #D4D4D8;">
+          <p class="subtitle" style="margin-top: 24px; max-width: 680px; font-size: 22px; color: #D4D4D8;" data-i18n-html="s1.subtitle">
             A production-ready, deterministic framework for AI agents in engineering teams —
             <strong style="color:#FFF;">token-efficient, MCP &amp; CLI ready, and 100% verifiable.</strong>
           </p>
         </div>
 
         <div style="margin-top: auto; display:flex; align-items:center; gap:14px; z-index:2;">
-          <span class="tag tag-yellow">DEVOPS &amp; SOFTWARE ENGINEERS</span>
-          <span class="tag tag-dark">25–30 MIN + LIVE DEMO</span>
+          <span class="tag tag-yellow" data-i18n="s1.tag1">DEVOPS &amp; SOFTWARE ENGINEERS</span>
+          <span class="tag tag-dark" data-i18n="s1.tag2">25–30 MIN + LIVE DEMO</span>
           <span class="tag tag-dark">HAPPY DEVELOPERS, HIGH IMPACT</span>
         </div>
 
         <!-- Right side visual stat badge inside yellow slash -->
         <div style="position:absolute; right:48px; bottom:90px; width:275px; background:#0B0B0C; color:#FFF; padding:22px 24px; border-radius:8px; box-shadow: 0 20px 50px rgba(0,0,0,0.45); z-index:2;">
-          <div style="font-family:var(--font-mono); font-size:11px; color:var(--rs-yellow); letter-spacing:0.12em; text-transform:uppercase; margin-bottom:10px;">
+          <div style="font-family:var(--font-mono); font-size:11px; color:var(--rs-yellow); letter-spacing:0.12em; text-transform:uppercase; margin-bottom:10px;" data-i18n="s1.promise.title">
             ARCHITECTURE PROMISE
           </div>
           <div style="display:flex; flex-direction:column; gap:10px; font-size:14.5px;">
-            <div><strong style="color:var(--rs-yellow);">✓</strong> Clean context via Subagents</div>
-            <div><strong style="color:var(--rs-yellow);">✓</strong> Micro-Skills (&lt; 40 lines)</div>
-            <div><strong style="color:var(--rs-yellow);">✓</strong> Curated MCP &amp; Local CLIs</div>
-            <div><strong style="color:var(--rs-yellow);">✓</strong> Hard <em>No Evidence, No Done</em> gate</div>
+            <div data-i18n-html="s1.promise.1"><strong style="color:var(--rs-yellow);">✓</strong> Clean context via Subagents</div>
+            <div data-i18n-html="s1.promise.2"><strong style="color:var(--rs-yellow);">✓</strong> Micro-Skills (&lt; 40 lines)</div>
+            <div data-i18n-html="s1.promise.3"><strong style="color:var(--rs-yellow);">✓</strong> Curated MCP &amp; Local CLIs</div>
+            <div data-i18n-html="s1.promise.4"><strong style="color:var(--rs-yellow);">✓</strong> Hard <em>No Evidence, No Done</em> gate</div>
           </div>
         </div>
 
@@ -1015,47 +1048,47 @@
         <div class="top-stripe"></div>
         <div class="slide-header">
           <div>
-            <div class="kicker">01 // PRODUCTION REALITY</div>
-            <h2>WHY A STANDALONE AGENT <span class="accent">FAILS</span> IN ENTERPRISE</h2>
+            <div class="kicker" data-i18n="s2.kicker">01 // PRODUCTION REALITY</div>
+            <h2 data-i18n-html="s2.h2">WHY A STANDALONE AGENT <span class="accent">FAILS</span> IN ENTERPRISE</h2>
           </div>
-          <span class="tag tag-red">4 KNOWN PAIN POINTS</span>
+          <span class="tag tag-red" data-i18n="s2.tag">4 KNOWN PAIN POINTS</span>
         </div>
 
         <div class="grid-2" style="gap:20px;">
           <div class="card card-red-top">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <h3>1. Context Explosion</h3>
+              <h3 data-i18n="s2.c1.h3">1. Context Explosion</h3>
               <span class="tag tag-red">CONTEXT ROT</span>
             </div>
-            <p>10,000-line build logs, huge YAML dumps, and entire repositories stuffed into one chat. The fuller the context window, the worse and pricier the reasoning gets.</p>
+            <p data-i18n="s2.c1.p">10,000-line build logs, huge YAML dumps, and entire repositories stuffed into one chat. The fuller the context window, the worse and pricier the reasoning gets.</p>
           </div>
 
           <div class="card card-red-top">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <h3>2. "Trust Me Bro" Delivery</h3>
-              <span class="tag tag-red">NO PROOF</span>
+              <h3 data-i18n="s2.c2.h3">2. "Trust Me Bro" Delivery</h3>
+              <span class="tag tag-red" data-i18n="s2.c2.tag">NO PROOF</span>
             </div>
-            <p>The agent confidently claims <em>"Everything is tested and complies with the security baseline"</em> — yet skipped a linter, ignored an ADR, or left <code>:latest</code> in a manifest.</p>
+            <p data-i18n-html="s2.c2.p">The agent confidently claims <em>"Everything is tested and complies with the security baseline"</em> — yet skipped a linter, ignored an ADR, or left <code>:latest</code> in a manifest.</p>
           </div>
 
           <div class="card card-red-top">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <h3>3. Tool Sprawl &amp; Schema Bloat</h3>
-              <span class="tag tag-red">MCP OR AD-HOC</span>
+              <h3 data-i18n="s2.c3.h3">3. Tool Sprawl &amp; Schema Bloat</h3>
+              <span class="tag tag-red" data-i18n="s2.c3.tag">MCP OR AD-HOC</span>
             </div>
-            <p>Enabling 50+ uncurated MCP tools burns 15k–30k tokens of schemas <em>before turn 1</em>; meanwhile, teams without MCP watch the LLM reinvent fragile ad-hoc API scripts.</p>
+            <p data-i18n-html="s2.c3.p">Enabling 50+ uncurated MCP tools burns 15k–30k tokens of schemas <em>before turn 1</em>; meanwhile, teams without MCP watch the LLM reinvent fragile ad-hoc API scripts.</p>
           </div>
 
           <div class="card card-red-top">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <h3>4. Budget Burn</h3>
-              <span class="tag tag-red">$100 IN 3 DAYS</span>
+              <h3 data-i18n="s2.c4.h3">4. Budget Burn</h3>
+              <span class="tag tag-red" data-i18n="s2.c4.tag">$100 IN 3 DAYS</span>
             </div>
-            <p>Burning premium reasoning models on parsing raw logs, unused schemas, and retry loops. You pay for noise instead of engineering quality.</p>
+            <p data-i18n="s2.c4.p">Burning premium reasoning models on parsing raw logs, unused schemas, and retry loops. You pay for noise instead of engineering quality.</p>
           </div>
         </div>
 
-        <div class="callout">
+        <div class="callout" data-i18n-html="s2.callout">
           <strong>Root cause:</strong> We treat a probabilistic language model as a reliable executor — without software architecture around it.
         </div>
 
@@ -1073,7 +1106,7 @@
         <div class="top-stripe"></div>
         <div class="slide-header">
           <div>
-            <div class="kicker">02 // PARADIGM SHIFT</div>
+            <div class="kicker" data-i18n="s3.kicker">02 // PARADIGM SHIFT</div>
             <h2>VIBE CODING <span class="accent">VS.</span> AGENTIC ENGINEERING</h2>
           </div>
           <span class="tag tag-yellow">MINDSET</span>
@@ -1083,42 +1116,42 @@
           <table class="cmp-table">
             <thead>
               <tr>
-                <th style="color:var(--rs-muted);">Dimension</th>
-                <th style="color:#F87171;">✕ Ad-Hoc Prompting</th>
-                <th style="color:var(--rs-yellow);">⚡ Agentic Framework</th>
+                <th style="color:var(--rs-muted);" data-i18n="s3.th1">Dimension</th>
+                <th style="color:#F87171;" data-i18n="s3.th2">✕ Ad-Hoc Prompting</th>
+                <th style="color:var(--rs-yellow);" data-i18n="s3.th3">⚡ Agentic Framework</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td>Context</td>
-                <td>One long chat packed with noise, retries, and raw logs</td>
-                <td>Isolated subagents with minimal, clean input</td>
+                <td data-i18n="s3.r1.c1">Context</td>
+                <td data-i18n="s3.r1.c2">One long chat packed with noise, retries, and raw logs</td>
+                <td data-i18n="s3.r1.c3">Isolated subagents with minimal, clean input</td>
               </tr>
               <tr>
-                <td>Knowledge</td>
-                <td>500 lines of instructions injected into every prompt</td>
-                <td>Just-in-time micro-skills (&lt; 40 lines per subtask)</td>
+                <td data-i18n="s3.r2.c1">Knowledge</td>
+                <td data-i18n="s3.r2.c2">500 lines of instructions injected into every prompt</td>
+                <td data-i18n="s3.r2.c3">Just-in-time micro-skills (&lt; 40 lines per subtask)</td>
               </tr>
               <tr>
-                <td>Integrations</td>
-                <td>50+ bloated MCP schemas or throwaway curl/API scripts</td>
-                <td>Curated MCP servers &amp; local CLIs returning compact JSON</td>
+                <td data-i18n="s3.r3.c1">Integrations</td>
+                <td data-i18n="s3.r3.c2">50+ bloated MCP schemas or throwaway curl/API scripts</td>
+                <td data-i18n="s3.r3.c3">Curated MCP servers &amp; local CLIs returning compact JSON</td>
               </tr>
               <tr>
-                <td>Quality</td>
-                <td>"Looks good to me" — subjective and unpredictable</td>
-                <td>Deterministic validators + mandatory Policy Stop Gate</td>
+                <td data-i18n="s3.r4.c1">Quality</td>
+                <td data-i18n="s3.r4.c2">"Looks good to me" — subjective and unpredictable</td>
+                <td data-i18n="s3.r4.c3">Deterministic validators + mandatory Policy Stop Gate</td>
               </tr>
               <tr>
-                <td>Cost</td>
-                <td>35k–60k tokens per story due to noise &amp; retries</td>
-                <td>2.5k–5k tokens per story — smart models on real work</td>
+                <td data-i18n="s3.r5.c1">Cost</td>
+                <td data-i18n="s3.r5.c2">35k–60k tokens per story due to noise &amp; retries</td>
+                <td data-i18n="s3.r5.c3">2.5k–5k tokens per story — smart models on real work</td>
               </tr>
             </tbody>
           </table>
         </div>
 
-        <div class="callout">
+        <div class="callout" data-i18n-html="s3.callout">
           <strong>Golden Rule:</strong> Let the LLM <strong>reason about the problem</strong> — let deterministic code <strong>filter, execute, and verify</strong>.
         </div>
 
@@ -1136,17 +1169,17 @@
         <div class="top-stripe"></div>
         <div class="slide-header">
           <div>
-            <div class="kicker">03 // THE BLUEPRINT</div>
-            <h2>THE 4 PILLARS OF THE <span class="accent">FRAMEWORK</span></h2>
+            <div class="kicker" data-i18n="s4.kicker">03 // THE BLUEPRINT</div>
+            <h2 data-i18n-html="s4.h2">THE 4 PILLARS OF THE <span class="accent">FRAMEWORK</span></h2>
           </div>
-          <span class="tag tag-dark">PROTOCOL- &amp; STACK-AGNOSTIC</span>
+          <span class="tag tag-dark" data-i18n="s4.tag">PROTOCOL- &amp; STACK-AGNOSTIC</span>
         </div>
 
         <div class="grid-4">
           <div class="card card-yellow-top">
             <div class="num-badge">01</div>
             <h3>Orchestrator &amp; Subagents</h3>
-            <p>Split complex work into bounded roles (write, execute, review, ops), each running in its own clean context.</p>
+            <p data-i18n="s4.c1.p">Split complex work into bounded roles (write, execute, review, ops), each running in its own clean context.</p>
             <div style="margin-top:auto; padding-top:10px; border-top:1px solid var(--rs-border); font-family:var(--font-mono); font-size:12px; color:var(--rs-yellow);">
               .github/agents/
             </div>
@@ -1155,7 +1188,7 @@
           <div class="card card-yellow-top">
             <div class="num-badge">02</div>
             <h3>Micro-Skills</h3>
-            <p>Short playbooks (&lt; 40 lines) with exact commands and guardrails. The agent loads only what the current step requires.</p>
+            <p data-i18n="s4.c2.p">Short playbooks (&lt; 40 lines) with exact commands and guardrails. The agent loads only what the current step requires.</p>
             <div style="margin-top:auto; padding-top:10px; border-top:1px solid var(--rs-border); font-family:var(--font-mono); font-size:12px; color:var(--rs-yellow);">
               .github/skills/*/SKILL.md
             </div>
@@ -1163,8 +1196,8 @@
 
           <div class="card card-cyan-top">
             <div class="num-badge" style="color:var(--rs-cyan);">03</div>
-            <h3>Filtered Tools (MCP &amp; CLIs)</h3>
-            <p>Curated MCP servers and local CLI wrappers sharing the same pre-filtering backend. Small schemas, compact JSON, auto-evidence.</p>
+            <h3 data-i18n="s4.c3.h3">Filtered Tools (MCP &amp; CLIs)</h3>
+            <p data-i18n="s4.c3.p">Curated MCP servers and local CLI wrappers sharing the same pre-filtering backend. Small schemas, compact JSON, auto-evidence.</p>
             <div style="margin-top:auto; padding-top:10px; border-top:1px solid var(--rs-border); font-family:var(--font-mono); font-size:12px; color:var(--rs-cyan);">
               ./tools/mcp_server.py &amp; *_cli.py
             </div>
@@ -1173,14 +1206,14 @@
           <div class="card card-green-top">
             <div class="num-badge" style="color:var(--rs-green);">04</div>
             <h3>Evidence &amp; Stop Gate</h3>
-            <p>Every tool writes timestamped, workspace-bound evidence. A stop hook blocks completion (<code>exit 2</code>) until all required checks pass.</p>
+            <p data-i18n-html="s4.c4.p">Every tool writes timestamped, workspace-bound evidence. A stop hook blocks completion (<code>exit 2</code>) until all required checks pass.</p>
             <div style="margin-top:auto; padding-top:10px; border-top:1px solid var(--rs-border); font-family:var(--font-mono); font-size:12px; color:var(--rs-green);">
               policies/ &amp; hooks/
             </div>
           </div>
         </div>
 
-        <div class="callout">
+        <div class="callout" data-i18n-html="s4.callout">
           <strong>Zero Vendor Lock-in:</strong> Plain Markdown + YAML + Python (MCP &amp; CLI). Runs with GitHub Copilot, Claude Code, Cursor, and GitHub Actions CI.
         </div>
 
@@ -1198,10 +1231,10 @@
         <div class="top-stripe"></div>
         <div class="slide-header" style="margin-bottom:14px; padding-bottom:12px;">
           <div>
-            <div class="kicker">04 // SYSTEM OVERVIEW (CLICK ANY LAYER)</div>
-            <h2>ARCHITECTURE <span class="accent">AT A GLANCE</span></h2>
+            <div class="kicker" data-i18n="s5.kicker">04 // SYSTEM OVERVIEW (CLICK ANY LAYER)</div>
+            <h2 data-i18n-html="s5.h2">ARCHITECTURE <span class="accent">AT A GLANCE</span></h2>
           </div>
-          <span class="tag tag-yellow">INTERACTIVE DIAGRAM</span>
+          <span class="tag tag-yellow" data-i18n="s5.tag">INTERACTIVE DIAGRAM</span>
         </div>
 
         <div style="flex:1; display:flex; flex-direction:column; justify-content:space-between; min-height:0;">
@@ -1229,18 +1262,18 @@
 
             <!-- Filtered Tools -> Evidence Log -->
             <path d="M 625 335 L 778 335" stroke="#22C55E" stroke-width="2.5" fill="none" marker-end="url(#arr-green)"/>
-            <text x="702" y="325" fill="#4ADE80" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" text-anchor="middle">writes evidence</text>
+            <text x="702" y="325" fill="#4ADE80" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" text-anchor="middle" data-i18n="s5.svg.writes">writes evidence</text>
 
             <!-- Policy Gate verifies Evidence Log -->
             <path d="M 960 250 L 960 288" stroke="#22C55E" stroke-width="2.5" stroke-dasharray="5,4" fill="none" marker-end="url(#arr-green)"/>
-            <text x="1032" y="274" fill="#4ADE80" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" text-anchor="middle">verifies (exit 0/2)</text>
+            <text x="1032" y="274" fill="#4ADE80" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" text-anchor="middle" data-i18n="s5.svg.verifies">verifies (exit 0/2)</text>
 
             <!-- NODE 1: ORCHESTRATOR / AI ENGINE -->
             <g class="arch-node selected" data-arch="orchestrator" tabindex="0">
               <rect class="node-box" x="316" y="8" width="520" height="74" rx="8" fill="#1F1F16" stroke="#FFE000" stroke-width="2.5"/>
               <rect x="316" y="8" width="8" height="74" rx="3" fill="#FFE000"/>
               <text x="342" y="36" fill="#FFE000" font-family="Barlow Condensed, sans-serif" font-size="24" font-weight="800" letter-spacing="0.03em">AI CODING AGENT + ORCHESTRATOR</text>
-              <text x="342" y="60" fill="#D4D4D8" font-family="JetBrains Mono, monospace" font-size="12.5">copilot-instructions.md  •  Classifies &amp; delegates selectively</text>
+              <text x="342" y="60" fill="#D4D4D8" font-family="JetBrains Mono, monospace" font-size="12.5" data-i18n="s5.svg.n1">copilot-instructions.md  •  Classifies &amp; delegates selectively</text>
             </g>
 
             <!-- NODE 2: SUBAGENTS -->
@@ -1249,7 +1282,7 @@
               <text x="40" y="168" fill="#FFE000" font-family="Barlow Condensed, sans-serif" font-size="24" font-weight="800">SUBAGENTS (.github/agents/)</text>
               <text x="40" y="192" fill="#E4E4E7" font-family="JetBrains Mono, monospace" font-size="12">• story-writer     • code-reviewer</text>
               <text x="40" y="212" fill="#E4E4E7" font-family="JetBrains Mono, monospace" font-size="12">• story-executor   • platform-ops</text>
-              <text x="40" y="234" fill="#A1A1AA" font-family="Inter, sans-serif" font-size="12">Each role runs in its own isolated, clean context</text>
+              <text x="40" y="234" fill="#A1A1AA" font-family="Inter, sans-serif" font-size="12" data-i18n="s5.svg.n2">Each role runs in its own isolated, clean context</text>
             </g>
 
             <!-- NODE 3: MICRO-SKILLS -->
@@ -1258,7 +1291,7 @@
               <text x="426" y="168" fill="#FFE000" font-family="Barlow Condensed, sans-serif" font-size="24" font-weight="800">MICRO-SKILLS (.github/skills/)</text>
               <text x="426" y="192" fill="#E4E4E7" font-family="JetBrains Mono, monospace" font-size="12">• github-issues    • github-actions</text>
               <text x="426" y="212" fill="#E4E4E7" font-family="JetBrains Mono, monospace" font-size="12">• adr-docs-read    • python-lint</text>
-              <text x="426" y="234" fill="#A1A1AA" font-family="Inter, sans-serif" font-size="12">&lt; 40 lines per skill — loaded just-in-time</text>
+              <text x="426" y="234" fill="#A1A1AA" font-family="Inter, sans-serif" font-size="12" data-i18n="s5.svg.n3">&lt; 40 lines per skill — loaded just-in-time</text>
             </g>
 
             <!-- NODE 4: POLICY & STOP HOOK -->
@@ -1267,15 +1300,15 @@
               <text x="812" y="168" fill="#4ADE80" font-family="Barlow Condensed, sans-serif" font-size="24" font-weight="800">POLICY &amp; STOP HOOK</text>
               <text x="812" y="192" fill="#E4E4E7" font-family="JetBrains Mono, monospace" font-size="12">policies/evidence-policy.yaml</text>
               <text x="812" y="212" fill="#E4E4E7" font-family="JetBrains Mono, monospace" font-size="12">hooks/verify_evidence.py</text>
-              <text x="812" y="234" fill="#86EFAC" font-family="Inter, sans-serif" font-size="12">"No Evidence, No Done" — blocks (exit 2)</text>
+              <text x="812" y="234" fill="#86EFAC" font-family="Inter, sans-serif" font-size="12" data-i18n="s5.svg.n4">"No Evidence, No Done" — blocks (exit 2)</text>
             </g>
 
             <!-- NODE 5: FILTERED TOOLS LAYER (MCP + CLI) -->
             <g class="arch-node" data-arch="tools" tabindex="0">
               <rect class="node-box" x="120" y="294" width="505" height="82" rx="8" fill="#141F29" stroke="#38BDF8" stroke-width="2"/>
-              <text x="142" y="324" fill="#38BDF8" font-family="Barlow Condensed, sans-serif" font-size="24" font-weight="800">FILTERED TOOLS LAYER (MCP &amp; LOCAL CLIS)</text>
+              <text x="142" y="324" fill="#38BDF8" font-family="Barlow Condensed, sans-serif" font-size="24" font-weight="800" data-i18n="s5.svg.n5title">FILTERED TOOLS LAYER (MCP &amp; LOCAL CLIS)</text>
               <text x="142" y="346" fill="#E4E4E7" font-family="JetBrains Mono, monospace" font-size="12">tools/mcp_server.py (5 tools)  |  tools/*_cli.py (GitHub/K8s/Jira)</text>
-              <text x="142" y="365" fill="#7DD3FC" font-family="Inter, sans-serif" font-size="12">Curated schemas • Edge pre-filtering • Compact JSON output</text>
+              <text x="142" y="365" fill="#7DD3FC" font-family="Inter, sans-serif" font-size="12" data-i18n="s5.svg.n5sub">Curated schemas • Edge pre-filtering • Compact JSON output</text>
             </g>
 
             <!-- NODE 6: EVIDENCE LOG -->
@@ -1283,7 +1316,7 @@
               <rect class="node-box" x="786" y="294" width="346" height="82" rx="8" fill="#18181D" stroke="#22C55E" stroke-width="2"/>
               <text x="806" y="324" fill="#4ADE80" font-family="Barlow Condensed, sans-serif" font-size="24" font-weight="800">EVIDENCE TRAIL (.evidence/)</text>
               <text x="806" y="346" fill="#E4E4E7" font-family="JetBrains Mono, monospace" font-size="12">evidence_log.jsonl (append-only)</text>
-              <text x="806" y="365" fill="#A1A1AA" font-family="Inter, sans-serif" font-size="12">Timestamped, workspace-bound PASS/FAIL proof</text>
+              <text x="806" y="365" fill="#A1A1AA" font-family="Inter, sans-serif" font-size="12" data-i18n="s5.svg.n6sub">Timestamped, workspace-bound PASS/FAIL proof</text>
             </g>
           </svg>
 
@@ -1297,7 +1330,7 @@
                 Classifies every request into a task type (e.g. github_story_execution or code_review), passes minimal context to the right subagent, and enforces the stop hook before completion.
               </div>
             </div>
-            <span class="tag tag-dark" style="white-space:nowrap;">CLICK BLOCKS TO INSPECT</span>
+            <span class="tag tag-dark" style="white-space:nowrap;" data-i18n="s5.inspect.hint">CLICK BLOCKS TO INSPECT</span>
           </div>
         </div>
 
@@ -1315,8 +1348,8 @@
         <div class="top-stripe"></div>
         <div class="slide-header">
           <div>
-            <div class="kicker">PILLAR 01 // CONTEXT HYGIENE</div>
-            <h2>SUBAGENTS: <span class="accent">SMALL ROLES</span>, CLEAN CONTEXT</h2>
+            <div class="kicker" data-i18n="s6.kicker">PILLAR 01 // CONTEXT HYGIENE</div>
+            <h2 data-i18n-html="s6.h2">SUBAGENTS: <span class="accent">SMALL ROLES</span>, CLEAN CONTEXT</h2>
           </div>
           <span class="tag tag-yellow">.github/agents/</span>
         </div>
@@ -1324,12 +1357,12 @@
         <div class="grid-2-wide">
           <div style="display:flex; flex-direction:column; gap:18px;">
             <div class="card card-yellow-top">
-              <h3>The Orchestrator Pattern</h3>
+              <h3 data-i18n="s6.c1.h3">The Orchestrator Pattern</h3>
               <ul class="rs-list" style="margin-top:4px;">
-                <li><strong>Classify first:</strong> map every request directly to a task type in your policy.</li>
-                <li><strong>Pass minimal input:</strong> hand the subagent only the issue/ticket ID, relevant files, and goal.</li>
-                <li><strong>Separation of duties:</strong> the agent writing code is never the same context reviewing it.</li>
-                <li><strong>Scoped tool surfaces:</strong> give each subagent only the MCP tools &amp; skills its role needs.</li>
+                <li data-i18n-html="s6.c1.li1"><strong>Classify first:</strong> map every request directly to a task type in your policy.</li>
+                <li data-i18n-html="s6.c1.li2"><strong>Pass minimal input:</strong> hand the subagent only the issue/ticket ID, relevant files, and goal.</li>
+                <li data-i18n-html="s6.c1.li3"><strong>Separation of duties:</strong> the agent writing code is never the same context reviewing it.</li>
+                <li data-i18n-html="s6.c1.li4"><strong>Scoped tool surfaces:</strong> give each subagent only the MCP tools &amp; skills its role needs.</li>
               </ul>
             </div>
 
@@ -1349,30 +1382,30 @@
 
           <div class="card" style="gap:12px;">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <h3>Reference Roles</h3>
+              <h3 data-i18n="s6.c2.h3">Reference Roles</h3>
               <span class="tag tag-dark">5 AGENTS</span>
             </div>
-            <p style="font-size:14px; color:var(--rs-muted);">Each agent is a crisp ~15–20 line Markdown file:</p>
+            <p style="font-size:14px; color:var(--rs-muted);" data-i18n="s6.c2.p">Each agent is a crisp ~15–20 line Markdown file:</p>
 
             <div class="role-row">
               <span class="role-name">orchestrator</span>
-              <span class="role-desc">Coordinator: routes tasks &amp; enforces policy gate</span>
+              <span class="role-desc" data-i18n="s6.r1">Coordinator: routes tasks &amp; enforces policy gate</span>
             </div>
             <div class="role-row">
               <span class="role-name">story-writer</span>
-              <span class="role-desc">Checks ADRs/docs &amp; writes sharp stories</span>
+              <span class="role-desc" data-i18n="s6.r2">Checks ADRs/docs &amp; writes sharp stories</span>
             </div>
             <div class="role-row">
               <span class="role-name">story-executor</span>
-              <span class="role-desc">Builds code, manifests, unit tests &amp; lint</span>
+              <span class="role-desc" data-i18n="s6.r3">Builds code, manifests, unit tests &amp; lint</span>
             </div>
             <div class="role-row">
               <span class="role-name">code-reviewer</span>
-              <span class="role-desc">Independent review for quality &amp; security</span>
+              <span class="role-desc" data-i18n="s6.r4">Independent review for quality &amp; security</span>
             </div>
             <div class="role-row">
               <span class="role-name">platform-ops</span>
-              <span class="role-desc">Inspects clusters, CI runs &amp; deployments</span>
+              <span class="role-desc" data-i18n="s6.r5">Inspects clusters, CI runs &amp; deployments</span>
             </div>
           </div>
         </div>
@@ -1391,8 +1424,8 @@
         <div class="top-stripe"></div>
         <div class="slide-header">
           <div>
-            <div class="kicker">PILLAR 02 // PROGRESSIVE DISCLOSURE</div>
-            <h2>MICRO-SKILLS: <span class="accent">&lt; 40 LINES</span> PER SUBTASK</h2>
+            <div class="kicker" data-i18n="s7.kicker">PILLAR 02 // PROGRESSIVE DISCLOSURE</div>
+            <h2 data-i18n-html="s7.h2">MICRO-SKILLS: <span class="accent">&lt; 40 LINES</span> PER SUBTASK</h2>
           </div>
           <span class="tag tag-yellow">.github/skills/</span>
         </div>
@@ -1401,22 +1434,22 @@
           <div style="display:flex; flex-direction:column; gap:18px;">
             <div class="card card-red-top" style="padding:18px 22px;">
               <div style="display:flex; justify-content:space-between; align-items:center;">
-                <h3>Anti-Pattern: Mega-Instructions</h3>
-                <span class="tag tag-red">500+ LINES</span>
+                <h3 data-i18n="s7.c1.h3">Anti-Pattern: Mega-Instructions</h3>
+                <span class="tag tag-red" data-i18n="s7.c1.tag">500+ LINES</span>
               </div>
-              <p>Cramming every API, coding standard, K8s policy, and release checklist into one root file. Every prompt wastes tokens and dilutes attention.</p>
+              <p data-i18n="s7.c1.p">Cramming every API, coding standard, K8s policy, and release checklist into one root file. Every prompt wastes tokens and dilutes attention.</p>
             </div>
 
             <div class="card card-green-top" style="flex:1;">
               <div style="display:flex; justify-content:space-between; align-items:center;">
-                <h3>Pattern: Modular Micro-Skills</h3>
-                <span class="tag tag-green">15–40 LINES</span>
+                <h3 data-i18n="s7.c2.h3">Pattern: Modular Micro-Skills</h3>
+                <span class="tag tag-green" data-i18n="s7.c2.tag">15–40 LINES</span>
               </div>
               <ul class="rs-list compact" style="margin-top:6px;">
-                <li><strong>Lazy loading:</strong> the agent reads only the skill required for the current step.</li>
-                <li><strong>Single responsibility:</strong> exact CLI/MCP invocations, flags, and 1 hard guardrail.</li>
-                <li><strong>Easy to maintain:</strong> versioned and code-reviewed right alongside your app in Git.</li>
-                <li><strong>Portable:</strong> the same <code>SKILL.md</code> format works across Copilot, Claude Code, and Antigravity.</li>
+                <li data-i18n-html="s7.c2.li1"><strong>Lazy loading:</strong> the agent reads only the skill required for the current step.</li>
+                <li data-i18n-html="s7.c2.li2"><strong>Single responsibility:</strong> exact CLI/MCP invocations, flags, and 1 hard guardrail.</li>
+                <li data-i18n-html="s7.c2.li3"><strong>Easy to maintain:</strong> versioned and code-reviewed right alongside your app in Git.</li>
+                <li data-i18n-html="s7.c2.li4"><strong>Portable:</strong> the same <code>SKILL.md</code> format works across Copilot, Claude Code, and Antigravity.</li>
               </ul>
             </div>
           </div>
@@ -1424,7 +1457,7 @@
           <div class="code-window">
             <div class="code-header">
               <div class="code-dots"><span></span><span></span><span></span></div>
-              <span>.github/skills/github-actions-check/SKILL.md (17 lines!)</span>
+              <span data-i18n="s7.code.hdr">.github/skills/github-actions-check/SKILL.md (17 lines!)</span>
             </div>
             <pre style="font-size:13.8px; line-height:1.6;"><span class="tok-com">---</span>
 <span class="tok-key">name:</span> github-actions-check
@@ -1464,8 +1497,8 @@
         <div class="top-stripe"></div>
         <div class="slide-header">
           <div>
-            <div class="kicker">PILLAR 03 // RIGHT TOOL, SAME GUARDRAILS</div>
-            <h2>CURATED <span class="accent">MCP</span> &amp; LOCAL CLIS</h2>
+            <div class="kicker" data-i18n="s8.kicker">PILLAR 03 // RIGHT TOOL, SAME GUARDRAILS</div>
+            <h2 data-i18n-html="s8.h2">CURATED <span class="accent">MCP</span> &amp; LOCAL CLIS</h2>
           </div>
           <span class="tag tag-cyan">mcp_server.py &amp; *_cli.py</span>
         </div>
@@ -1474,25 +1507,25 @@
           <div style="display:flex; flex-direction:column; gap:14px;">
             <div class="card card-yellow-top" style="padding:18px 20px;">
               <div style="display:flex; justify-content:space-between; align-items:center;">
-                <h3>Use Curated MCP When…</h3>
-                <span class="tag tag-yellow">STANDARDIZED</span>
+                <h3 data-i18n="s8.c1.h3">Use Curated MCP When…</h3>
+                <span class="tag tag-yellow" data-i18n="s8.c1.tag">STANDARDIZED</span>
               </div>
               <ul class="rs-list compact" style="margin-top:4px;">
-                <li>You want <strong>OAuth / enterprise SSO</strong> and shared org-wide integrations.</li>
-                <li>You want IDE-native tool discovery across Copilot, Claude Code &amp; Cursor.</li>
-                <li><strong>Critical rule:</strong> scope to 5–10 focused tools per role and filter responses server-side.</li>
+                <li data-i18n-html="s8.c1.li1">You want <strong>OAuth / enterprise SSO</strong> and shared org-wide integrations.</li>
+                <li data-i18n-html="s8.c1.li2">You want IDE-native tool discovery across Copilot, Claude Code &amp; Cursor.</li>
+                <li data-i18n-html="s8.c1.li3"><strong>Critical rule:</strong> scope to 5–10 focused tools per role and filter responses server-side.</li>
               </ul>
             </div>
 
             <div class="card card-cyan-top" style="padding:18px 20px; flex:1;">
               <div style="display:flex; justify-content:space-between; align-items:center;">
-                <h3>Use Local CLIs When…</h3>
-                <span class="tag tag-cyan">PORTABLE &amp; CI-READY</span>
+                <h3 data-i18n="s8.c2.h3">Use Local CLIs When…</h3>
+                <span class="tag tag-cyan" data-i18n="s8.c2.tag">PORTABLE &amp; CI-READY</span>
               </div>
               <ul class="rs-list compact" style="margin-top:4px;">
-                <li>SecOps restricts external MCP servers — plain Git-reviewed scripts work everywhere.</li>
-                <li>You want <strong>100% CI/CD parity</strong> (exact same command runs locally &amp; in GitHub Actions).</li>
-                <li><strong>Zero schema tax:</strong> CLI tools consume 0 tool-definition tokens until a skill calls them.</li>
+                <li data-i18n-html="s8.c2.li1">SecOps restricts external MCP servers — plain Git-reviewed scripts work everywhere.</li>
+                <li data-i18n-html="s8.c2.li2">You want <strong>100% CI/CD parity</strong> (exact same command runs locally &amp; in GitHub Actions).</li>
+                <li data-i18n-html="s8.c2.li3"><strong>Zero schema tax:</strong> CLI tools consume 0 tool-definition tokens until a skill calls them.</li>
               </ul>
             </div>
           </div>
@@ -1501,7 +1534,7 @@
             <div class="code-window">
               <div class="code-header">
                 <div class="code-dots"><span></span><span></span><span></span></div>
-                <span>.vscode/mcp.json.example (Curated 5-Tool MCP Server)</span>
+                <span data-i18n="s8.code1.hdr">.vscode/mcp.json.example (Curated 5-Tool MCP Server)</span>
               </div>
               <pre style="font-size:12px; line-height:1.45; padding:12px 15px;">{
   <span class="tok-key">"servers"</span>: {
@@ -1517,7 +1550,7 @@
             <div class="code-window" style="flex:1;">
               <div class="code-header">
                 <div class="code-dots"><span></span><span></span><span></span></div>
-                <span>Same Pre-Filtered Output (CLI or MCP tool call)</span>
+                <span data-i18n="s8.code2.hdr">Same Pre-Filtered Output (CLI or MCP tool call)</span>
               </div>
               <pre style="font-size:12px; line-height:1.42; padding:12px 15px;"><span class="tok-com"># Both CLI --errors-only &amp; MCP get_ci_error_logs return:</span>
 {
@@ -1547,27 +1580,27 @@
         <div class="top-stripe"></div>
         <div class="slide-header">
           <div>
-            <div class="kicker">05 // EFFICIENCY &amp; SCALABILITY</div>
-            <h2>MORE <span class="accent">BRAINPOWER</span> PER DOLLAR</h2>
+            <div class="kicker" data-i18n="s9.kicker">05 // EFFICIENCY &amp; SCALABILITY</div>
+            <h2 data-i18n-html="s9.h2">MORE <span class="accent">BRAINPOWER</span> PER DOLLAR</h2>
           </div>
-          <span class="tag tag-yellow">~90% LESS CONTEXT NOISE</span>
+          <span class="tag tag-yellow" data-i18n="s9.tag">~90% LESS CONTEXT NOISE</span>
         </div>
 
         <div class="grid-2-wide" style="align-items:stretch;">
           <div class="card" style="justify-content:space-between; gap:22px;">
             <div>
-              <h3>Token Usage per Story (Indicative)</h3>
-              <p style="font-size:14.5px; color:var(--rs-muted); margin-top:4px;">Context load comparison for an end-to-end story (code + tests + CI + docs)</p>
+              <h3 data-i18n="s9.c1.h3">Token Usage per Story (Indicative)</h3>
+              <p style="font-size:14.5px; color:var(--rs-muted); margin-top:4px;" data-i18n="s9.c1.p">Context load comparison for an end-to-end story (code + tests + CI + docs)</p>
             </div>
 
             <div style="display:flex; flex-direction:column; gap:22px;">
               <div>
                 <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:15px;">
-                  <strong>Without Discipline (bloated MCP schemas + raw dumps)</strong>
+                  <strong data-i18n="s9.bar1.label">Without Discipline (bloated MCP schemas + raw dumps)</strong>
                   <span style="font-family:var(--font-mono); color:#F87171; font-weight:700;">35,000 – 60,000 tokens</span>
                 </div>
                 <div class="bar-track">
-                  <div class="bar-fill" style="width:94%; background:linear-gradient(90deg, #991B1B, #EF4444); color:#FFF;">
+                  <div class="bar-fill" style="width:94%; background:linear-gradient(90deg, #991B1B, #EF4444); color:#FFF;" data-i18n="s9.bar1.fill">
                     50+ SCHEMAS + RAW LOGS + RETRIES
                   </div>
                 </div>
@@ -1575,14 +1608,14 @@
 
               <div>
                 <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:15px;">
-                  <strong style="color:var(--rs-yellow);">With Agentic Framework (curated MCP/CLI + skills + subagents)</strong>
+                  <strong style="color:var(--rs-yellow);" data-i18n="s9.bar2.label">With Agentic Framework (curated MCP/CLI + skills + subagents)</strong>
                   <span style="font-family:var(--font-mono); color:var(--rs-yellow); font-weight:700;">2,500 – 5,000 tokens</span>
                 </div>
                 <div class="bar-track">
                   <div class="bar-fill" style="width:11%; min-width:110px; background:var(--rs-yellow); color:var(--rs-black);">
                     ~9%
                   </div>
-                  <span style="margin-left:14px; font-family:var(--font-mono); font-size:13px; color:#86EFAC;">
+                  <span style="margin-left:14px; font-family:var(--font-mono); font-size:13px; color:#86EFAC;" data-i18n="s9.bar2.note">
                     Compact JSON + focused diff + verified proof
                   </span>
                 </div>
@@ -1591,12 +1624,12 @@
 
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; padding-top:12px; border-top:1px solid var(--rs-border);">
               <div>
-                <div style="font-family:var(--font-mono); font-size:12px; color:var(--rs-muted);">EXAMPLE BUDGET</div>
-                <div style="font-size:18px; font-weight:700; margin-top:2px;">$100/mo Copilot Credits</div>
+                <div style="font-family:var(--font-mono); font-size:12px; color:var(--rs-muted);" data-i18n="s9.stat1.k">EXAMPLE BUDGET</div>
+                <div style="font-size:18px; font-weight:700; margin-top:2px;" data-i18n="s9.stat1.v">$100/mo Copilot Credits</div>
               </div>
               <div>
-                <div style="font-family:var(--font-mono); font-size:12px; color:var(--rs-muted);">DIRECT EFFECT</div>
-                <div style="font-size:18px; font-weight:700; color:var(--rs-yellow); margin-top:2px;">10× more stories with top models</div>
+                <div style="font-family:var(--font-mono); font-size:12px; color:var(--rs-muted);" data-i18n="s9.stat2.k">DIRECT EFFECT</div>
+                <div style="font-size:18px; font-weight:700; color:var(--rs-yellow); margin-top:2px;" data-i18n="s9.stat2.v">10× more stories with top models</div>
               </div>
             </div>
           </div>
@@ -1606,13 +1639,13 @@
               <div style="font-family:var(--font-display); font-size:96px; font-weight:900; line-height:0.9; color:var(--rs-yellow);">
                 -90%
               </div>
-              <h3 style="margin-top:8px;">Less Context Noise</h3>
-              <p style="margin-top:4px;">Fewer tokens doesn't just lower cost — it delivers <strong>higher precision</strong> and fewer hallucinations.</p>
+              <h3 style="margin-top:8px;" data-i18n="s9.c2.h3">Less Context Noise</h3>
+              <p style="margin-top:4px;" data-i18n-html="s9.c2.p">Fewer tokens doesn't just lower cost — it delivers <strong>higher precision</strong> and fewer hallucinations.</p>
             </div>
 
             <div class="card" style="padding:18px 22px;">
-              <div style="font-family:var(--font-mono); font-size:12px; color:var(--rs-cyan); font-weight:700; margin-bottom:6px;">THE CORE INSIGHT</div>
-              <p style="font-size:14.5px;">Every unnecessary token you keep out of the context window improves both your bill <em>and</em> output quality.</p>
+              <div style="font-family:var(--font-mono); font-size:12px; color:var(--rs-cyan); font-weight:700; margin-bottom:6px;" data-i18n="s9.c3.k">THE CORE INSIGHT</div>
+              <p style="font-size:14.5px;" data-i18n-html="s9.c3.p">Every unnecessary token you keep out of the context window improves both your bill <em>and</em> output quality.</p>
             </div>
           </div>
         </div>
@@ -1631,68 +1664,68 @@
         <div class="top-stripe"></div>
         <div class="slide-header" style="margin-bottom:18px; padding-bottom:12px;">
           <div>
-            <div class="kicker">06 // COMPLETE COST &amp; CONTEXT STRATEGY</div>
-            <h2>TOKEN REDUCTION PLAYBOOK: <span class="accent">7 LEVERS</span></h2>
+            <div class="kicker" data-i18n="s10.kicker">06 // COMPLETE COST &amp; CONTEXT STRATEGY</div>
+            <h2 data-i18n-html="s10.h2">TOKEN REDUCTION PLAYBOOK: <span class="accent">7 LEVERS</span></h2>
           </div>
-          <span class="tag tag-yellow">MCP + CLI COMPATIBLE</span>
+          <span class="tag tag-yellow" data-i18n="s10.tag">MCP + CLI COMPATIBLE</span>
         </div>
 
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; flex:1; align-content:start;">
           <div class="role-row" style="padding:12px 16px; border-left:4px solid var(--rs-yellow); align-items:flex-start;">
             <span class="role-name" style="font-size:16px;">01</span>
             <div>
-              <div style="font-weight:700; font-size:15px; color:#FFF;">Curate MCP Tool Surfaces (Schema Budget)</div>
-              <div style="font-size:13px; color:var(--rs-muted); margin-top:2px;">Scope MCP servers per role, disable unused tools, or use deferred tool loading instead of injecting 50+ schemas every turn.</div>
+              <div style="font-weight:700; font-size:15px; color:#FFF;" data-i18n="s10.l1.t">Curate MCP Tool Surfaces (Schema Budget)</div>
+              <div style="font-size:13px; color:var(--rs-muted); margin-top:2px;" data-i18n="s10.l1.d">Scope MCP servers per role, disable unused tools, or use deferred tool loading instead of injecting 50+ schemas every turn.</div>
             </div>
           </div>
 
           <div class="role-row" style="padding:12px 16px; border-left:4px solid var(--rs-cyan); align-items:flex-start;">
             <span class="role-name" style="font-size:16px; color:var(--rs-cyan);">02</span>
             <div>
-              <div style="font-weight:700; font-size:15px; color:#FFF;">Pre-Filter at the Tool Edge (MCP or CLI)</div>
-              <div style="font-size:13px; color:var(--rs-muted); margin-top:2px;">Strip 10,000-line CI logs and huge API responses into compact JSON (<code>--errors-only</code>, field projection, strict pagination).</div>
+              <div style="font-weight:700; font-size:15px; color:#FFF;" data-i18n="s10.l2.t">Pre-Filter at the Tool Edge (MCP or CLI)</div>
+              <div style="font-size:13px; color:var(--rs-muted); margin-top:2px;" data-i18n-html="s10.l2.d">Strip 10,000-line CI logs and huge API responses into compact JSON (<code>--errors-only</code>, field projection, strict pagination).</div>
             </div>
           </div>
 
           <div class="role-row" style="padding:12px 16px; border-left:4px solid var(--rs-yellow); align-items:flex-start;">
             <span class="role-name" style="font-size:16px;">03</span>
             <div>
-              <div style="font-weight:700; font-size:15px; color:#FFF;">Progressive Disclosure via Micro-Skills</div>
-              <div style="font-size:13px; color:var(--rs-muted); margin-top:2px;">Keep root instructions &lt; 40 lines; load short <code>SKILL.md</code> playbooks just-in-time only when a subtask needs them.</div>
+              <div style="font-weight:700; font-size:15px; color:#FFF;" data-i18n="s10.l3.t">Progressive Disclosure via Micro-Skills</div>
+              <div style="font-size:13px; color:var(--rs-muted); margin-top:2px;" data-i18n-html="s10.l3.d">Keep root instructions &lt; 40 lines; load short <code>SKILL.md</code> playbooks just-in-time only when a subtask needs them.</div>
             </div>
           </div>
 
           <div class="role-row" style="padding:12px 16px; border-left:4px solid var(--rs-cyan); align-items:flex-start;">
             <span class="role-name" style="font-size:16px; color:var(--rs-cyan);">04</span>
             <div>
-              <div style="font-weight:700; font-size:15px; color:#FFF;">Context Isolation via Subagents</div>
-              <div style="font-size:13px; color:var(--rs-muted); margin-top:2px;">Run noisy exploration, implementation, and review in isolated contexts; return only compact summaries to the orchestrator.</div>
+              <div style="font-weight:700; font-size:15px; color:#FFF;" data-i18n="s10.l4.t">Context Isolation via Subagents</div>
+              <div style="font-size:13px; color:var(--rs-muted); margin-top:2px;" data-i18n="s10.l4.d">Run noisy exploration, implementation, and review in isolated contexts; return only compact summaries to the orchestrator.</div>
             </div>
           </div>
 
           <div class="role-row" style="padding:12px 16px; border-left:4px solid var(--rs-yellow); align-items:flex-start;">
             <span class="role-name" style="font-size:16px;">05</span>
             <div>
-              <div style="font-weight:700; font-size:15px; color:#FFF;">Scoped Reads &amp; Targeted Diffs</div>
-              <div style="font-size:13px; color:var(--rs-muted); margin-top:2px;">Fetch 1 issue, 1 ADR, or 1 file range instead of full sprint boards, git histories, or entire directories.</div>
+              <div style="font-weight:700; font-size:15px; color:#FFF;" data-i18n="s10.l5.t">Scoped Reads &amp; Targeted Diffs</div>
+              <div style="font-size:13px; color:var(--rs-muted); margin-top:2px;" data-i18n="s10.l5.d">Fetch 1 issue, 1 ADR, or 1 file range instead of full sprint boards, git histories, or entire directories.</div>
             </div>
           </div>
 
           <div class="role-row" style="padding:12px 16px; border-left:4px solid var(--rs-cyan); align-items:flex-start;">
             <span class="role-name" style="font-size:16px; color:var(--rs-cyan);">06</span>
             <div>
-              <div style="font-weight:700; font-size:15px; color:#FFF;">Model Routing &amp; Tiering</div>
-              <div style="font-size:13px; color:var(--rs-muted); margin-top:2px;">Route boilerplate &amp; routine checks to fast, low-cost models; reserve frontier reasoning models for architecture &amp; hard bugs.</div>
+              <div style="font-weight:700; font-size:15px; color:#FFF;" data-i18n="s10.l6.t">Model Routing &amp; Tiering</div>
+              <div style="font-size:13px; color:var(--rs-muted); margin-top:2px;" data-i18n="s10.l6.d">Route boilerplate &amp; routine checks to fast, low-cost models; reserve frontier reasoning models for architecture &amp; hard bugs.</div>
             </div>
           </div>
 
           <div class="role-row" style="grid-column: 1 / -1; padding:12px 16px; border-left:4px solid var(--rs-green); align-items:center;">
             <span class="role-name" style="font-size:16px; color:var(--rs-green);">07</span>
-            <div style="flex:1;">
+            <div style="flex:1;" data-i18n-html="s10.l7.body">
               <strong style="font-size:15px; color:#FFF;">Session Hygiene &amp; Compaction:</strong>
               <span style="font-size:13.5px; color:#D4D4D8;"> Start a fresh session or compact history between stories — never pay quadratic re-send costs on yesterday's debugging trail.</span>
             </div>
-            <span class="tag tag-green">LOWEST EFFORT, HUGE WIN</span>
+            <span class="tag tag-green" data-i18n="s10.l7.tag">LOWEST EFFORT, HUGE WIN</span>
           </div>
         </div>
 
@@ -1710,65 +1743,65 @@
         <div class="top-stripe"></div>
         <div class="slide-header" style="margin-bottom:18px; padding-bottom:12px;">
           <div>
-            <div class="kicker">07 // DETERMINISTIC ENGINEERING EXCELLENCE</div>
-            <h2>QUALITY OPTIMIZATION PLAYBOOK: <span class="accent">6 LEVERS</span></h2>
+            <div class="kicker" data-i18n="s11.kicker">07 // DETERMINISTIC ENGINEERING EXCELLENCE</div>
+            <h2 data-i18n-html="s11.h2">QUALITY OPTIMIZATION PLAYBOOK: <span class="accent">6 LEVERS</span></h2>
           </div>
-          <span class="tag tag-green">VERIFIABLE BY DESIGN</span>
+          <span class="tag tag-green" data-i18n="s11.tag">VERIFIABLE BY DESIGN</span>
         </div>
 
         <div class="grid-3" style="grid-template-rows: 1fr 1fr; gap:16px;">
           <div class="card card-green-top" style="padding:16px 18px;">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <span class="tag tag-green">LEVER 01</span>
-              <span style="font-family:var(--font-mono); font-size:11.5px; color:var(--rs-muted);">ZERO RETRIES</span>
+              <span class="tag tag-green" data-i18n="s11.c1.tag">LEVER 01</span>
+              <span style="font-family:var(--font-mono); font-size:11.5px; color:var(--rs-muted);" data-i18n="s11.c1.sub">ZERO RETRIES</span>
             </div>
-            <h3 style="font-size:23px;">Deterministic Validators</h3>
-            <p style="font-size:14px;">Offload syntax, typing, security, and K8s baseline rules to linters, unit tests, and structured YAML/OPA validators — never prompt-hope.</p>
+            <h3 style="font-size:23px;" data-i18n="s11.c1.h3">Deterministic Validators</h3>
+            <p style="font-size:14px;" data-i18n="s11.c1.p">Offload syntax, typing, security, and K8s baseline rules to linters, unit tests, and structured YAML/OPA validators — never prompt-hope.</p>
           </div>
 
           <div class="card card-yellow-top" style="padding:16px 18px;">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <span class="tag tag-yellow">LEVER 02</span>
+              <span class="tag tag-yellow" data-i18n="s11.c2.tag">LEVER 02</span>
               <span style="font-family:var(--font-mono); font-size:11.5px; color:var(--rs-muted);">ANTI-STALE</span>
             </div>
-            <h3 style="font-size:23px;">Workspace-Bound Proof</h3>
-            <p style="font-size:14px;">Bind code checks to a SHA-256 workspace fingerprint. Any edit after tests ran immediately invalidates stale PASS entries.</p>
+            <h3 style="font-size:23px;" data-i18n="s11.c2.h3">Workspace-Bound Proof</h3>
+            <p style="font-size:14px;" data-i18n="s11.c2.p">Bind code checks to a SHA-256 workspace fingerprint. Any edit after tests ran immediately invalidates stale PASS entries.</p>
           </div>
 
           <div class="card card-cyan-top" style="padding:16px 18px;">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <span class="tag tag-cyan">LEVER 03</span>
-              <span style="font-family:var(--font-mono); font-size:11.5px; color:var(--rs-muted);">NO BIAS</span>
+              <span class="tag tag-cyan" data-i18n="s11.c3.tag">LEVER 03</span>
+              <span style="font-family:var(--font-mono); font-size:11.5px; color:var(--rs-muted);" data-i18n="s11.c3.sub">NO BIAS</span>
             </div>
-            <h3 style="font-size:23px;">Independent Review</h3>
-            <p style="font-size:14px;">Delegate review to a clean <code>code-reviewer</code> subagent with zero writer confirmation bias — focused on edge cases &amp; security.</p>
+            <h3 style="font-size:23px;" data-i18n="s11.c3.h3">Independent Review</h3>
+            <p style="font-size:14px;" data-i18n-html="s11.c3.p">Delegate review to a clean <code>code-reviewer</code> subagent with zero writer confirmation bias — focused on edge cases &amp; security.</p>
           </div>
 
           <div class="card card-yellow-top" style="padding:16px 18px;">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <span class="tag tag-yellow">LEVER 04</span>
+              <span class="tag tag-yellow" data-i18n="s11.c4.tag">LEVER 04</span>
               <span style="font-family:var(--font-mono); font-size:11.5px; color:var(--rs-muted);">ADR-DRIVEN</span>
             </div>
-            <h3 style="font-size:23px;">Grounded Domain Docs</h3>
-            <p style="font-size:14px;">Anchor every story in versioned ADRs (<code>docs/adr/</code>) or Confluence runbooks so generated code matches team architecture.</p>
+            <h3 style="font-size:23px;" data-i18n="s11.c4.h3">Grounded Domain Docs</h3>
+            <p style="font-size:14px;" data-i18n-html="s11.c4.p">Anchor every story in versioned ADRs (<code>docs/adr/</code>) or Confluence runbooks so generated code matches team architecture.</p>
           </div>
 
           <div class="card card-green-top" style="padding:16px 18px;">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <span class="tag tag-green">LEVER 05</span>
-              <span style="font-family:var(--font-mono); font-size:11.5px; color:var(--rs-muted);">CI PARITY</span>
+              <span class="tag tag-green" data-i18n="s11.c5.tag">LEVER 05</span>
+              <span style="font-family:var(--font-mono); font-size:11.5px; color:var(--rs-muted);" data-i18n="s11.c5.sub">CI PARITY</span>
             </div>
-            <h3 style="font-size:23px;">One Gate Everywhere</h3>
-            <p style="font-size:14px;">Run the exact same <code>verify_evidence.py</code> in the local Stop Hook, Git <code>pre-push</code> hook, and GitHub Actions PR gate.</p>
+            <h3 style="font-size:23px;" data-i18n="s11.c5.h3">One Gate Everywhere</h3>
+            <p style="font-size:14px;" data-i18n-html="s11.c5.p">Run the exact same <code>verify_evidence.py</code> in the local Stop Hook, Git <code>pre-push</code> hook, and GitHub Actions PR gate.</p>
           </div>
 
           <div class="card card-cyan-top" style="padding:16px 18px;">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <span class="tag tag-cyan">LEVER 06</span>
-              <span style="font-family:var(--font-mono); font-size:11.5px; color:var(--rs-muted);">SAFE TESTING</span>
+              <span class="tag tag-cyan" data-i18n="s11.c6.tag">LEVER 06</span>
+              <span style="font-family:var(--font-mono); font-size:11.5px; color:var(--rs-muted);" data-i18n="s11.c6.sub">SAFE TESTING</span>
             </div>
-            <h3 style="font-size:23px;">Built-In Sandbox Mode</h3>
-            <p style="font-size:14px;">Support <code>DEMO_MODE=true</code> across every CLI &amp; MCP tool for safe onboarding, offline rehearsals, and deterministic CI tests.</p>
+            <h3 style="font-size:23px;" data-i18n="s11.c6.h3">Built-In Sandbox Mode</h3>
+            <p style="font-size:14px;" data-i18n-html="s11.c6.p">Support <code>DEMO_MODE=true</code> across every CLI &amp; MCP tool for safe onboarding, offline rehearsals, and deterministic CI tests.</p>
           </div>
         </div>
 
@@ -1786,8 +1819,8 @@
         <div class="top-stripe"></div>
         <div class="slide-header">
           <div>
-            <div class="kicker">PILLAR 04 // DETERMINISTIC GOVERNANCE</div>
-            <h2>"NO EVIDENCE, NO DONE" — <span class="accent">THE STOP GATE</span></h2>
+            <div class="kicker" data-i18n="s12.kicker">PILLAR 04 // DETERMINISTIC GOVERNANCE</div>
+            <h2 data-i18n-html="s12.h2">"NO EVIDENCE, NO DONE" — <span class="accent">THE STOP GATE</span></h2>
           </div>
           <div style="display:flex; gap:8px;">
             <span class="tag tag-red">EXIT 2 = BLOCKED</span>
@@ -1840,12 +1873,12 @@
             </div>
 
             <div class="card card-green-top" style="flex:1; gap:10px;">
-              <h3>How the Feedback Loop Works</h3>
+              <h3 data-i18n="s12.loop.h3">How the Feedback Loop Works</h3>
               <ul class="rs-list compact">
-                <li><strong>1. Agent thinks it's done</strong> → Stop Hook fires automatically.</li>
-                <li><strong>2. Proof missing, failed, or stale?</strong> → <code>exit 2</code> + JSON listing exact gaps.</li>
-                <li><strong>3. Agent self-corrects</strong> → runs only the missing CLI or MCP checks.</li>
-                <li><strong>4. All checks fresh &amp; green?</strong> → <code>exit 0</code> (same gate runs in GitHub Actions PR CI!).</li>
+                <li data-i18n-html="s12.loop.li1"><strong>1. Agent thinks it's done</strong> → Stop Hook fires automatically.</li>
+                <li data-i18n-html="s12.loop.li2"><strong>2. Proof missing, failed, or stale?</strong> → <code>exit 2</code> + JSON listing exact gaps.</li>
+                <li data-i18n-html="s12.loop.li3"><strong>3. Agent self-corrects</strong> → runs only the missing CLI or MCP checks.</li>
+                <li data-i18n-html="s12.loop.li4"><strong>4. All checks fresh &amp; green?</strong> → <code>exit 0</code> (same gate runs in GitHub Actions PR CI!).</li>
               </ul>
             </div>
           </div>
@@ -1866,39 +1899,39 @@
 
         <div class="slide-header">
           <div>
-            <div class="kicker">08 // TALK IS CHEAP, SHOW ME THE TERMINAL</div>
+            <div class="kicker" data-i18n="s13.kicker">08 // TALK IS CHEAP, SHOW ME THE TERMINAL</div>
             <h2 style="font-size:64px; color:#0B0B0C;">LIVE DEMO TIME ⚡</h2>
           </div>
-          <span class="tag" style="background:#0B0B0C; color:#FFE000; padding:6px 14px; font-size:13px;">GITHUB-NATIVE • CLI &amp; MCP • OFFLINE OR LIVE</span>
+          <span class="tag" style="background:#0B0B0C; color:#FFE000; padding:6px 14px; font-size:13px;" data-i18n="s13.tag">GITHUB-NATIVE • CLI &amp; MCP • OFFLINE OR LIVE</span>
         </div>
 
         <div class="grid-3" style="margin-top:4px;">
           <div style="background:#0B0B0C; color:#FFF; border-radius:8px; padding:22px; display:flex; flex-direction:column; gap:10px;">
-            <span class="tag tag-red" style="align-self:flex-start;">STEP 1 // RED (EXIT 2)</span>
-            <h3 style="color:#FFF;">Stopping Without Proof</h3>
-            <p style="font-size:15px; color:#D4D4D8; line-height:1.5;">The agent tries to finish. <code>verify_evidence.py</code> immediately intervenes with <strong>BLOCKED</strong> and lists all 7 missing checks.</p>
+            <span class="tag tag-red" style="align-self:flex-start;" data-i18n="s13.c1.tag">STEP 1 // RED (EXIT 2)</span>
+            <h3 style="color:#FFF;" data-i18n="s13.c1.h3">Stopping Without Proof</h3>
+            <p style="font-size:15px; color:#D4D4D8; line-height:1.5;" data-i18n-html="s13.c1.p">The agent tries to finish. <code>verify_evidence.py</code> immediately intervenes with <strong>BLOCKED</strong> and lists all 7 missing checks.</p>
           </div>
 
           <div style="background:#0B0B0C; color:#FFF; border-radius:8px; padding:22px; display:flex; flex-direction:column; gap:10px;">
-            <span class="tag tag-cyan" style="align-self:flex-start;">STEP 2 // FILTERED TOOLS</span>
+            <span class="tag tag-cyan" style="align-self:flex-start;" data-i18n="s13.c2.tag">STEP 2 // FILTERED TOOLS</span>
             <h3 style="color:#FFF;">Issue + ADR + CI + K8s</h3>
-            <p style="font-size:15px; color:#D4D4D8; line-height:1.5;">GitHub Issue, Git <code>ADR-301</code>, Lint, Unit Tests, K8s check &amp; GitHub Actions run via compact JSON — same backend over <strong>CLI or MCP</strong>.</p>
+            <p style="font-size:15px; color:#D4D4D8; line-height:1.5;" data-i18n-html="s13.c2.p">GitHub Issue, Git <code>ADR-301</code>, Lint, Unit Tests, K8s check &amp; GitHub Actions run via compact JSON — same backend over <strong>CLI or MCP</strong>.</p>
           </div>
 
           <div style="background:#0B0B0C; color:#FFF; border-radius:8px; padding:22px; display:flex; flex-direction:column; gap:10px;">
-            <span class="tag tag-green" style="align-self:flex-start;">STEP 3 // GREEN (EXIT 0)</span>
+            <span class="tag tag-green" style="align-self:flex-start;" data-i18n="s13.c3.tag">STEP 3 // GREEN (EXIT 0)</span>
             <h3 style="color:#FFF;">Policy Gate PASS</h3>
-            <p style="font-size:15px; color:#D4D4D8; line-height:1.5;">The stop hook verifies 7/7 fresh workspace-bound PASS checks — and GitHub Actions renders the exact same summary on every PR &amp; push to <code>main</code>.</p>
+            <p style="font-size:15px; color:#D4D4D8; line-height:1.5;" data-i18n-html="s13.c3.p">The stop hook verifies 7/7 fresh workspace-bound PASS checks — and GitHub Actions renders the exact same summary on every PR &amp; push to <code>main</code>.</p>
           </div>
         </div>
 
         <div style="margin-top:20px; background:rgba(11,11,12,0.1); border:2px solid #0B0B0C; border-radius:8px; padding:16px 22px; display:flex; align-items:center; justify-content:space-between; gap:20px;">
           <div style="font-family:var(--font-mono); font-size:13.5px; color:#0B0B0C; line-height:1.7;">
-            <div><strong>$ python3 demo_runner_github.py</strong> <span style="opacity:0.75;"># Offline (or --live --issue 2)</span></div>
+            <div><strong>$ python3 demo_runner_github.py</strong> <span style="opacity:0.75;" data-i18n="s13.cmd1.com"># Offline (or --live --issue 2)</span></div>
             <div><strong>$ python3 tools/quality_cli.py validate-k8s --file k8s/deployment-broken-demo.yaml</strong></div>
             <div><strong>$ echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | python3 tools/mcp_server.py</strong></div>
           </div>
-          <button class="btn-rock no-print" id="open-demo-btn" type="button">
+          <button class="btn-rock no-print" id="open-demo-btn" type="button" data-i18n="s13.btn">
             ▶ Backup Terminal Simulation
           </button>
         </div>
@@ -1917,10 +1950,10 @@
         <div class="top-stripe"></div>
         <div class="slide-header">
           <div>
-            <div class="kicker">09 // FROM REFERENCE TO YOUR SQUAD</div>
-            <h2>APPLY TO <span class="accent">ANY</span> ENGINEERING STACK</h2>
+            <div class="kicker" data-i18n="s14.kicker">09 // FROM REFERENCE TO YOUR SQUAD</div>
+            <h2 data-i18n-html="s14.h2">APPLY TO <span class="accent">ANY</span> ENGINEERING STACK</h2>
           </div>
-          <span class="tag tag-yellow">UNIVERSAL PATTERN</span>
+          <span class="tag tag-yellow" data-i18n="s14.tag">UNIVERSAL PATTERN</span>
         </div>
 
         <div class="grid-3" style="flex:0 0 auto; margin-bottom:20px;">
@@ -1928,9 +1961,9 @@
             <span class="tag tag-yellow" style="align-self:flex-start;">SOFTWARE / FULLSTACK</span>
             <h3>Product Squads</h3>
             <ul class="rs-list compact">
-              <li><strong>Tools:</strong> GitHub/Linear MCP or CLI, OpenAPI diff, Vitest, Playwright</li>
-              <li><strong>Skills:</strong> PR conventions, DB migrations, UI design tokens</li>
-              <li><strong>Gate:</strong> Typecheck + tests + bundle check green</li>
+              <li data-i18n-html="s14.c1.li1"><strong>Tools:</strong> GitHub/Linear MCP or CLI, OpenAPI diff, Vitest, Playwright</li>
+              <li data-i18n-html="s14.c1.li2"><strong>Skills:</strong> PR conventions, DB migrations, UI design tokens</li>
+              <li data-i18n-html="s14.c1.li3"><strong>Gate:</strong> Typecheck + tests + bundle check green</li>
             </ul>
           </div>
 
@@ -1938,9 +1971,9 @@
             <span class="tag tag-cyan" style="align-self:flex-start;">PLATFORM / DEVOPS</span>
             <h3>Infra &amp; SRE Teams</h3>
             <ul class="rs-list compact">
-              <li><strong>Tools:</strong> GitHub/Jira, Actions/Bamboo, Rancher/K8s, Terraform plan</li>
-              <li><strong>Skills:</strong> ADR baselines, incident runbooks, Helm checks</li>
-              <li><strong>Gate:</strong> K8s/OPA policy + dry-run + pipeline PASS</li>
+              <li data-i18n-html="s14.c2.li1"><strong>Tools:</strong> GitHub/Jira, Actions/Bamboo, Rancher/K8s, Terraform plan</li>
+              <li data-i18n-html="s14.c2.li2"><strong>Skills:</strong> ADR baselines, incident runbooks, Helm checks</li>
+              <li data-i18n-html="s14.c2.li3"><strong>Gate:</strong> K8s/OPA policy + dry-run + pipeline PASS</li>
             </ul>
           </div>
 
@@ -1948,34 +1981,34 @@
             <span class="tag tag-green" style="align-self:flex-start;">DATA / AI ENGINEERING</span>
             <h3>Data Platforms</h3>
             <ul class="rs-list compact">
-              <li><strong>Tools:</strong> dbt test, Great Expectations, Airflow/Dagster CLI/MCP</li>
-              <li><strong>Skills:</strong> Schema contracts, PII rules, SQL style</li>
-              <li><strong>Gate:</strong> Schema validation + lineage + quality checks</li>
+              <li data-i18n-html="s14.c3.li1"><strong>Tools:</strong> dbt test, Great Expectations, Airflow/Dagster CLI/MCP</li>
+              <li data-i18n-html="s14.c3.li2"><strong>Skills:</strong> Schema contracts, PII rules, SQL style</li>
+              <li data-i18n-html="s14.c3.li3"><strong>Gate:</strong> Schema validation + lineage + quality checks</li>
             </ul>
           </div>
         </div>
 
         <!-- 4-step adoption strip -->
         <div style="background:var(--rs-card); border:1px solid var(--rs-border); border-radius:8px; padding:18px 22px; flex:1; display:flex; flex-direction:column; justify-content:center;">
-          <div style="font-family:var(--font-mono); font-size:12px; color:var(--rs-yellow); font-weight:700; letter-spacing:0.1em; margin-bottom:12px;">
+          <div style="font-family:var(--font-mono); font-size:12px; color:var(--rs-yellow); font-weight:700; letter-spacing:0.1em; margin-bottom:12px;" data-i18n="s14.adopt.hdr">
             4-STEP ADOPTION PATH (START TOMORROW IN 1 SPRINT)
           </div>
           <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:14px;">
             <div style="border-left:3px solid var(--rs-yellow); padding-left:12px;">
-              <div style="font-weight:800; font-size:15px;">1. Pick 1 Workflow</div>
-              <div style="font-size:13.5px; color:var(--rs-muted); margin-top:3px;">E.g., bugfix, PR review, or story execution.</div>
+              <div style="font-weight:800; font-size:15px;" data-i18n="s14.a1.t">1. Pick 1 Workflow</div>
+              <div style="font-size:13.5px; color:var(--rs-muted); margin-top:3px;" data-i18n="s14.a1.d">E.g., bugfix, PR review, or story execution.</div>
             </div>
             <div style="border-left:3px solid var(--rs-yellow); padding-left:12px;">
-              <div style="font-weight:800; font-size:15px;">2. Curate 2–5 Tools</div>
-              <div style="font-size:13.5px; color:var(--rs-muted); margin-top:3px;">MCP or CLI — compact JSON + auto-logging to <code>.evidence/</code>.</div>
+              <div style="font-weight:800; font-size:15px;" data-i18n="s14.a2.t">2. Curate 2–5 Tools</div>
+              <div style="font-size:13.5px; color:var(--rs-muted); margin-top:3px;" data-i18n-html="s14.a2.d">MCP or CLI — compact JSON + auto-logging to <code>.evidence/</code>.</div>
             </div>
             <div style="border-left:3px solid var(--rs-yellow); padding-left:12px;">
-              <div style="font-weight:800; font-size:15px;">3. Add 1 Stop Gate</div>
-              <div style="font-size:13.5px; color:var(--rs-muted); margin-top:3px;">Enforce lint + tests before stop, push, or merge.</div>
+              <div style="font-weight:800; font-size:15px;" data-i18n="s14.a3.t">3. Add 1 Stop Gate</div>
+              <div style="font-size:13.5px; color:var(--rs-muted); margin-top:3px;" data-i18n="s14.a3.d">Enforce lint + tests before stop, push, or merge.</div>
             </div>
             <div style="border-left:3px solid var(--rs-green); padding-left:12px;">
-              <div style="font-weight:800; font-size:15px;">4. Scale with Skills</div>
-              <div style="font-size:13.5px; color:var(--rs-muted); margin-top:3px;">Capture every team lesson in a &lt; 40-line skill.</div>
+              <div style="font-weight:800; font-size:15px;" data-i18n="s14.a4.t">4. Scale with Skills</div>
+              <div style="font-size:13.5px; color:var(--rs-muted); margin-top:3px;" data-i18n="s14.a4.d">Capture every team lesson in a &lt; 40-line skill.</div>
             </div>
           </div>
         </div>
@@ -1994,8 +2027,8 @@
         <div class="top-stripe"></div>
         <div class="slide-header">
           <div>
-            <div class="kicker">10 // ENGINEERING REAL TALK</div>
-            <h2>PITFALLS &amp; <span class="accent">LESSONS</span> FROM PRACTICE</h2>
+            <div class="kicker" data-i18n="s15.kicker">10 // ENGINEERING REAL TALK</div>
+            <h2 data-i18n-html="s15.h2">PITFALLS &amp; <span class="accent">LESSONS</span> FROM PRACTICE</h2>
           </div>
           <span class="tag tag-dark">DO'S &amp; DON'TS</span>
         </div>
@@ -2003,44 +2036,44 @@
         <div class="grid-2" style="gap:20px;">
           <div class="card">
             <div style="display:flex; gap:10px; align-items:center;">
-              <span class="tag tag-red">PITFALL</span>
-              <h3>Bloated Root Instructions</h3>
+              <span class="tag tag-red" data-i18n="s15.pitfall">PITFALL</span>
+              <h3 data-i18n="s15.c1.h3">Bloated Root Instructions</h3>
             </div>
-            <p style="color:#A1A1AA;">Stuffing everything into <code>copilot-instructions.md</code> until every prompt costs thousands of tokens.</p>
-            <div style="margin-top:auto; padding-top:10px; border-top:1px solid var(--rs-border); color:#86EFAC; font-size:15px;">
+            <p style="color:#A1A1AA;" data-i18n-html="s15.c1.p">Stuffing everything into <code>copilot-instructions.md</code> until every prompt costs thousands of tokens.</p>
+            <div style="margin-top:auto; padding-top:10px; border-top:1px solid var(--rs-border); color:#86EFAC; font-size:15px;" data-i18n-html="s15.c1.fix">
               <strong>✓ Better:</strong> Keep root &lt; 40 lines as a router and move details into micro-skills.
             </div>
           </div>
 
           <div class="card">
             <div style="display:flex; gap:10px; align-items:center;">
-              <span class="tag tag-red">PITFALL</span>
-              <h3>Accepting Stale Evidence</h3>
+              <span class="tag tag-red" data-i18n="s15.pitfall2">PITFALL</span>
+              <h3 data-i18n="s15.c2.h3">Accepting Stale Evidence</h3>
             </div>
-            <p style="color:#A1A1AA;">A green test run from before your latest code edit does not prove your current diff works.</p>
-            <div style="margin-top:auto; padding-top:10px; border-top:1px solid var(--rs-border); color:#86EFAC; font-size:15px;">
+            <p style="color:#A1A1AA;" data-i18n="s15.c2.p">A green test run from before your latest code edit does not prove your current diff works.</p>
+            <div style="margin-top:auto; padding-top:10px; border-top:1px solid var(--rs-border); color:#86EFAC; font-size:15px;" data-i18n-html="s15.c2.fix">
               <strong>✓ Better:</strong> Enforce both <code>max_age_minutes</code> and workspace fingerprint matching.
             </div>
           </div>
 
           <div class="card">
             <div style="display:flex; gap:10px; align-items:center;">
-              <span class="tag tag-red">PITFALL</span>
-              <h3>Enabling Every MCP Tool Globally</h3>
+              <span class="tag tag-red" data-i18n="s15.pitfall3">PITFALL</span>
+              <h3 data-i18n="s15.c3.h3">Enabling Every MCP Tool Globally</h3>
             </div>
-            <p style="color:#A1A1AA;">Turning on 50+ MCP tools silently burns 15k–30k tokens of schemas on every single turn and confuses tool selection.</p>
-            <div style="margin-top:auto; padding-top:10px; border-top:1px solid var(--rs-border); color:#86EFAC; font-size:15px;">
+            <p style="color:#A1A1AA;" data-i18n="s15.c3.p">Turning on 50+ MCP tools silently burns 15k–30k tokens of schemas on every single turn and confuses tool selection.</p>
+            <div style="margin-top:auto; padding-top:10px; border-top:1px solid var(--rs-border); color:#86EFAC; font-size:15px;" data-i18n-html="s15.c3.fix">
               <strong>✓ Better:</strong> Curate 5–10 scoped MCP tools per role, pre-filter responses, or pair with local CLIs.
             </div>
           </div>
 
           <div class="card">
             <div style="display:flex; gap:10px; align-items:center;">
-              <span class="tag tag-red">PITFALL</span>
-              <h3>Agents Without Sandbox / Demo Mode</h3>
+              <span class="tag tag-red" data-i18n="s15.pitfall4">PITFALL</span>
+              <h3 data-i18n="s15.c4.h3">Agents Without Sandbox / Demo Mode</h3>
             </div>
-            <p style="color:#A1A1AA;">Testing directly against production trackers or live clusters makes engineers rightly hesitant.</p>
-            <div style="margin-top:auto; padding-top:10px; border-top:1px solid var(--rs-border); color:#86EFAC; font-size:15px;">
+            <p style="color:#A1A1AA;" data-i18n="s15.c4.p">Testing directly against production trackers or live clusters makes engineers rightly hesitant.</p>
+            <div style="margin-top:auto; padding-top:10px; border-top:1px solid var(--rs-border); color:#86EFAC; font-size:15px;" data-i18n-html="s15.c4.fix">
               <strong>✓ Better:</strong> Build <code>DEMO_MODE=true</code> into every CLI &amp; MCP tool for safe onboarding, CI, and demos.
             </div>
           </div>
@@ -2063,7 +2096,7 @@
         <div class="kicker-pill">⚡ HAPPY DEVELOPERS, HIGH IMPACT</div>
 
         <div style="max-width:790px; margin-top:14px;">
-          <h1 style="font-size:70px;">
+          <h1 style="font-size:70px;" data-i18n-html="s16.h1">
             ENGINEER YOUR AGENTS,<br/>
             <span class="accent">PROVE YOUR QUALITY.</span>
           </h1>
@@ -2072,24 +2105,24 @@
         <div style="display:flex; flex-direction:column; gap:14px; max-width:760px; margin-top:26px;">
           <div class="role-row" style="padding:14px 18px; border-left:4px solid var(--rs-yellow);">
             <span class="role-name" style="font-size:18px;">01</span>
-            <span class="role-desc" style="font-size:16.5px; color:#FFF;"><strong>Protect your context:</strong> isolated subagents, micro-skills (&lt; 40 lines), and scoped MCP tool surfaces.</span>
+            <span class="role-desc" style="font-size:16.5px; color:#FFF;" data-i18n-html="s16.t1"><strong>Protect your context:</strong> isolated subagents, micro-skills (&lt; 40 lines), and scoped MCP tool surfaces.</span>
           </div>
           <div class="role-row" style="padding:14px 18px; border-left:4px solid var(--rs-cyan);">
             <span class="role-name" style="font-size:18px; color:var(--rs-cyan);">02</span>
-            <span class="role-desc" style="font-size:16.5px; color:#FFF;"><strong>Filter at the edge:</strong> curated MCP servers &amp; local CLIs return compact JSON — never 10k-line dumps.</span>
+            <span class="role-desc" style="font-size:16.5px; color:#FFF;" data-i18n-html="s16.t2"><strong>Filter at the edge:</strong> curated MCP servers &amp; local CLIs return compact JSON — never 10k-line dumps.</span>
           </div>
           <div class="role-row" style="padding:14px 18px; border-left:4px solid var(--rs-green);">
             <span class="role-name" style="font-size:18px; color:var(--rs-green);">03</span>
-            <span class="role-desc" style="font-size:16.5px; color:#FFF;"><strong>No Evidence, No Done:</strong> enforce quality via deterministic validators, Stop Hooks &amp; GitHub Actions.</span>
+            <span class="role-desc" style="font-size:16.5px; color:#FFF;" data-i18n-html="s16.t3"><strong>No Evidence, No Done:</strong> enforce quality via deterministic validators, Stop Hooks &amp; GitHub Actions.</span>
           </div>
         </div>
 
         <div style="margin-top:auto; display:flex; align-items:center; gap:16px;">
           <div class="code-window" style="display:inline-flex; flex-direction:row; align-items:center; padding:10px 18px; gap:14px;">
-            <span style="font-family:var(--font-mono); font-size:13px; color:var(--rs-muted);">TRY IT YOURSELF:</span>
+            <span style="font-family:var(--font-mono); font-size:13px; color:var(--rs-muted);" data-i18n="s16.try">TRY IT YOURSELF:</span>
             <span style="font-family:var(--font-mono); font-size:14.5px; color:var(--rs-yellow); font-weight:700;">python3 demo_runner_github.py</span>
           </div>
-          <span class="tag tag-dark">ZERO DEPENDENCIES • MCP &amp; CLI • PYTHON 3.10+</span>
+          <span class="tag tag-dark" data-i18n="s16.tag">ZERO DEPENDENCIES • MCP &amp; CLI • PYTHON 3.10+</span>
         </div>
 
         <!-- Right Q&A Callout -->
@@ -2097,7 +2130,7 @@
           <div style="font-family:var(--font-display); font-size:74px; font-weight:900; line-height:0.9; color:var(--rs-yellow);">
             Q&amp;A
           </div>
-          <div style="font-size:16px; color:#E4E4E7; margin-top:12px; line-height:1.45;">
+          <div style="font-size:16px; color:#E4E4E7; margin-top:12px; line-height:1.45;" data-i18n="s16.qa">
             Questions, discussion, or want to dive live into the code?
           </div>
           <div style="margin-top:18px; padding-top:14px; border-top:1px solid #2C2C33; font-family:var(--font-mono); font-size:11.5px; color:var(--rs-yellow); letter-spacing:0.1em;">
@@ -2121,17 +2154,22 @@
     <span class="hud-counter" id="hud-counter">01 / 16</span>
     <button class="hud-btn" id="btn-next" title="Next slide (→)">▶</button>
     <span style="width:1px; height:16px; background:#2E2E36; margin:0 2px;"></span>
-    <button class="hud-btn" id="btn-overview" title="Slide overview (O)">Grid</button>
-    <button class="hud-btn" id="btn-notes" title="Speaker notes (N)">Notes</button>
-    <button class="hud-btn" id="btn-fullscreen" title="Fullscreen (F)">Full</button>
+    <button class="hud-btn" id="btn-overview" title="Slide overview (O)" data-i18n="hud.grid">Grid</button>
+    <button class="hud-btn" id="btn-notes" title="Speaker notes (N)" data-i18n="hud.notes">Notes</button>
+    <button class="hud-btn" id="btn-fullscreen" title="Fullscreen (F)" data-i18n="hud.full">Full</button>
     <button class="hud-btn" id="btn-print" title="Export as PDF (P)">PDF</button>
+    <span style="width:1px; height:16px; background:#2E2E36; margin:0 2px;"></span>
+    <div class="lang-switch" role="group" aria-label="Language selector">
+      <button class="lang-btn active" data-lang="en" type="button" title="English (L)">EN</button>
+      <button class="lang-btn" data-lang="nl" type="button" title="Nederlands (L)">NL</button>
+    </div>
   </nav>
 
   <!-- Speaker Notes Drawer -->
   <aside id="notes-drawer" aria-label="Speaker Notes">
     <div class="notes-top">
       <div class="notes-meta">
-        <strong style="color:var(--rs-yellow); letter-spacing:0.08em;">SPEAKER NOTES</strong>
+        <strong style="color:var(--rs-yellow); letter-spacing:0.08em;" data-i18n="notes.heading">SPEAKER NOTES</strong>
         <span id="notes-slide-title">Slide 1</span>
         <span class="tag tag-dark" id="notes-slide-time">~1 min</span>
       </div>
@@ -2140,9 +2178,9 @@
           <span>⏱</span>
           <span id="talk-timer">00:00</span>
           <button id="timer-toggle" type="button">Start</button>
-          <button id="timer-reset" type="button">Reset</button>
+          <button id="timer-reset" type="button" data-i18n="notes.reset">Reset</button>
         </div>
-        <button class="hud-btn" id="notes-close" type="button">✕ Close (N)</button>
+        <button class="hud-btn" id="notes-close" type="button" data-i18n="notes.close">✕ Close (N)</button>
       </div>
     </div>
     <div id="notes-content"></div>
@@ -2152,10 +2190,10 @@
   <div id="overview-modal" role="dialog" aria-label="Slide overview">
     <div style="display:flex; justify-content:space-between; align-items:center; max-width:1200px; width:100%; margin:0 auto;">
       <div>
-        <div class="kicker">SLIDE OVERVIEW</div>
-        <h2 style="font-size:38px;">CHOOSE A <span class="accent">SLIDE</span></h2>
+        <div class="kicker" data-i18n="ov.kicker">SLIDE OVERVIEW</div>
+        <h2 style="font-size:38px;" data-i18n-html="ov.h2">CHOOSE A <span class="accent">SLIDE</span></h2>
       </div>
-      <button class="hud-btn" id="overview-close" style="border:1px solid #3A3A44; padding:8px 16px;">✕ Close (Esc)</button>
+      <button class="hud-btn" id="overview-close" style="border:1px solid #3A3A44; padding:8px 16px;" data-i18n="ov.close">✕ Close (Esc)</button>
     </div>
     <div class="overview-grid" id="overview-grid" style="max-width:1200px; width:100%; margin:20px auto 0;"></div>
   </div>
@@ -2164,12 +2202,12 @@
   <div id="demo-modal" role="dialog" aria-label="Backup Demo Terminal">
     <div class="demo-shell">
       <div class="demo-tabs">
-        <button class="demo-tab active" data-demo="step1">1. Stop Hook (BLOCKED)</button>
-        <button class="demo-tab" data-demo="step2">2. GitHub + Filtered Tools</button>
-        <button class="demo-tab" data-demo="step3">3. Policy Gate (PASS)</button>
-        <button class="demo-tab" data-demo="bonus-k8s">Bonus: Broken K8s</button>
-        <button class="demo-tab" data-demo="bonus-mcp">Bonus: Curated MCP</button>
-        <button class="hud-btn" id="demo-close" style="margin-left:auto; border:1px solid #3A3A44;">✕ Close (Esc)</button>
+        <button class="demo-tab active" data-demo="step1" data-i18n="demo.t1">1. Stop Hook (BLOCKED)</button>
+        <button class="demo-tab" data-demo="step2" data-i18n="demo.t2">2. GitHub + Filtered Tools</button>
+        <button class="demo-tab" data-demo="step3" data-i18n="demo.t3">3. Policy Gate (PASS)</button>
+        <button class="demo-tab" data-demo="bonus-k8s" data-i18n="demo.t4">Bonus: Broken K8s</button>
+        <button class="demo-tab" data-demo="bonus-mcp" data-i18n="demo.t5">Bonus: Curated MCP</button>
+        <button class="hud-btn" id="demo-close" style="margin-left:auto; border:1px solid #3A3A44;" data-i18n="demo.close">✕ Close (Esc)</button>
       </div>
       <div id="demo-output"></div>
     </div>
@@ -2180,6 +2218,9 @@
       const slides = Array.from(document.querySelectorAll('.slide'));
       const total = slides.length;
       let current = 0;
+      let currentLang = 'en';
+      let currentArchKey = 'orchestrator';
+      let currentDemoKey = 'step1';
 
       const hudCounter = document.getElementById('hud-counter');
       const progressBar = document.getElementById('progress-bar');
@@ -2192,6 +2233,405 @@
       const demoModal = document.getElementById('demo-modal');
       const demoOutput = document.getElementById('demo-output');
 
+      /* =========================================================
+       * Multilingual Support (EN default, NL selectable)
+       * ========================================================= */
+      const i18nTextEls = Array.from(document.querySelectorAll('[data-i18n]'));
+      const i18nHtmlEls = Array.from(document.querySelectorAll('[data-i18n-html]'));
+
+      const enTextCache = {};
+      i18nTextEls.forEach((el) => {
+        enTextCache[el.dataset.i18n] = el.textContent;
+      });
+      const enHtmlCache = {};
+      i18nHtmlEls.forEach((el) => {
+        enHtmlCache[el.dataset.i18nHtml] = el.innerHTML;
+      });
+      const enSlideMeta = slides.map((s) => ({
+        title: s.dataset.title || '',
+        notes: s.dataset.notes || ''
+      }));
+
+      const uiMeta = {
+        en: {
+          docTitle: 'Agentic Engineering Framework — Team Rockstars IT',
+          slideWord: 'Slide',
+          slideUpper: 'SLIDE',
+          start: 'Start',
+          pause: 'Pause',
+          tooltips: {
+            'btn-prev': 'Previous slide (←)',
+            'btn-next': 'Next slide (→)',
+            'btn-overview': 'Slide overview (O)',
+            'btn-notes': 'Speaker notes (N)',
+            'btn-fullscreen': 'Fullscreen (F)',
+            'btn-print': 'Export as PDF (P)'
+          }
+        },
+        nl: {
+          docTitle: 'Agentic Engineering Framework — Team Rockstars IT',
+          slideWord: 'Slide',
+          slideUpper: 'SLIDE',
+          start: 'Start',
+          pause: 'Pauze',
+          tooltips: {
+            'btn-prev': 'Vorige slide (←)',
+            'btn-next': 'Volgende slide (→)',
+            'btn-overview': 'Slide-overzicht (O)',
+            'btn-notes': 'Sprekeraantekeningen (N)',
+            'btn-fullscreen': 'Volledig scherm (F)',
+            'btn-print': 'Exporteer als PDF (P)'
+          }
+        }
+      };
+
+      const nlSlideMeta = [
+        {
+          title: 'Van Vibe Coding naar Agentic Engineering',
+          notes: 'Welkom allemaal! Vandaag kijken we hoe we AI coding agents van een leuke speeltuin naar serieus, productiegericht software- en DevOps-engineering tillen. Niet door harder te prompten, maar met een lichtgewicht Agentic Framework gebouwd op duidelijke rollen, micro-skills, gefilterde MCP- & lokale CLI-tools en harde bewijsregels. We lopen alle hefbomen langs om tokenverspilling te verminderen en engineeringkwaliteit te maximaliseren — en draaien het daarna live.'
+        },
+        {
+          title: 'Waarom een losse AI-agent faalt in enterprise',
+          notes: 'Herkenbaar? Je zet een AI-agent op een echte codebase met issue trackers, CI/CD, Kubernetes en interne policies. Binnen een uur loop je tegen 4 keiharde muren aan: context-explosie door ruwe dumps, "trust me bro"-hallucinaties, tool-wildgroei (ofwel 50 ongecurateerde MCP-tools die 20k tokens opeten vóór beurt 1, of helemaal geen goedgekeurde tools), en een maandbudget dat in dagen verdampt. Dit zijn architectuurproblemen, geen modelproblemen.'
+        },
+        {
+          title: 'De Shift: Prompting vs. Agentic Engineering',
+          notes: 'De omslag is simpel maar fundamenteel: stop met hopen dat één mega-prompt alles goed doet. Behandel je AI-workflow zoals elke andere productie-applicatie: scheiding van verantwoordelijkheden, gecureerde interfaces (MCP of CLI) en geautomatiseerde kwaliteitspoorten. Laat het LLM doen waar het briljant in is — redeneren — en laat gewone code het deterministische filteren, uitvoeren en verifiëren doen.'
+        },
+        {
+          title: 'De 4 Pijlers van het Agentic Framework',
+          notes: 'Elk sterk agentic framework — of je nu GitHub Copilot, Claude Code, OpenCode, Antigravity of Cursor gebruikt — rust op deze 4 bouwblokken. 1) Orchestrator & Subagents voor focus. 2) Micro-skills voor domeinkennis zonder bloat. 3) Gefilterde Tools — als gecureerde MCP-servers ÉN/OF lokale CLI-wrappers — als stabiele, tokenzuinige brug. 4) Een harde Evidence Policy & Stop Gate die "klaar" deterministisch afdwingt.'
+        },
+        {
+          title: 'Architectuur in één oogopslag',
+          notes: 'Hier zie je hoe alle onderdelen samenwerken. Presentatietip: klik op elk blok in het diagram om live de details te inspecteren! Bovenaan classificeert en delegeert de Orchestrator het werk. Subagents laden alleen relevante micro-skills en roepen de Gefilterde Tools-laag aan — via onze gecureerde 5-tool MCP-server OF lokale CLI-wrappers. Beide gebruiken exact dezelfde voorfilter-logica en schrijven tijdgestempeld, workspace-gebonden bewijs naar .evidence/evidence_log.jsonl.'
+        },
+        {
+          title: 'Pijler 1: Subagents & Context-Hygiëne',
+          notes: 'Waarom presteren losse subagents zoveel beter dan één lange chat? Zodra een agent 15 bestanden onderzoekt, code schrijft en daarna zichzelf reviewt, zit de context vol eigen aannames en ruis. Door rollen te scheiden krijgt elke subagent een frisse start met alleen issue-ID, doel en relevante bestanden. Bonus: je kunt MCP-toolsets per subagent afbakenen zodat de reviewer nooit deploy-tools laadt.'
+        },
+        {
+          title: 'Pijler 2: Micro-Skills — Just-in-Time Kennis',
+          notes: 'Een klassieke fout bij AI-agents is één gigantisch instructiebestand van 600 regels. Elke simpele prompt betaalt dan tokenbelasting voor alle domeinregels tegelijk — en het model verliest focus. Met micro-skills splits je procedures op in korte SKILL.md-bestanden onder 40 regels. Kijk rechts naar het echte voorbeeld: github-actions-check is slechts 17 regels. Kort, direct uitvoerbaar, met één harde vangrail onderaan.'
+        },
+        {
+          title: 'Pijler 3: Gecureerde MCP & Lokale CLI\'s',
+          notes: 'MCP is NIET de vijand — ongecurateerde, opgeblazen toolsets en ongefilterde ruwe responses zijn dat wel! Gebruik MCP waar het schittert: gestandaardiseerde OAuth, gedeelde organisatie-integraties en IDE-native tool discovery. Gebruik lokale CLI-wrappers wanneer SecOps MCP blokkeert, voor CI/CD-pariteit of voor zero-daemon eenvoud. Het mooiste: tools/mcp_server.py biedt exact dezelfde 5 voorgefilterde, bewijs-loggende functies als onze lokale CLI\'s.'
+        },
+        {
+          title: 'Token- & Budgetimpact',
+          notes: 'Wat is de netto impact op tokens en budget? Zonder discipline verbruikt een gemiddelde end-to-end story al snel 35.000 tot 60.000 tokens door opgeblazen MCP-schema\'s, ruwe log-dumps en retry-loops. Met gecureerde tools, micro-skills en geïsoleerde subagents daalt dat naar 2.500–5.000 tokens per story — ruim 90% minder ruis. Hierna lopen we alle concrete hefbomen langs voor tokenreductie en kwaliteitsoptimalisatie.'
+        },
+        {
+          title: 'Tokenreductie Playbook (7 Hefbomen)',
+          notes: 'Hier is de complete checklist van 7 hefbomen om tokenverspilling terug te dringen — of je nu MCP, CLI\'s of beide gebruikt. Let vooral op Hefboom #1: MCP-schemabloat. Veel teams zetten GitHub-, Jira-, Slack-, Postgres- en AWS-MCP-servers globaal aan en verbranden ongemerkt 25.000 tokens op elke beurt vóór je überhaupt een vraag stelt! Combineer schema-scoping met voorfilteren, micro-skills, subagent-isolatie, gerichte reads, modelrouting en sessie-hygiëne.'
+        },
+        {
+          title: 'Kwaliteitsoptimalisatie Playbook (6 Hefbomen)',
+          notes: 'Tokens besparen is slechts de helft — hoe borg je structureel hoge engineeringkwaliteit? Dit zijn de 6 deterministische kwaliteitshefbomen in dit framework. De rode draad: verplaats elke objectieve check van probabilistisch prompten naar deterministische code, koppel bewijs aan de exacte workspace-fingerprint, scheid schrijver van reviewer, veranker keuzes in geversioneerde ADR\'s en draai exact dezelfde gate lokaal én in GitHub Actions.'
+        },
+        {
+          title: 'Pijler 4: No Evidence, No Done (Stop Hook)',
+          notes: 'Zo ziet onze Evidence Policy Gate er in echte code uit. Elk taaktype in policies/evidence-policy.yaml definieert verplicht bewijs, maximale leeftijd en welke codechecks gekoppeld zijn aan de workspace-fingerprint. Of de agent onze gecureerde MCP-server of lokale CLI\'s gebruikt, de Stop Hook (en GitHub Actions CI) controleert .evidence/evidence_log.jsonl en blokkeert met exit code 2 zolang iets ontbreekt, faalt of verouderd is.'
+        },
+        {
+          title: 'Live Demo Time!',
+          notes: 'Tijd voor de live demo! Schakel over naar je terminal (16–18pt lettertype) en draai `python3 demo_runner_github.py` (offline) of `python3 demo_runner_github.py --live --issue 2` (echt live op GitHub!). Loop alle 3 stappen langs: (1) Rood/BLOCKED zonder bewijs, (2) Gefilterde tools verzamelen 7 bewijsstukken via GitHub Issues, lokale ADR-301, lint, unittests, K8s-validatie & GitHub Actions, (3) Groen/PASS. Bonus: toon de kapotte K8s-validator, test de 5-tool MCP-server over stdio en open de GitHub Actions PR Evidence Gate. Hapert de terminal? Klik op "Backup Terminal Simulatie"!'
+        },
+        {
+          title: 'Toepassen op jouw eigen team & stack',
+          notes: 'Onze live demo draaide op GitHub Issues, Git ADR\'s, Kubernetes en GitHub Actions — en de repo bevat ook Jira, Bamboo, Confluence, Rancher en een gecureerde MCP-server — want het patroon is volkomen generiek. Vervang de tools door de stack van jouw squad en je hebt in één middag exact dezelfde garanties. Begin klein: kies 1 terugkerende workflow en breid incrementeel uit.'
+        },
+        {
+          title: 'Valkuilen & Lessen uit de Praktijk',
+          notes: 'Vier eerlijke lessen uit de praktijk voordat we afronden. Eén: houd root-instructies flinterdun, anders glijd je terug naar prompt-bloat. Twee: koppel codebewijs aan versheid ÉN een workspace-fingerprint. Drie: zet nooit elke MCP-server globaal aan — baken toolsets per rol af en combineer met lokale CLI\'s. Vier: bouw altijd een DEMO_MODE in voor veilige onboarding, CI en live demo\'s.'
+        },
+        {
+          title: 'Takeaways & Q&A',
+          notes: 'Samengevat in 3 takeaways die je morgenochtend al kunt toepassen: (1) Context is goud — isoleer subagents, laad micro-skills just-in-time en cureer MCP-toolsets. (2) Filter aan de rand — zowel via MCP als lokale CLI\'s geef je compacte JSON terug in plaats van ruwe dumps. (3) Verifieer, hoop niet — dwing "No Evidence, No Done" af met deterministische validators, workspace-fingerprints en één gate voor lokale hooks én GitHub Actions. Dankjewel! Welke vragen of ervaringen willen jullie delen?'
+        }
+      ];
+
+      const nlTranslations = {
+        /* Slide 1 */
+        's1.h1': 'VAN VIBE CODING<br/>NAAR <span class="accent">AGENTIC<br/>ENGINEERING</span>',
+        's1.subtitle': 'Een productieklaar, deterministisch framework voor AI-agents in engineeringteams — <strong style="color:#FFF;">tokenzuinig, MCP &amp; CLI ready, en 100% verifieerbaar.</strong>',
+        's1.tag1': 'DEVOPS & SOFTWARE ENGINEERS',
+        's1.tag2': '25–30 MIN + LIVE DEMO',
+        's1.promise.title': 'ARCHITECTUURBELOFTE',
+        's1.promise.1': '<strong style="color:var(--rs-yellow);">✓</strong> Schone context via Subagents',
+        's1.promise.2': '<strong style="color:var(--rs-yellow);">✓</strong> Micro-Skills (&lt; 40 regels)',
+        's1.promise.3': '<strong style="color:var(--rs-yellow);">✓</strong> Gecureerde MCP &amp; Lokale CLI\'s',
+        's1.promise.4': '<strong style="color:var(--rs-yellow);">✓</strong> Harde <em>No Evidence, No Done</em> gate',
+
+        /* Slide 2 */
+        's2.kicker': '01 // PRODUCTIEREALITEIT',
+        's2.h2': 'WAAROM EEN LOSSE AGENT <span class="accent">FAALT</span> IN ENTERPRISE',
+        's2.tag': '4 BEKENDE PIJNPUNTEN',
+        's2.c1.h3': '1. Context-Explosie',
+        's2.c1.p': 'Buildlogs van 10.000 regels, gigantische YAML-dumps en hele repositories in één chat. Hoe voller het contextvenster, hoe slechter en duurder het redeneren wordt.',
+        's2.c2.h3': '2. "Trust Me Bro" Oplevering',
+        's2.c2.tag': 'GEEN BEWIJS',
+        's2.c2.p': 'De agent beweert vol vertrouwen <em>"Alles is getest en voldoet aan de security-baseline"</em> — maar sloeg een linter over, negeerde een ADR of liet <code>:latest</code> in een manifest staan.',
+        's2.c3.h3': '3. Tool-Wildgroei & Schema-Bloat',
+        's2.c3.tag': 'MCP OF AD-HOC',
+        's2.c3.p': '50+ ongecurateerde MCP-tools aanzetten verbrandt 15k–30k tokens aan schema\'s <em>vóór beurt 1</em>; ondertussen zien teams zonder MCP het LLM fragiele ad-hoc API-scripts herschrijven.',
+        's2.c4.h3': '4. Budget-Burn',
+        's2.c4.tag': '$100 IN 3 DAGEN',
+        's2.c4.p': 'Dure reasoning-modellen opbranden aan het parsen van ruwe logs, ongebruikte schema\'s en retry-loops. Je betaalt voor ruis in plaats van engineeringkwaliteit.',
+        's2.callout': '<strong>Grondoorzaak:</strong> We behandelen een probabilistisch taalmodel als betrouwbare uitvoerder — zonder software-architectuur eromheen.',
+
+        /* Slide 3 */
+        's3.kicker': '02 // PARADIGMAVERSCHUIVING',
+        's3.th1': 'Dimensie',
+        's3.th2': '✕ Ad-Hoc Prompten',
+        's3.th3': '⚡ Agentic Framework',
+        's3.r1.c1': 'Context',
+        's3.r1.c2': 'Eén lange chat vol ruis, retries en ruwe logs',
+        's3.r1.c3': 'Geïsoleerde subagents met minimale, schone input',
+        's3.r2.c1': 'Kennis',
+        's3.r2.c2': '500 regels instructies geïnjecteerd bij elke prompt',
+        's3.r2.c3': 'Just-in-time micro-skills (< 40 regels per deeltaak)',
+        's3.r3.c1': 'Integraties',
+        's3.r3.c2': '50+ opgeblazen MCP-schema\'s of wegwerp curl/API-scripts',
+        's3.r3.c3': 'Gecureerde MCP-servers & lokale CLI\'s met compacte JSON',
+        's3.r4.c1': 'Kwaliteit',
+        's3.r4.c2': '"Ziet er goed uit" — subjectief en onvoorspelbaar',
+        's3.r4.c3': 'Deterministische validators + verplichte Policy Stop Gate',
+        's3.r5.c1': 'Kosten',
+        's3.r5.c2': '35k–60k tokens per story door ruis & retries',
+        's3.r5.c3': '2.5k–5k tokens per story — slimme modellen op echt werk',
+        's3.callout': '<strong>Gouden Regel:</strong> Laat het LLM <strong>redeneren over het probleem</strong> — laat deterministische code <strong>filteren, uitvoeren en verifiëren</strong>.',
+
+        /* Slide 4 */
+        's4.kicker': '03 // DE BLAUWDRUK',
+        's4.h2': 'DE 4 PIJLERS VAN HET <span class="accent">FRAMEWORK</span>',
+        's4.tag': 'PROTOCOL- & STACK-AGNOSTISCH',
+        's4.c1.p': 'Splits complex werk in afgebakende rollen (schrijven, uitvoeren, review, ops), elk in een eigen schone context.',
+        's4.c2.p': 'Korte playbooks (< 40 regels) met exacte commando\'s en vangrails. De agent laadt alleen wat de huidige stap vereist.',
+        's4.c3.h3': 'Gefilterde Tools (MCP & CLI\'s)',
+        's4.c3.p': 'Gecureerde MCP-servers en lokale CLI-wrappers op exact dezelfde voorfilter-backend. Kleine schema\'s, compacte JSON, auto-bewijs.',
+        's4.c4.p': 'Elke tool schrijft tijdgestempeld, workspace-gebonden bewijs. Een stop-hook blokkeert afronding (<code>exit 2</code>) tot alle vereiste checks slagen.',
+        's4.callout': '<strong>Geen Vendor Lock-in:</strong> Gewone Markdown + YAML + Python (MCP &amp; CLI). Draait met GitHub Copilot, Claude Code, OpenCode, Antigravity, Cursor en GitHub Actions CI.',
+
+        /* Slide 5 */
+        's5.kicker': '04 // SYSTEEMOVERZICHT (KLIK OP EEN LAAG)',
+        's5.h2': 'ARCHITECTUUR IN <span class="accent">ÉÉN OOGOPSLAG</span>',
+        's5.tag': 'INTERACTIEF DIAGRAM',
+        's5.svg.writes': 'schrijft bewijs',
+        's5.svg.verifies': 'verifieert (exit 0/2)',
+        's5.svg.n1': 'copilot-instructions.md  •  Classificeert & delegeert gericht',
+        's5.svg.n2': 'Elke rol draait in een eigen geïsoleerde, schone context',
+        's5.svg.n3': '< 40 regels per skill — just-in-time geladen',
+        's5.svg.n4': '"No Evidence, No Done" — blokkeert (exit 2)',
+        's5.svg.n5title': 'GEFILTERDE TOOLS-LAAG (MCP & LOKALE CLI\'S)',
+        's5.svg.n5sub': 'Gecureerde schema\'s • Voorfilteren aan de rand • Compacte JSON',
+        's5.svg.n6sub': 'Tijdgestempeld, workspace-gebonden PASS/FAIL-bewijs',
+        's5.inspect.hint': 'KLIK OP BLOKKEN VOOR DETAILS',
+
+        /* Slide 6 */
+        's6.kicker': 'PIJLER 01 // CONTEXT-HYGIËNE',
+        's6.h2': 'SUBAGENTS: <span class="accent">KLEINE ROLLEN</span>, SCHONE CONTEXT',
+        's6.c1.h3': 'Het Orchestrator-Patroon',
+        's6.c1.li1': '<strong>Classificeer eerst:</strong> koppel elk verzoek direct aan een taaktype in je policy.',
+        's6.c1.li2': '<strong>Minimale input doorgeven:</strong> geef de subagent alleen het issue-/ticket-ID, relevante bestanden en het doel.',
+        's6.c1.li3': '<strong>Scheiding van taken:</strong> de agent die code schrijft is nooit dezelfde context die deze reviewt.',
+        's6.c1.li4': '<strong>Afgebakende toolsets:</strong> geef elke subagent alleen de MCP-tools &amp; skills die bij zijn rol passen.',
+        's6.c2.h3': 'Referentierollen',
+        's6.c2.p': 'Elke agent is een scherp Markdown-bestand van ~15–20 regels:',
+        's6.r1': 'Coördinator: routeert taken & handhaaft policy gate',
+        's6.r2': 'Checkt ADR\'s/docs & schrijft scherpe stories',
+        's6.r3': 'Bouwt code, manifests, unittests & lint',
+        's6.r4': 'Onafhankelijke review op kwaliteit & security',
+        's6.r5': 'Inspecteert clusters, CI-runs & deployments',
+
+        /* Slide 7 */
+        's7.kicker': 'PIJLER 02 // PROGRESSIVE DISCLOSURE',
+        's7.h2': 'MICRO-SKILLS: <span class="accent">&lt; 40 REGELS</span> PER DEELTAAK',
+        's7.c1.h3': 'Anti-Pattern: Mega-Instructies',
+        's7.c1.tag': '500+ REGELS',
+        's7.c1.p': 'Elke API, codeerstijl, K8s-policy en release-checklist in één rootbestand proppen. Elke prompt verspilt tokens en verwatert aandacht.',
+        's7.c2.h3': 'Patroon: Modulaire Micro-Skills',
+        's7.c2.tag': '15–40 REGELS',
+        's7.c2.li1': '<strong>Lazy loading:</strong> de agent leest alleen de skill die voor de huidige stap nodig is.',
+        's7.c2.li2': '<strong>Single responsibility:</strong> exacte CLI/MCP-aanroepen, vlaggen en 1 harde vangrail.',
+        's7.c2.li3': '<strong>Eenvoudig te onderhouden:</strong> geversioneerd en gereviewd naast je applicatie in Git.',
+        's7.c2.li4': '<strong>Draagbaar:</strong> hetzelfde <code>SKILL.md</code>-formaat werkt in Copilot, Claude Code, OpenCode en Antigravity.',
+        's7.code.hdr': '.github/skills/github-actions-check/SKILL.md (slechts 17 regels!)',
+
+        /* Slide 8 */
+        's8.kicker': 'PIJLER 03 // JUISTE TOOL, ZELFDE VANGRAILS',
+        's8.h2': 'GECUREERDE <span class="accent">MCP</span> &amp; LOKALE CLI\'S',
+        's8.c1.h3': 'Gebruik Gecureerde MCP Wanneer…',
+        's8.c1.tag': 'GESTANDAARDISEERD',
+        's8.c1.li1': 'Je <strong>OAuth / enterprise SSO</strong> en gedeelde organisatie-integraties wilt.',
+        's8.c1.li2': 'Je IDE-native tool discovery wilt in Copilot, Claude Code, OpenCode &amp; Cursor.',
+        's8.c1.li3': '<strong>Kritische regel:</strong> beperk tot 5–10 gerichte tools per rol en filter responses server-side.',
+        's8.c2.h3': 'Gebruik Lokale CLI\'s Wanneer…',
+        's8.c2.tag': 'PORTABLE & CI-READY',
+        's8.c2.li1': 'SecOps externe MCP-servers beperkt — gewone Git-gereviewde scripts werken overal.',
+        's8.c2.li2': 'Je <strong>100% CI/CD-pariteit</strong> wilt (exact hetzelfde commando draait lokaal &amp; in GitHub Actions).',
+        's8.c2.li3': '<strong>Nul schemabelasting:</strong> CLI-tools kosten 0 tool-definitietokens totdat een skill ze aanroept.',
+        's8.code1.hdr': '.vscode/mcp.json.example (Gecureerde 5-Tool MCP Server)',
+        's8.code2.hdr': 'Exact dezelfde voorgefilterde output (CLI of MCP tool call)',
+
+        /* Slide 9 */
+        's9.kicker': '05 // EFFICIËNTIE & SCHAALBAARHEID',
+        's9.h2': 'MEER <span class="accent">DENKKRACHT</span> PER EURO',
+        's9.tag': '~90% MINDER CONTEXTRUIS',
+        's9.c1.h3': 'Tokenverbruik per Story (Indicatie)',
+        's9.c1.p': 'Vergelijking van contextbelasting voor een end-to-end story (code + tests + CI + docs)',
+        's9.bar1.label': 'Zonder Discipline (opgeblazen MCP-schema\'s + ruwe dumps)',
+        's9.bar1.fill': '50+ SCHEMA\'S + RUWE LOGS + RETRIES',
+        's9.bar2.label': 'Met Agentic Framework (gecureerde MCP/CLI + skills + subagents)',
+        's9.bar2.note': 'Compacte JSON + gerichte diff + geverifieerd bewijs',
+        's9.stat1.k': 'VOORBEELDBUDGET',
+        's9.stat1.v': '$100/mnd Copilot Credits',
+        's9.stat2.k': 'DIRECT EFFECT',
+        's9.stat2.v': '10× meer stories met topmodellen',
+        's9.c2.h3': 'Minder Contextruis',
+        's9.c2.p': 'Minder tokens betekent niet alleen lagere kosten — het levert <strong>hogere precisie</strong> en minder hallucinaties op.',
+        's9.c3.k': 'HET KERNINZICHT',
+        's9.c3.p': 'Elke onnodige token die je uit het contextvenster houdt verbetert zowel je rekening <em>als</em> je outputkwaliteit.',
+
+        /* Slide 10 */
+        's10.kicker': '06 // COMPLETE KOSTEN- & CONTEXTSTRATEGIE',
+        's10.h2': 'TOKENREDUCTIE PLAYBOOK: <span class="accent">7 HEFBOMEN</span>',
+        's10.tag': 'MCP + CLI COMPATIBEL',
+        's10.l1.t': 'Cureer MCP-Toolsets (Schemabudget)',
+        's10.l1.d': 'Baken MCP-servers af per rol, zet ongebruikte tools uit of gebruik deferred tool loading in plaats van elke beurt 50+ schema\'s te injecteren.',
+        's10.l2.t': 'Voorfilteren aan de Rand (MCP of CLI)',
+        's10.l2.d': 'Strip CI-logs van 10.000 regels en enorme API-responses tot compacte JSON (<code>--errors-only</code>, veldprojectie, strikte paginering).',
+        's10.l3.t': 'Progressive Disclosure via Micro-Skills',
+        's10.l3.d': 'Houd root-instructies &lt; 40 regels; laad korte <code>SKILL.md</code>-playbooks just-in-time alleen wanneer een deeltaak ze nodig heeft.',
+        's10.l4.t': 'Context-Isolatie via Subagents',
+        's10.l4.d': 'Draai ruisrijke exploratie, implementatie en review in geïsoleerde contexten; stuur alleen compacte samenvattingen terug naar de orchestrator.',
+        's10.l5.t': 'Gerichte Reads & Diffs',
+        's10.l5.d': 'Haal 1 issue, 1 ADR of 1 bestandsbereik op in plaats van complete sprintboards, git-historie of hele mappen.',
+        's10.l6.t': 'Model Routing & Tiering',
+        's10.l6.d': 'Stuur boilerplate en standaardchecks naar snelle, goedkope modellen; reserveer top-reasoningmodellen voor architectuur & complexe bugs.',
+        's10.l7.body': '<strong style="font-size:15px; color:#FFF;">Sessie-Hygiëne &amp; Compaction:</strong><span style="font-size:13.5px; color:#D4D4D8;"> Start een frisse sessie of compact de historie tussen stories — betaal nooit kwadratische herzendkosten voor het debugspoor van gisteren.</span>',
+        's10.l7.tag': 'LAAGSTE MOEITE, GROOTSTE WINST',
+
+        /* Slide 11 */
+        's11.kicker': '07 // DETERMINISTISCHE ENGINEERINGKWALITEIT',
+        's11.h2': 'KWALITEITSOPTIMALISATIE PLAYBOOK: <span class="accent">6 HEFBOMEN</span>',
+        's11.tag': 'VERIFIEERBAAR BY DESIGN',
+        's11.c1.tag': 'HEFBOOM 01',
+        's11.c1.sub': 'NUL RETRIES',
+        's11.c1.h3': 'Deterministische Validators',
+        's11.c1.p': 'Verplaats syntax-, typing-, security- en K8s-baselineregels naar linters, unittests en gestructureerde YAML/OPA-validators — nooit prompt-hoop.',
+        's11.c2.tag': 'HEFBOOM 02',
+        's11.c2.h3': 'Workspace-Gebonden Bewijs',
+        's11.c2.p': 'Koppel codechecks aan een SHA-256 workspace-fingerprint. Elke wijziging na de tests maakt verouderde PASS-entries direct ongeldig.',
+        's11.c3.tag': 'HEFBOOM 03',
+        's11.c3.sub': 'GEEN BIAS',
+        's11.c3.h3': 'Onafhankelijke Review',
+        's11.c3.p': 'Delegeer review naar een schone <code>code-reviewer</code>-subagent zonder schrijvers-bias — gericht op edge cases &amp; security.',
+        's11.c4.tag': 'HEFBOOM 04',
+        's11.c4.h3': 'Verankerde Domeindocs',
+        's11.c4.p': 'Anker elke story in geversioneerde ADR\'s (<code>docs/adr/</code>) of Confluence-runbooks zodat gegenereerde code aansluit op de teamarchitectuur.',
+        's11.c5.tag': 'HEFBOOM 05',
+        's11.c5.sub': 'CI-PARITEIT',
+        's11.c5.h3': 'Overal Dezelfde Gate',
+        's11.c5.p': 'Draai exact dezelfde <code>verify_evidence.py</code> in de lokale Stop Hook, Git <code>pre-push</code> hook en GitHub Actions PR-gate.',
+        's11.c6.tag': 'HEFBOOM 06',
+        's11.c6.sub': 'VEILIG TESTEN',
+        's11.c6.h3': 'Ingebouwde Sandbox-Modus',
+        's11.c6.p': 'Ondersteun <code>DEMO_MODE=true</code> in elke CLI- &amp; MCP-tool voor veilige onboarding, offline repetities en deterministische CI-tests.',
+
+        /* Slide 12 */
+        's12.kicker': 'PIJLER 04 // DETERMINISTISCHE GOVERNANCE',
+        's12.h2': '"NO EVIDENCE, NO DONE" — <span class="accent">DE STOP GATE</span>',
+        's12.loop.h3': 'Hoe de Feedback-Loop Werkt',
+        's12.loop.li1': '<strong>1. Agent denkt klaar te zijn</strong> → Stop Hook vuurt automatisch.',
+        's12.loop.li2': '<strong>2. Bewijs mist, faalt of is verouderd?</strong> → <code>exit 2</code> + JSON met exacte tekorten.',
+        's12.loop.li3': '<strong>3. Agent herstelt zelfstandig</strong> → draait alleen de ontbrekende CLI- of MCP-checks.',
+        's12.loop.li4': '<strong>4. Alle checks vers &amp; groen?</strong> → <code>exit 0</code> (dezelfde gate draait in GitHub Actions PR CI!).',
+
+        /* Slide 13 */
+        's13.kicker': '08 // PRAATJES VULLEN GEEN GAATJES, LAAT DE TERMINAL ZIEN',
+        's13.tag': 'GITHUB-NATIVE • CLI & MCP • OFFLINE OF LIVE',
+        's13.c1.tag': 'STAP 1 // ROOD (EXIT 2)',
+        's13.c1.h3': 'Stoppen Zonder Bewijs',
+        's13.c1.p': 'De agent probeert af te ronden. <code>verify_evidence.py</code> grijpt direct in met <strong>BLOCKED</strong> en somt alle 7 ontbrekende checks op.',
+        's13.c2.tag': 'STAP 2 // GEFILTERDE TOOLS',
+        's13.c2.p': 'GitHub Issue, Git <code>ADR-301</code>, Lint, Unittests, K8s-check &amp; GitHub Actions draaien met compacte JSON — zelfde backend via <strong>CLI of MCP</strong>.',
+        's13.c3.tag': 'STAP 3 // GROEN (EXIT 0)',
+        's13.c3.p': 'De stop-hook verifieert 7/7 verse workspace-gebonden PASS-checks — en GitHub Actions toont exact dezelfde samenvatting op elke PR &amp; push naar <code>main</code>.',
+        's13.cmd1.com': '# Offline (of --live --issue 2)',
+        's13.btn': '▶ Backup Terminal Simulatie',
+
+        /* Slide 14 */
+        's14.kicker': '09 // VAN REFERENTIE NAAR JOUW SQUAD',
+        's14.h2': 'TOEPASSEN OP <span class="accent">ELKE</span> ENGINEERING STACK',
+        's14.tag': 'UNIVERSEEL PATROON',
+        's14.c1.li1': '<strong>Tools:</strong> GitHub/Linear MCP of CLI, OpenAPI diff, Vitest, Playwright',
+        's14.c1.li2': '<strong>Skills:</strong> PR-conventies, DB-migraties, UI design tokens',
+        's14.c1.li3': '<strong>Gate:</strong> Typecheck + tests + bundle-check groen',
+        's14.c2.li1': '<strong>Tools:</strong> GitHub/Jira, Actions/Bamboo, Rancher/K8s, Terraform plan',
+        's14.c2.li2': '<strong>Skills:</strong> ADR-baselines, incident-runbooks, Helm-checks',
+        's14.c2.li3': '<strong>Gate:</strong> K8s/OPA-policy + dry-run + pipeline PASS',
+        's14.c3.li1': '<strong>Tools:</strong> dbt test, Great Expectations, Airflow/Dagster CLI/MCP',
+        's14.c3.li2': '<strong>Skills:</strong> Schema-contracten, PII-regels, SQL-stijl',
+        's14.c3.li3': '<strong>Gate:</strong> Schema-validatie + lineage + kwaliteitschecks',
+        's14.adopt.hdr': '4-STAPPEN ADOPTIEPAD (START MORGEN IN 1 SPRINT)',
+        's14.a1.t': '1. Kies 1 Workflow',
+        's14.a1.d': 'Bijv. bugfix, PR-review of story-uitvoering.',
+        's14.a2.t': '2. Cureer 2–5 Tools',
+        's14.a2.d': 'MCP of CLI — compacte JSON + auto-logging naar <code>.evidence/</code>.',
+        's14.a3.t': '3. Voeg 1 Stop Gate Toe',
+        's14.a3.d': 'Dwing lint + tests af vóór stop, push of merge.',
+        's14.a4.t': '4. Schaal met Skills',
+        's14.a4.d': 'Leg elke teamles vast in een skill van < 40 regels.',
+
+        /* Slide 15 */
+        's15.kicker': '10 // EERLIJK ENGINEERINGVERHAAL',
+        's15.h2': 'VALKUILEN &amp; <span class="accent">LESSEN</span> UIT DE PRAKTIJK',
+        's15.pitfall': 'VALKUIL',
+        's15.pitfall2': 'VALKUIL',
+        's15.pitfall3': 'VALKUIL',
+        's15.pitfall4': 'VALKUIL',
+        's15.c1.h3': 'Opgeblazen Root-Instructies',
+        's15.c1.p': 'Alles in <code>copilot-instructions.md</code> stoppen totdat elke prompt duizenden tokens kost.',
+        's15.c1.fix': '<strong>✓ Beter:</strong> Houd de root &lt; 40 regels als router en verplaats details naar micro-skills.',
+        's15.c2.h3': 'Verouderd Bewijs Accepteren',
+        's15.c2.p': 'Een groene testrun van vóór je laatste codewijziging bewijst niet dat je huidige diff werkt.',
+        's15.c2.fix': '<strong>✓ Beter:</strong> Handhaaf zowel <code>max_age_minutes</code> als workspace-fingerprint-matching.',
+        's15.c3.h3': 'Elke MCP-Tool Globaal Aanzetten',
+        's15.c3.p': '50+ MCP-tools aanzetten verbrandt ongemerkt 15k–30k tokens aan schema\'s bij elke beurt en verwart de toolkeuze.',
+        's15.c3.fix': '<strong>✓ Beter:</strong> Cureer 5–10 gerichte MCP-tools per rol, filter responses vooraf of combineer met lokale CLI\'s.',
+        's15.c4.h3': 'Agents Zonder Sandbox / Demo-Modus',
+        's15.c4.p': 'Rechtstreeks testen tegen productie-trackers of live clusters maakt engineers terecht terughoudend.',
+        's15.c4.fix': '<strong>✓ Beter:</strong> Bouw <code>DEMO_MODE=true</code> in elke CLI- &amp; MCP-tool voor veilige onboarding, CI en demo\'s.',
+
+        /* Slide 16 */
+        's16.h1': 'ENGINEER JE AGENTS,<br/><span class="accent">BEWIJS JE KWALITEIT.</span>',
+        's16.t1': '<strong>Bescherm je context:</strong> geïsoleerde subagents, micro-skills (&lt; 40 regels) en afgebakende MCP-toolsets.',
+        's16.t2': '<strong>Filter aan de rand:</strong> gecureerde MCP-servers &amp; lokale CLI\'s geven compacte JSON terug — nooit dumps van 10k regels.',
+        's16.t3': '<strong>No Evidence, No Done:</strong> dwing kwaliteit af via deterministische validators, Stop Hooks &amp; GitHub Actions.',
+        's16.try': 'PROBEER HET ZELF:',
+        's16.tag': 'NUL DEPENDENCIES • MCP & CLI • PYTHON 3.10+',
+        's16.qa': 'Vragen, discussie, of samen live de code induiken?',
+
+        /* HUD & Modals */
+        'hud.grid': 'Overzicht',
+        'hud.notes': 'Notities',
+        'hud.full': 'Scherm',
+        'notes.heading': 'SPREKERAANTEKENINGEN',
+        'notes.reset': 'Reset',
+        'notes.close': '✕ Sluiten (N)',
+        'ov.kicker': 'SLIDE-OVERZICHT',
+        'ov.h2': 'KIES EEN <span class="accent">SLIDE</span>',
+        'ov.close': '✕ Sluiten (Esc)',
+        'demo.t1': '1. Stop Hook (BLOCKED)',
+        'demo.t2': '2. GitHub + Gefilterde Tools',
+        'demo.t3': '3. Policy Gate (PASS)',
+        'demo.t4': 'Bonus: Kapotte K8s',
+        'demo.t5': 'Bonus: Gecureerde MCP',
+        'demo.close': '✕ Sluiten (Esc)'
+      };
+
       function pad(n) {
         return String(n).padStart(2, '0');
       }
@@ -2203,6 +2643,13 @@
         const availH = window.innerHeight - notesHeight - 36;
         const scale = Math.max(0.25, Math.min(availW / 1280, availH / 720));
         document.documentElement.style.setProperty('--slide-scale', scale.toFixed(4));
+      }
+
+      function getSlideMeta(idx) {
+        if (currentLang === 'nl' && nlSlideMeta[idx]) {
+          return nlSlideMeta[idx];
+        }
+        return enSlideMeta[idx] || { title: '', notes: '' };
       }
 
       function showSlide(index, updateHash = true) {
@@ -2218,9 +2665,10 @@
         progressBar.style.width = `${((current + 1) / total) * 100}%`;
 
         const activeSlide = slides[current];
-        notesTitle.textContent = `Slide ${current + 1}: ${activeSlide.dataset.title || ''}`;
+        const meta = getSlideMeta(current);
+        notesTitle.textContent = `${uiMeta[currentLang].slideWord} ${current + 1}: ${meta.title}`;
         notesTime.textContent = activeSlide.dataset.time || '';
-        notesContent.textContent = activeSlide.dataset.notes || '';
+        notesContent.textContent = meta.notes;
 
         if (updateHash) {
           history.replaceState(null, '', `#slide-${current + 1}`);
@@ -2232,15 +2680,16 @@
       function buildOverview() {
         overviewGrid.innerHTML = '';
         slides.forEach((s, idx) => {
+          const meta = getSlideMeta(idx);
           const item = document.createElement('div');
           item.className = 'overview-item';
           item.innerHTML = `
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-              <span style="font-family:var(--font-mono); font-size:12px; font-weight:700; color:var(--rs-yellow);">SLIDE ${pad(idx + 1)}</span>
+              <span style="font-family:var(--font-mono); font-size:12px; font-weight:700; color:var(--rs-yellow);">${uiMeta[currentLang].slideUpper} ${pad(idx + 1)}</span>
               <span style="font-family:var(--font-mono); font-size:11px; color:var(--rs-muted);">${s.dataset.time || ''}</span>
             </div>
             <div style="font-family:var(--font-display); font-size:22px; font-weight:800; text-transform:uppercase; line-height:1.1; color:#FFF;">
-              ${s.dataset.title || 'Slide'}
+              ${meta.title || 'Slide'}
             </div>
           `;
           item.addEventListener('click', () => {
@@ -2278,42 +2727,75 @@
 
       /* Interactive Architecture Diagram Inspector (Slide 5) */
       const archDetails = {
-        orchestrator: {
-          title: 'AI CODING AGENT + ORCHESTRATOR (.github/copilot-instructions.md)',
-          body: 'Classifies every request into a task type (e.g. github_story_execution or code_review), passes minimal context to the right subagent, and enforces the stop hook before completion.'
+        en: {
+          orchestrator: {
+            title: 'AI CODING AGENT + ORCHESTRATOR (.github/copilot-instructions.md)',
+            body: 'Classifies every request into a task type (e.g. github_story_execution or code_review), passes minimal context to the right subagent, and enforces the stop hook before completion.'
+          },
+          subagents: {
+            title: 'SUBAGENTS (.github/agents/)',
+            body: 'Specialized roles (story-writer, story-executor, code-reviewer, platform-ops) that each run in a clean, isolated context with scoped tool surfaces — no polluted mega-chats.'
+          },
+          skills: {
+            title: 'MICRO-SKILLS (.github/skills/*/SKILL.md)',
+            body: 'Short, focused playbooks (< 40 lines) loaded just-in-time with exact CLI/MCP commands and guardrails.'
+          },
+          policy: {
+            title: 'POLICY & STOP HOOK (policies/ + hooks/verify_evidence.py)',
+            body: 'Enforces "No Evidence, No Done" deterministically. Returns exit code 2 (BLOCKED) listing exact missing, failed, or stale checks until fresh proof exists.'
+          },
+          tools: {
+            title: 'FILTERED TOOLS LAYER (tools/mcp_server.py & tools/*_cli.py)',
+            body: 'Curated 5-tool MCP server and local CLI wrappers sharing the same pre-filtering backend. Prevents schema bloat, strips log noise before the LLM, and logs evidence automatically.'
+          },
+          evidence: {
+            title: 'EVIDENCE TRAIL (.evidence/evidence_log.jsonl)',
+            body: 'Append-only JSONL audit log with timestamped, workspace-fingerprinted PASS/FAIL records verified by the Stop Hook and GitHub Actions CI gate.'
+          }
         },
-        subagents: {
-          title: 'SUBAGENTS (.github/agents/)',
-          body: 'Specialized roles (story-writer, story-executor, code-reviewer, platform-ops) that each run in a clean, isolated context with scoped tool surfaces — no polluted mega-chats.'
-        },
-        skills: {
-          title: 'MICRO-SKILLS (.github/skills/*/SKILL.md)',
-          body: 'Short, focused playbooks (< 40 lines) loaded just-in-time with exact CLI/MCP commands and guardrails.'
-        },
-        policy: {
-          title: 'POLICY & STOP HOOK (policies/ + hooks/verify_evidence.py)',
-          body: 'Enforces "No Evidence, No Done" deterministically. Returns exit code 2 (BLOCKED) listing exact missing, failed, or stale checks until fresh proof exists.'
-        },
-        tools: {
-          title: 'FILTERED TOOLS LAYER (tools/mcp_server.py & tools/*_cli.py)',
-          body: 'Curated 5-tool MCP server and local CLI wrappers sharing the same pre-filtering backend. Prevents schema bloat, strips log noise before the LLM, and logs evidence automatically.'
-        },
-        evidence: {
-          title: 'EVIDENCE TRAIL (.evidence/evidence_log.jsonl)',
-          body: 'Append-only JSONL audit log with timestamped, workspace-fingerprinted PASS/FAIL records verified by the Stop Hook and GitHub Actions CI gate.'
+        nl: {
+          orchestrator: {
+            title: 'AI CODING AGENT + ORCHESTRATOR (.github/copilot-instructions.md)',
+            body: 'Classificeert elk verzoek in een taaktype (bijv. github_story_execution of code_review), geeft minimale context door aan de juiste subagent en handhaaft de stop-hook vóór afronding.'
+          },
+          subagents: {
+            title: 'SUBAGENTS (.github/agents/)',
+            body: 'Gespecialiseerde rollen (story-writer, story-executor, code-reviewer, platform-ops) die elk in een schone, geïsoleerde context draaien met afgebakende toolsets — geen vervuilde mega-chats.'
+          },
+          skills: {
+            title: 'MICRO-SKILLS (.github/skills/*/SKILL.md)',
+            body: 'Korte, gerichte playbooks (< 40 regels) die just-in-time worden geladen met exacte CLI/MCP-commando\'s en vangrails.'
+          },
+          policy: {
+            title: 'POLICY & STOP HOOK (policies/ + hooks/verify_evidence.py)',
+            body: 'Dwingt "No Evidence, No Done" deterministisch af. Geeft exit code 2 (BLOCKED) terug met de exacte ontbrekende, gefaalde of verouderde checks totdat vers bewijs bestaat.'
+          },
+          tools: {
+            title: 'GEFILTERDE TOOLS-LAAG (tools/mcp_server.py & tools/*_cli.py)',
+            body: 'Gecureerde 5-tool MCP-server en lokale CLI-wrappers op exact dezelfde voorfilter-backend. Voorkomt schemabloat, stript logruis vóór het LLM en logt automatisch bewijs.'
+          },
+          evidence: {
+            title: 'EVIDENCE TRAIL (.evidence/evidence_log.jsonl)',
+            body: 'Append-only JSONL-auditlog met tijdgestempelde, workspace-gebonden PASS/FAIL-records die worden geverifieerd door de Stop Hook en GitHub Actions CI-gate.'
+          }
         }
       };
+
+      function renderArchInspector(key) {
+        currentArchKey = key;
+        const map = archDetails[currentLang] || archDetails.en;
+        const info = map[key];
+        if (info) {
+          document.getElementById('arch-detail-title').textContent = info.title;
+          document.getElementById('arch-detail-body').textContent = info.body;
+        }
+      }
 
       document.querySelectorAll('.arch-node').forEach((node) => {
         const activate = () => {
           document.querySelectorAll('.arch-node').forEach((n) => n.classList.remove('selected'));
           node.classList.add('selected');
-          const key = node.dataset.arch;
-          const info = archDetails[key];
-          if (info) {
-            document.getElementById('arch-detail-title').textContent = info.title;
-            document.getElementById('arch-detail-body').textContent = info.body;
-          }
+          renderArchInspector(node.dataset.arch);
         };
         node.addEventListener('click', activate);
         node.addEventListener('keydown', (e) => {
@@ -2327,7 +2809,8 @@
 
       /* Backup Terminal Demo Modal (Slide 13) */
       const demoSnippets = {
-        step1: `<span style="color:#FFE000;font-weight:700;">========================================================================
+        en: {
+          step1: `<span style="color:#FFE000;font-weight:700;">========================================================================
   STEP 1/3 — AGENT TRIES TO STOP WITHOUT EVIDENCE (STOP HOOK)
 ========================================================================</span>
 
@@ -2346,7 +2829,7 @@
 }
   Status: <span style="color:#EF4444;font-weight:700;">BLOCKED as expected (exit 2)</span>`,
 
-        step2: `<span style="color:#FFE000;font-weight:700;">========================================================================
+          step2: `<span style="color:#FFE000;font-weight:700;">========================================================================
   STEP 2/3 — FILTERED TOOLS: GITHUB ISSUES + GIT ADR + QUALITY/K8S + CI
 ========================================================================</span>
 
@@ -2367,7 +2850,7 @@
 <span style="color:#38BDF8;">▶ GitHub Actions Skill &amp; Issue Evidence Comment</span>
   GitHub Actions CI: <span style="color:#22C55E;">success</span>  |  Evidence comment posted on GitHub Issue #2`,
 
-        step3: `<span style="color:#FFE000;font-weight:700;">========================================================================
+          step3: `<span style="color:#FFE000;font-weight:700;">========================================================================
   STEP 3/3 — RE-VERIFY POLICY GATE (NO EVIDENCE, NO DONE)
 ========================================================================</span>
 
@@ -2387,7 +2870,7 @@
 }
   Status: <span style="color:#22C55E;font-weight:700;">OK (exit 0)</span>`,
 
-        'bonus-k8s': `<span style="color:#38BDF8;">$ python3 tools/quality_cli.py validate-k8s --file k8s/deployment-broken-demo.yaml --no-evidence</span>
+          'bonus-k8s': `<span style="color:#38BDF8;">$ python3 tools/quality_cli.py validate-k8s --file k8s/deployment-broken-demo.yaml --no-evidence</span>
 {
   <span style="color:#FFE000;">"check"</span>: "validate-k8s",
   <span style="color:#FFE000;">"file"</span>: "k8s/deployment-broken-demo.yaml",
@@ -2403,7 +2886,7 @@
 }
 <span style="color:#71717A;">Exit code: 1 — caught deterministically with zero extra LLM turns!</span>`,
 
-        'bonus-mcp': `<span style="color:#38BDF8;">$ printf '{"jsonrpc":"2.0","id":1,"method":"tools/list"}\\n{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_ci_error_logs","arguments":{"run_id":52291855600}}}\\n' | python3 tools/mcp_server.py</span>
+          'bonus-mcp': `<span style="color:#38BDF8;">$ printf '{"jsonrpc":"2.0","id":1,"method":"tools/list"}\\n{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_ci_error_logs","arguments":{"run_id":52291855600}}}\\n' | python3 tools/mcp_server.py</span>
 <span style="color:#71717A;">// 1) Curated tool surface: only 5 focused tools (minimal schema token cost)</span>
 ["get_github_issue", "read_adr", "validate_k8s_manifest", "get_ci_error_logs", "verify_evidence_gate"]
 
@@ -2418,13 +2901,109 @@
   ]
 }
 <span style="color:#22C55E;">→ Exact same backend &amp; evidence trail whether called via MCP or local CLI!</span>`
+        },
+        nl: {
+          step1: `<span style="color:#FFE000;font-weight:700;">========================================================================
+  STAP 1/3 — AGENT PROBEERT TE STOPPEN ZONDER BEWIJS (STOP HOOK)
+========================================================================</span>
+
+<span style="color:#38BDF8;">▶ Controleer Policy Gate voordat lokaal bewijs is verzameld</span>
+<span style="color:#71717A;">  $ python3 hooks/verify_evidence.py --task-type github_story_execution</span>
+{
+  <span style="color:#FFE000;">"status"</span>: <span style="color:#EF4444;font-weight:700;">"BLOCKED"</span>,
+  <span style="color:#FFE000;">"task_type"</span>: "github_story_execution",
+  <span style="color:#FFE000;">"reason"</span>: "Policy gate refuses completion: not all required evidence entries are fresh and green.",
+  <span style="color:#FFE000;">"passed_count"</span>: 0,
+  <span style="color:#FFE000;">"required_count"</span>: 7,
+  <span style="color:#FFE000;">"missing_evidence"</span>: [
+    "github_issue_read", "docs_adr_checked", "lint_passed", "tests_passed",
+    "k8s_manifest_validated", "github_actions_checked", "github_issue_commented"
+  ]
+}
+  Status: <span style="color:#EF4444;font-weight:700;">BLOCKED zoals verwacht (exit 2)</span>`,
+
+          step2: `<span style="color:#FFE000;font-weight:700;">========================================================================
+  STAP 2/3 — GEFILTERDE TOOLS: GITHUB ISSUES + GIT ADR + QUALITY/K8S + CI
+========================================================================</span>
+
+<span style="color:#38BDF8;">▶ GitHub Issues Skill: Haal Issue #2 op</span>
+  { "number": 2, "title": "Add /healthz and /readyz endpoints + K8s probes to deploy-guard-api", "state": "OPEN" }
+  Status: <span style="color:#22C55E;font-weight:700;">OK (exit 0)</span>
+
+<span style="color:#38BDF8;">▶ Lokale ADR Skill: Lees docs/adr/ADR-301 uit Git</span>
+  { "id": "ADR-301", "file": "docs/adr/ADR-301-k8s-probes-security.md" }
+  Status: <span style="color:#22C55E;font-weight:700;">OK (exit 0)</span>
+
+<span style="color:#38BDF8;">▶ Quality Skill: Python lint &amp; unittest</span>
+  lint (demo_app): <span style="color:#22C55E;">PASS (0 issues)</span>  |  unittest (tests): <span style="color:#22C55E;">PASS (OK)</span>
+
+<span style="color:#38BDF8;">▶ K8s Skill: Gestructureerde YAML-validatie tegen ADR-301</span>
+  { "file": "k8s/deployment.yaml", "status": <span style="color:#22C55E;">"PASS"</span>, "violations": [] }
+
+<span style="color:#38BDF8;">▶ GitHub Actions Skill &amp; Issue-bewijscommentaar</span>
+  GitHub Actions CI: <span style="color:#22C55E;">success</span>  |  Bewijscommentaar geplaatst op GitHub Issue #2`,
+
+          step3: `<span style="color:#FFE000;font-weight:700;">========================================================================
+  STAP 3/3 — HERCONTROLE POLICY GATE (NO EVIDENCE, NO DONE)
+========================================================================</span>
+
+<span style="color:#38BDF8;">▶ Her-evalueer stop-hook met verzamelde GitHub-bewijsketen</span>
+<span style="color:#71717A;">  $ python3 hooks/verify_evidence.py --task-type github_story_execution</span>
+{
+  <span style="color:#FFE000;">"status"</span>: <span style="color:#22C55E;font-weight:700;">"PASS"</span>,
+  <span style="color:#FFE000;">"task_type"</span>: "github_story_execution",
+  <span style="color:#FFE000;">"message"</span>: "All required evidence entries are present, fresh, and verified. Completion allowed.",
+  <span style="color:#FFE000;">"passed_count"</span>: <span style="color:#22C55E;font-weight:700;">7</span>,
+  <span style="color:#FFE000;">"required_count"</span>: 7,
+  <span style="color:#FFE000;">"evidence"</span>: [
+    "github_issue_read (PASS)", "docs_adr_checked (PASS)", "lint_passed (PASS)",
+    "tests_passed (PASS)", "k8s_manifest_validated (PASS)",
+    "github_actions_checked (PASS)", "github_issue_commented (PASS)"
+  ]
+}
+  Status: <span style="color:#22C55E;font-weight:700;">OK (exit 0)</span>`,
+
+          'bonus-k8s': `<span style="color:#38BDF8;">$ python3 tools/quality_cli.py validate-k8s --file k8s/deployment-broken-demo.yaml --no-evidence</span>
+{
+  <span style="color:#FFE000;">"check"</span>: "validate-k8s",
+  <span style="color:#FFE000;">"file"</span>: "k8s/deployment-broken-demo.yaml",
+  <span style="color:#FFE000;">"status"</span>: <span style="color:#EF4444;font-weight:700;">"FAIL"</span>,
+  <span style="color:#FFE000;">"violations"</span>: [
+    <span style="color:#FCA5A5;">"livenessProbe is missing (required by ADR-301)"</span>,
+    <span style="color:#FCA5A5;">"readinessProbe is missing (required by ADR-301)"</span>,
+    <span style="color:#FCA5A5;">"resources.limits is missing"</span>,
+    <span style="color:#FCA5A5;">"resources.requests is missing"</span>,
+    <span style="color:#FCA5A5;">"securityContext.runAsNonRoot: true is missing"</span>,
+    <span style="color:#FCA5A5;">"Container image uses ':latest' — always pin a specific tag"</span>
+  ]
+}
+<span style="color:#71717A;">Exit code: 1 — deterministisch afgevangen met nul extra LLM-beurten!</span>`,
+
+          'bonus-mcp': `<span style="color:#38BDF8;">$ printf '{"jsonrpc":"2.0","id":1,"method":"tools/list"}\\n{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_ci_error_logs","arguments":{"run_id":52291855600}}}\\n' | python3 tools/mcp_server.py</span>
+<span style="color:#71717A;">// 1) Gecureerd tool-oppervlak: slechts 5 gerichte tools (minimale schemakosten)</span>
+["get_github_issue", "read_adr", "validate_k8s_manifest", "get_ci_error_logs", "verify_evidence_gate"]
+
+<span style="color:#71717A;">// 2) Voorgefilterde MCP-response (3 foutregels i.p.v. 10.000 ruwe logregels)</span>
+{
+  <span style="color:#FFE000;">"run_id"</span>: 52291855600,
+  <span style="color:#FFE000;">"returned_lines_count"</span>: 3,
+  <span style="color:#FFE000;">"lines"</span>: [
+    <span style="color:#FCA5A5;">"[ERROR] k8s/deployment.yaml: readinessProbe missing (required by ADR-301)"</span>,
+    <span style="color:#FCA5A5;">"[ERROR] k8s/deployment.yaml: Container image uses ':latest' — always pin a specific tag"</span>,
+    <span style="color:#FCA5A5;">"[FAIL] Evidence Policy Gate BLOCKED (exit code 2): k8s_manifest_validated FAILED"</span>
+  ]
+}
+<span style="color:#22C55E;">→ Exact dezelfde backend &amp; bewijsketen via MCP én lokale CLI!</span>`
+        }
       };
 
       function showDemoTab(key) {
+        currentDemoKey = key;
         document.querySelectorAll('.demo-tab').forEach((t) => {
           t.classList.toggle('active', t.dataset.demo === key);
         });
-        demoOutput.innerHTML = demoSnippets[key] || '';
+        const snippets = demoSnippets[currentLang] || demoSnippets.en;
+        demoOutput.innerHTML = snippets[key] || '';
       }
 
       document.getElementById('open-demo-btn').addEventListener('click', () => {
@@ -2452,26 +3031,81 @@
         timerDisplay.textContent = `${pad(m)}:${pad(s)}`;
       }
 
+      function updateTimerLabel() {
+        timerToggle.textContent = timerInterval ? uiMeta[currentLang].pause : uiMeta[currentLang].start;
+      }
+
       timerToggle.addEventListener('click', () => {
         if (timerInterval) {
           clearInterval(timerInterval);
           timerInterval = null;
-          timerToggle.textContent = 'Start';
         } else {
           timerInterval = setInterval(() => {
             timerSeconds += 1;
             renderTimer();
           }, 1000);
-          timerToggle.textContent = 'Pause';
         }
+        updateTimerLabel();
       });
 
       document.getElementById('timer-reset').addEventListener('click', () => {
         clearInterval(timerInterval);
         timerInterval = null;
         timerSeconds = 0;
-        timerToggle.textContent = 'Start';
+        updateTimerLabel();
         renderTimer();
+      });
+
+      function setLanguage(lang, persist = true) {
+        const normalized = lang === 'nl' ? 'nl' : 'en';
+        currentLang = normalized;
+        document.documentElement.lang = normalized;
+        document.title = uiMeta[normalized].docTitle;
+
+        i18nTextEls.forEach((el) => {
+          const key = el.dataset.i18n;
+          el.textContent = normalized === 'nl' && key in nlTranslations
+            ? nlTranslations[key]
+            : enTextCache[key];
+        });
+
+        i18nHtmlEls.forEach((el) => {
+          const key = el.dataset.i18nHtml;
+          el.innerHTML = normalized === 'nl' && key in nlTranslations
+            ? nlTranslations[key]
+            : enHtmlCache[key];
+        });
+
+        Object.entries(uiMeta[normalized].tooltips).forEach(([id, title]) => {
+          const el = document.getElementById(id);
+          if (el) el.title = title;
+        });
+
+        document.querySelectorAll('.lang-btn').forEach((btn) => {
+          const isActive = btn.dataset.lang === normalized;
+          btn.classList.toggle('active', isActive);
+          btn.setAttribute('aria-pressed', String(isActive));
+        });
+
+        updateTimerLabel();
+        renderArchInspector(currentArchKey);
+        if (demoModal.classList.contains('open')) {
+          showDemoTab(currentDemoKey);
+        }
+        buildOverview();
+        showSlide(current, false);
+
+        if (persist) {
+          try {
+            localStorage.setItem('presentation_lang', normalized);
+          } catch (_) {
+            /* ignore storage restrictions */
+          }
+        }
+      }
+
+      document.querySelectorAll('.lang-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setLanguage(btn.dataset.lang));
       });
 
       /* HUD buttons */
@@ -2539,6 +3173,11 @@
             e.preventDefault();
             window.print();
             break;
+          case 'l':
+          case 'L':
+            e.preventDefault();
+            setLanguage(currentLang === 'en' ? 'nl' : 'en');
+            break;
         }
       });
 
@@ -2558,11 +3197,22 @@
 
       window.addEventListener('resize', updateScale);
 
-      /* Init from hash */
-      buildOverview();
+      /* Init language (URL ?lang= > localStorage > 'en' default) & slide from hash */
+      const urlLang = new URLSearchParams(window.location.search).get('lang');
+      let savedLang = null;
+      try {
+        savedLang = localStorage.getItem('presentation_lang');
+      } catch (_) {
+        /* ignore storage restrictions */
+      }
+      const initialLang = urlLang === 'nl' || urlLang === 'en'
+        ? urlLang
+        : (savedLang === 'nl' ? 'nl' : 'en');
+
       const hashMatch = window.location.hash.match(/^#slide-(\d+)$/);
       const startIdx = hashMatch ? parseInt(hashMatch[1], 10) - 1 : 0;
-      showSlide(startIdx, false);
+      current = Math.max(0, Math.min(total - 1, startIdx));
+      setLanguage(initialLang, false);
       updateScale();
     })();
   </script>
