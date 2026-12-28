@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local GitHub Actions CLI wrapper with token-efficient log filtering (no MCP required)."""
+"""Local GitHub Actions CLI wrapper with token-efficient log filtering."""
 import argparse
 import json
 import os
@@ -82,11 +82,23 @@ def cmd_status(args):
             gh_args.extend(["--branch", args.branch])
         if args.workflow:
             gh_args.extend(["--workflow", args.workflow])
-        raw_list = json.loads(_run_gh(gh_args))
+        raw_text = _run_gh(gh_args)
+        try:
+            raw_list = json.loads(raw_text)
+        except json.JSONDecodeError as exc:
+            raise RuntimeError(f"Invalid JSON returned by gh CLI: {exc}") from exc
+        if not isinstance(raw_list, list):
+            raise RuntimeError(
+                f"Unexpected JSON payload returned by gh CLI: expected list, got {type(raw_list).__name__}"
+            )
         if not raw_list:
             emit_json({"error": f"No GitHub Actions runs found (branch={args.branch or 'any'})"})
             sys.exit(1)
         latest = raw_list[0]
+        if not isinstance(latest, dict):
+            raise RuntimeError(
+                f"Unexpected JSON run item returned by gh CLI: expected object, got {type(latest).__name__}"
+            )
         result = {
             "run_id": latest.get("databaseId"),
             "workflow": latest.get("workflowName"),
@@ -161,7 +173,7 @@ def cmd_trigger(args):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Local GitHub Actions CLI (No-MCP)")
+    parser = argparse.ArgumentParser(description="Local GitHub Actions CLI")
     parser.add_argument("--repo", default=None, help="Optional: owner/repo override")
     sub = parser.add_subparsers(dest="cmd", required=True)
 

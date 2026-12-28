@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local GitHub Issues CLI wrapper (no MCP required). Supports DEMO_MODE and live `gh` CLI."""
+"""Local GitHub Issues CLI wrapper. Supports DEMO_MODE and live `gh` CLI."""
 import argparse
 import json
 import os
@@ -67,7 +67,12 @@ def cmd_get(args):
                 "number,title,state,labels,url,body",
             ]
         )
-        raw = json.loads(raw_text)
+        try:
+            raw = json.loads(raw_text)
+        except json.JSONDecodeError as exc:
+            raise RuntimeError(f"Invalid JSON returned by gh CLI: {exc}") from exc
+        if not isinstance(raw, dict):
+            raise RuntimeError(f"Unexpected JSON payload returned by gh CLI: expected object, got {type(raw).__name__}")
         compact = {
             "number": raw.get("number"),
             "title": raw.get("title"),
@@ -168,7 +173,7 @@ def cmd_comment(args):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Local GitHub Issues CLI (No-MCP)")
+    parser = argparse.ArgumentParser(description="Local GitHub Issues CLI")
     parser.add_argument("--repo", default=None, help="Optional: owner/repo override")
     sub = parser.add_subparsers(dest="cmd", required=True)
 

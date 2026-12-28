@@ -89,7 +89,32 @@ jobs:
         env:
           DEMO_MODE: "true"
         run: |
-          printf '{"jsonrpc":"2.0","id":1,"method":"tools/list"}\n{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_ci_error_logs","arguments":{"run_id":52291855600,"errors_only":true}}}\n' | python3 tools/mcp_server.py
+          python3 - <<'PY'
+          import json, subprocess, sys
+          payload = (
+              json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/list"}) + "\n"
+              + json.dumps({
+                  "jsonrpc": "2.0",
+                  "id": 2,
+                  "method": "tools/call",
+                  "params": {"name": "get_ci_error_logs", "arguments": {"run_id": 52291855600, "errors_only": True}},
+              }) + "\n"
+          )
+          proc = subprocess.run(
+              [sys.executable, "tools/mcp_server.py"],
+              input=payload,
+              capture_output=True,
+              text=True,
+              check=True,
+          )
+          resps = [json.loads(line) for line in proc.stdout.splitlines() if line.strip()]
+          assert len(resps) == 2, f"Expected 2 responses, got {len(resps)}"
+          assert len(resps[0]["result"]["tools"]) == 5, "Expected 5 curated MCP tools"
+          assert resps[1]["result"]["isError"] is False, f"MCP tool call failed: {resps[1]}"
+          body = json.loads(resps[1]["result"]["content"][0]["text"])
+          assert body["returned_lines_count"] == 3, f"Unexpected filtered line count: {body}"
+          print("MCP stdio smoke assertion PASS (5 curated tools, 3 filtered error lines)")
+          PY
 
       - name: Ensure demo run did not dirty tracked files
         run: git diff --exit-code

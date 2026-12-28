@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local Git Docs & ADR CLI wrapper (GitHub-native alternative to Confluence, no MCP)."""
+"""Local Git Docs & ADR CLI wrapper (GitHub-native alternative to Confluence)."""
 import argparse
 import sys
 from pathlib import Path
@@ -59,7 +59,11 @@ def cmd_search(args):
 def cmd_get(args):
     match = None
     if args.file:
-        candidate = ROOT / args.file if not Path(args.file).is_absolute() else Path(args.file)
+        raw_target = Path(args.file)
+        candidate = (raw_target if raw_target.is_absolute() else ROOT / raw_target).resolve()
+        if not candidate.is_relative_to(DOCS_DIR.resolve()):
+            emit_json({"error": f"Path outside docs/ is not permitted: {args.file}"})
+            sys.exit(1)
         if candidate.is_file():
             match = candidate
     elif args.id:
@@ -94,7 +98,7 @@ def cmd_get(args):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Local Git Docs & ADR CLI (No-MCP)")
+    parser = argparse.ArgumentParser(description="Local Git Docs & ADR CLI")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_s = sub.add_parser("search")

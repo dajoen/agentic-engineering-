@@ -130,7 +130,7 @@ def cmd_update(args):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Local Confluence CLI (No-MCP)")
+    parser = argparse.ArgumentParser(description="Local Confluence CLI")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_s = sub.add_parser("search")

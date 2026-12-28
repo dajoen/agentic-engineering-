@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local Rancher & Kubernetes inspection CLI (no MCP required)."""
+"""Local Rancher & Kubernetes inspection CLI."""
 import argparse
 import json
 import os
@@ -188,7 +188,7 @@ def cmd_inspect(args):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Local Rancher & Kubernetes CLI (No-MCP)")
+    parser = argparse.ArgumentParser(description="Local Rancher & Kubernetes CLI")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_c = sub.add_parser("clusters")

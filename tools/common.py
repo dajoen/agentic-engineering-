@@ -16,7 +16,8 @@ EVIDENCE_DIR = ROOT / ".evidence"
 EVIDENCE_LOG = EVIDENCE_DIR / "evidence_log.jsonl"
 DEMO_STATE_DIR = EVIDENCE_DIR / "demo_state"
 
-_FINGERPRINT_DIRS = ("demo_app", "k8s", "tests", "tools", "hooks", "policies")
+_FINGERPRINT_DIRS = ("demo_app", "docs", "k8s", "tests", "tools", "hooks", "policies")
+_FINGERPRINT_ROOT_GLOBS = ("*.py",)
 _FINGERPRINT_IGNORED_PARTS = {".git", ".evidence", "__pycache__", ".pytest_cache", ".ruff_cache", ".venv", "venv"}
 
 
@@ -76,6 +77,10 @@ def compute_workspace_fingerprint(root: Path = ROOT) -> str:
             pass
 
     files: list[Path] = []
+    for pattern in _FINGERPRINT_ROOT_GLOBS:
+        for path in sorted(root.glob(pattern)):
+            if path.is_file():
+                files.append(path)
     for rel_dir in _FINGERPRINT_DIRS:
         base = root / rel_dir
         if not base.exists():

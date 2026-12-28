@@ -30,7 +30,7 @@ fi
 
 if [ "$HAS_COMMITS" = false ]; then
   git add .
-  git commit -m "${COMMIT_MSG:-feat: initial agentic DevOps framework (no-MCP, skills, subagents & evidence hooks)}"
+  git commit -m "${COMMIT_MSG:-feat: initial agentic DevOps framework (MCP & CLI, skills, subagents & evidence hooks)}"
 elif ! git diff --cached --quiet; then
   git commit -m "${COMMIT_MSG:-chore: update agentic DevOps framework}"
 else

@@ -121,6 +121,41 @@ class TestGitHubTools(unittest.TestCase):
                 )
             self.assertEqual(ctx.exception.code, 1)
 
+    def test_docs_cli_rejects_path_traversal(self):
+        with self.assertRaises(SystemExit) as ctx:
+            self._run_isolated(docs_cli.cmd_get, argparse.Namespace(id=None, file="../README.md"))
+        self.assertEqual(ctx.exception.code, 1)
+
+    def test_live_gh_invalid_or_unexpected_json_emits_compact_error(self):
+        for payload in ("not-json", "null", "[]"):
+            buf = io.StringIO()
+            with (
+                mock.patch.object(github_issues_cli, "_run_gh", return_value=payload),
+                mock.patch.dict(os.environ, {"DEMO_MODE": "false"}, clear=False),
+                redirect_stdout(buf),
+            ):
+                with self.assertRaises(SystemExit) as ctx:
+                    common.run_cli(github_issues_cli.cmd_get, argparse.Namespace(number=2, repo=None))
+            self.assertEqual(ctx.exception.code, 1)
+            err = json.loads(buf.getvalue())
+            self.assertIn("error", err)
+
+        for payload in ("not-json", "null", '{"err": 1}', "[1]"):
+            buf = io.StringIO()
+            with (
+                mock.patch.object(github_actions_cli, "_run_gh", return_value=payload),
+                mock.patch.dict(os.environ, {"DEMO_MODE": "false"}, clear=False),
+                redirect_stdout(buf),
+            ):
+                with self.assertRaises(SystemExit) as ctx:
+                    common.run_cli(
+                        github_actions_cli.cmd_status,
+                        argparse.Namespace(branch="main", workflow=None, repo=None),
+                    )
+            self.assertEqual(ctx.exception.code, 1)
+            err = json.loads(buf.getvalue())
+            self.assertIn("error", err)
+
     def test_github_story_execution_policy_blocks_when_empty(self):
         with tempfile.TemporaryDirectory() as tmp:
             code, report = verify(
