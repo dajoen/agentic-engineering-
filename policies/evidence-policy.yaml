@@ -1,9 +1,16 @@
 # Policy: "No Evidence, No Done"
-# Bepaalt per taaktype welke bewijsstukken aanwezig, succesvol (status=PASS)
-# en niet ouder dan max_age_minutes moeten zijn alvorens een agent mag stoppen.
+# Bepaalt per taaktype welke bewijsstukken aanwezig, succesvol (status=PASS),
+# niet ouder dan max_age_minutes én (voor code-checks) geldig voor de huidige
+# workspace-state moeten zijn alvorens een agent mag stoppen.
 
-version: "1.0"
+version: "1.1"
 max_age_minutes: 60
+
+# Bewijsstukken die direct vervallen zodra code, tests of manifests worden gewijzigd
+code_bound_evidence:
+  - lint_passed
+  - tests_passed
+  - k8s_manifest_validated
 
 task_policies:
   story_execution:

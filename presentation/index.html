@@ -1,0 +1,2403 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agentic Engineering Framework — Team Rockstars IT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --rs-yellow: #FFE000;
+      --rs-yellow-dim: #E0C400;
+      --rs-yellow-glow: rgba(255, 224, 0, 0.16);
+      --rs-black: #0B0B0C;
+      --rs-surface: #141416;
+      --rs-card: #1B1B1F;
+      --rs-card-hover: #222228;
+      --rs-border: #2C2C33;
+      --rs-text: #F7F7F8;
+      --rs-muted: #A1A1AA;
+      --rs-green: #22C55E;
+      --rs-green-bg: rgba(34, 197, 94, 0.14);
+      --rs-red: #EF4444;
+      --rs-red-bg: rgba(239, 68, 68, 0.14);
+      --rs-cyan: #38BDF8;
+      --rs-cyan-bg: rgba(56, 189, 248, 0.14);
+      --font-display: 'Barlow Condensed', 'Arial Narrow', 'Impact', system-ui, sans-serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, monospace;
+      --slide-w: 1280px;
+      --slide-h: 720px;
+      --slide-scale: 1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #050506;
+      color: var(--rs-text);
+      font-family: var(--font-body);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    /* Stage wrapper */
+    #viewport {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 40%, #161619 0%, #050506 78%);
+      transition: padding-bottom 0.25s ease;
+    }
+
+    body.notes-open #viewport {
+      padding-bottom: 220px;
+    }
+
+    #deck {
+      position: relative;
+      width: var(--slide-w);
+      height: var(--slide-h);
+      transform: scale(var(--slide-scale));
+      transform-origin: center center;
+      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.06);
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--rs-black);
+    }
+
+    /* Slide base */
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 1280px;
+      height: 720px;
+      padding: 52px 64px 62px 64px;
+      display: flex;
+      flex-direction: column;
+      background: var(--rs-black);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(28px);
+      transition: opacity 0.28s ease, transform 0.28s ease, visibility 0.28s;
+      overflow: hidden;
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(0);
+      z-index: 2;
+    }
+
+    .slide.prev {
+      transform: translateX(-28px);
+    }
+
+    /* Subtle dot/grid background texture */
+    .slide::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+      background-size: 28px 28px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .slide > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Yellow full-bleed impact slide */
+    .slide.theme-yellow {
+      background: var(--rs-yellow);
+      color: var(--rs-black);
+    }
+
+    .slide.theme-yellow::before {
+      background-image: radial-gradient(rgba(0, 0, 0, 0.09) 1px, transparent 1px);
+    }
+
+    /* Top yellow accent stripe */
+    .top-stripe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: var(--rs-yellow);
+      z-index: 5;
+    }
+
+    .slide.theme-yellow .top-stripe {
+      background: var(--rs-black);
+    }
+
+    /* Decorative diagonal slash */
+    .hero-slash {
+      position: absolute;
+      top: -40px;
+      right: -90px;
+      width: 470px;
+      height: 820px;
+      background: var(--rs-yellow);
+      transform: skewX(-14deg);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .hero-slash-dark {
+      position: absolute;
+      top: -40px;
+      right: 330px;
+      width: 24px;
+      height: 820px;
+      background: rgba(255, 224, 0, 0.22);
+      transform: skewX(-14deg);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Slide Header */
+    .slide-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 28px;
+      border-bottom: 1px solid var(--rs-border);
+      padding-bottom: 16px;
+    }
+
+    .slide.theme-yellow .slide-header {
+      border-bottom-color: rgba(11, 11, 12, 0.2);
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--rs-yellow);
+      margin-bottom: 6px;
+    }
+
+    .slide.theme-yellow .kicker {
+      color: var(--rs-black);
+    }
+
+    .kicker-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--rs-yellow);
+      color: var(--rs-black);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%);
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-family: var(--font-display);
+      font-size: 80px;
+      font-weight: 900;
+      line-height: 0.94;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+    }
+
+    h2 {
+      font-family: var(--font-display);
+      font-size: 50px;
+      font-weight: 800;
+      line-height: 0.98;
+      letter-spacing: 0.005em;
+      text-transform: uppercase;
+    }
+
+    h3 {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.08;
+      text-transform: uppercase;
+      letter-spacing: 0.01em;
+    }
+
+    .accent {
+      color: var(--rs-yellow);
+    }
+
+    .subtitle {
+      font-size: 20px;
+      line-height: 1.45;
+      color: var(--rs-muted);
+      font-weight: 400;
+    }
+
+    /* Slide Footer */
+    .slide-footer {
+      position: absolute;
+      bottom: 18px;
+      left: 64px;
+      right: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: #6B6B76;
+      z-index: 4;
+    }
+
+    .slide.theme-yellow .slide-footer {
+      color: rgba(11, 11, 12, 0.72);
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    /* Reusable layout grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .grid-2-wide {
+      display: grid;
+      grid-template-columns: 1.18fr 0.82fr;
+      gap: 26px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .card {
+      background: var(--rs-card);
+      border: 1px solid var(--rs-border);
+      border-radius: 8px;
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-yellow-top {
+      border-top: 4px solid var(--rs-yellow);
+    }
+
+    .card-red-top {
+      border-top: 4px solid var(--rs-red);
+    }
+
+    .card-green-top {
+      border-top: 4px solid var(--rs-green);
+    }
+
+    .card-cyan-top {
+      border-top: 4px solid var(--rs-cyan);
+    }
+
+    .card p {
+      font-size: 15.5px;
+      line-height: 1.5;
+      color: #D4D4D8;
+    }
+
+    .num-badge {
+      font-family: var(--font-display);
+      font-size: 42px;
+      font-weight: 900;
+      line-height: 1;
+      color: var(--rs-yellow);
+    }
+
+    /* Callout bar */
+    .callout {
+      margin-top: 18px;
+      background: linear-gradient(90deg, rgba(255, 224, 0, 0.14) 0%, rgba(255, 224, 0, 0.04) 100%);
+      border-left: 5px solid var(--rs-yellow);
+      border-radius: 0 8px 8px 0;
+      padding: 15px 22px;
+      font-size: 17px;
+      line-height: 1.45;
+      color: var(--rs-text);
+      font-weight: 500;
+    }
+
+    .callout strong {
+      color: var(--rs-yellow);
+    }
+
+    /* Code blocks */
+    .code-window {
+      background: #0D0E12;
+      border: 1px solid #2A2D37;
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      user-select: text;
+    }
+
+    .code-header {
+      background: #171920;
+      padding: 9px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #262933;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--rs-muted);
+    }
+
+    .code-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .code-dots span {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #363945;
+    }
+
+    .code-dots span:first-child { background: #EF4444; }
+    .code-dots span:nth-child(2) { background: #FFE000; }
+    .code-dots span:nth-child(3) { background: #22C55E; }
+
+    pre {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      line-height: 1.55;
+      padding: 16px 18px;
+      color: #E4E4E7;
+      overflow: hidden;
+      white-space: pre-wrap;
+    }
+
+    .tok-key { color: var(--rs-yellow); }
+    .tok-str { color: #86EFAC; }
+    .tok-cmd { color: var(--rs-cyan); }
+    .tok-com { color: #71717A; }
+    .tok-err { color: #FCA5A5; }
+    .tok-ok  { color: #4ADE80; font-weight: 700; }
+
+    /* Lists */
+    .rs-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .rs-list li {
+      position: relative;
+      padding-left: 24px;
+      font-size: 16px;
+      line-height: 1.48;
+      color: #E4E4E7;
+    }
+
+    .rs-list li::before {
+      content: "⚡";
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--rs-yellow);
+      font-size: 14px;
+    }
+
+    .rs-list.compact li {
+      font-size: 14.5px;
+      line-height: 1.42;
+      gap: 8px;
+    }
+
+    .tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 4px;
+      letter-spacing: 0.04em;
+    }
+
+    .tag-yellow { background: var(--rs-yellow); color: var(--rs-black); }
+    .tag-green  { background: var(--rs-green-bg); color: #4ADE80; border: 1px solid rgba(34,197,94,0.35); }
+    .tag-red    { background: var(--rs-red-bg); color: #F87171; border: 1px solid rgba(239,68,68,0.35); }
+    .tag-cyan   { background: var(--rs-cyan-bg); color: #7DD3FC; border: 1px solid rgba(56,189,248,0.35); }
+    .tag-dark   { background: #27272D; color: #E4E4E7; border: 1px solid #3A3A44; }
+
+    /* Comparison table */
+    .cmp-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 8px;
+      font-size: 15.5px;
+    }
+
+    .cmp-table th {
+      text-align: left;
+      padding: 10px 18px;
+      font-family: var(--font-display);
+      font-size: 22px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .cmp-table td {
+      padding: 13px 18px;
+      background: var(--rs-card);
+      border-top: 1px solid var(--rs-border);
+      border-bottom: 1px solid var(--rs-border);
+      line-height: 1.4;
+    }
+
+    .cmp-table td:first-child {
+      border-left: 1px solid var(--rs-border);
+      border-radius: 6px 0 0 6px;
+      font-weight: 700;
+      color: var(--rs-yellow);
+      width: 21%;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      text-transform: uppercase;
+    }
+
+    .cmp-table td:nth-child(2) {
+      color: #A1A1AA;
+      width: 39%;
+    }
+
+    .cmp-table td:last-child {
+      border-right: 1px solid rgba(255, 224, 0, 0.35);
+      border-left: 3px solid var(--rs-yellow);
+      border-radius: 0 6px 6px 0;
+      color: #F4F4F5;
+      background: #1F1F18;
+      width: 40%;
+      font-weight: 500;
+    }
+
+    /* Interactive Architecture SVG */
+    .arch-node {
+      cursor: pointer;
+      transition: filter 0.18s ease, transform 0.18s ease;
+    }
+
+    .arch-node:hover {
+      filter: brightness(1.18);
+    }
+
+    .arch-node.selected rect.node-box {
+      stroke: #FFE000;
+      stroke-width: 3;
+    }
+
+    .arch-inspector {
+      margin-top: 12px;
+      background: #17171B;
+      border: 1px solid var(--rs-border);
+      border-left: 4px solid var(--rs-yellow);
+      border-radius: 6px;
+      padding: 13px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      min-height: 68px;
+    }
+
+    /* Role pills on slide 6 */
+    .role-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #16161A;
+      border: 1px solid var(--rs-border);
+      border-radius: 6px;
+      padding: 11px 15px;
+      gap: 12px;
+    }
+
+    .role-name {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--rs-yellow);
+      white-space: nowrap;
+    }
+
+    .role-desc {
+      font-size: 13.5px;
+      color: #D4D4D8;
+      flex: 1;
+    }
+
+    /* Bar chart on slide 9 */
+    .bar-track {
+      height: 44px;
+      background: #141418;
+      border: 1px solid var(--rs-border);
+      border-radius: 6px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .bar-fill {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 15px;
+      white-space: nowrap;
+    }
+
+    /* Demo button */
+    .btn-rock {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--rs-black);
+      color: var(--rs-yellow);
+      border: 2px solid var(--rs-black);
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 12px 24px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-rock:hover {
+      transform: translateY(-2px);
+      background: #1F1F24;
+    }
+
+    /* Progress bar on deck bottom */
+    #progress-track {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      z-index: 10;
+    }
+
+    #progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--rs-yellow);
+      transition: width 0.25s ease;
+    }
+
+    /* Floating control HUD */
+    #hud {
+      position: fixed;
+      bottom: 14px;
+      right: 18px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(18, 18, 22, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid #2E2E36;
+      padding: 6px 10px;
+      border-radius: 999px;
+      z-index: 60;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      transition: bottom 0.25s ease;
+    }
+
+    body.notes-open #hud {
+      bottom: 230px;
+    }
+
+    .hud-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: #D4D4D8;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .hud-btn:hover {
+      background: #27272E;
+      color: var(--rs-yellow);
+    }
+
+    .hud-btn.active {
+      background: var(--rs-yellow);
+      color: var(--rs-black);
+    }
+
+    .hud-counter {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--rs-yellow);
+      padding: 0 8px;
+    }
+
+    /* Speaker Notes Drawer */
+    #notes-drawer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 215px;
+      background: #111114;
+      border-top: 2px solid var(--rs-yellow);
+      z-index: 55;
+      transform: translateY(100%);
+      transition: transform 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      padding: 14px 28px;
+    }
+
+    body.notes-open #notes-drawer {
+      transform: translateY(0);
+    }
+
+    .notes-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #26262E;
+    }
+
+    .notes-meta {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--rs-muted);
+    }
+
+    .timer-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #1C1C22;
+      border: 1px solid #30303A;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--rs-yellow);
+      font-weight: 700;
+    }
+
+    .timer-box button {
+      background: #2A2A34;
+      color: #F4F4F5;
+      border: none;
+      border-radius: 4px;
+      padding: 2px 7px;
+      font-size: 11px;
+      cursor: pointer;
+      font-family: var(--font-mono);
+    }
+
+    .timer-box button:hover {
+      background: var(--rs-yellow);
+      color: var(--rs-black);
+    }
+
+    #notes-content {
+      font-size: 15px;
+      line-height: 1.58;
+      color: #E4E4E7;
+      overflow-y: auto;
+      user-select: text;
+      max-width: 1100px;
+    }
+
+    /* Slide Overview Modal */
+    #overview-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 8, 10, 0.94);
+      backdrop-filter: blur(10px);
+      z-index: 80;
+      display: none;
+      flex-direction: column;
+      padding: 28px 40px;
+      overflow-y: auto;
+    }
+
+    #overview-modal.open {
+      display: flex;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .overview-item {
+      background: #17171C;
+      border: 1px solid #2C2C35;
+      border-radius: 8px;
+      padding: 16px;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+
+    .overview-item:hover {
+      border-color: var(--rs-yellow);
+      transform: translateY(-2px);
+    }
+
+    .overview-item.current {
+      border-color: var(--rs-yellow);
+      box-shadow: 0 0 0 2px rgba(255, 224, 0, 0.25);
+    }
+
+    /* Backup Demo Terminal Modal */
+    #demo-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 5, 7, 0.88);
+      backdrop-filter: blur(8px);
+      z-index: 90;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+    }
+
+    #demo-modal.open {
+      display: flex;
+    }
+
+    .demo-shell {
+      width: min(1020px, 95vw);
+      max-height: 86vh;
+      background: #0B0C10;
+      border: 2px solid var(--rs-yellow);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.85);
+    }
+
+    .demo-tabs {
+      display: flex;
+      gap: 8px;
+      padding: 12px 16px;
+      background: #14151B;
+      border-bottom: 1px solid #262933;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .demo-tab {
+      background: #1F212B;
+      color: #D4D4D8;
+      border: 1px solid #323544;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .demo-tab.active {
+      background: var(--rs-yellow);
+      color: var(--rs-black);
+      border-color: var(--rs-yellow);
+    }
+
+    #demo-output {
+      padding: 20px 24px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.55;
+      color: #E4E4E7;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      user-select: text;
+      flex: 1;
+    }
+
+    /* Print / PDF Export */
+    @page {
+      size: 1280px 720px;
+      margin: 0;
+    }
+
+    @media print {
+      html, body {
+        width: 1280px;
+        height: auto;
+        background: #0B0B0C !important;
+        overflow: visible !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      #hud, #notes-drawer, #overview-modal, #demo-modal, #progress-track, .no-print {
+        display: none !important;
+      }
+
+      #viewport {
+        position: static !important;
+        display: block !important;
+        padding: 0 !important;
+        background: none !important;
+      }
+
+      #deck {
+        transform: none !important;
+        width: 1280px !important;
+        height: auto !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        overflow: visible !important;
+      }
+
+      .slide {
+        position: relative !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: none !important;
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .slide:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="viewport">
+    <main id="deck" aria-label="Agentic Engineering Framework Presentatie">
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 1: HERO / TITLE                                     -->
+      <!-- ========================================================= -->
+      <section class="slide active" data-title="Van Vibe Coding naar Agentic Engineering" data-time="~1 min"
+        data-notes="Welkom allemaal! Vandaag kijken we hoe we AI coding agents van een leuke speeltuin naar serieus, productiegericht software & DevOps engineering tillen. Niet door harder te prompten, maar door een lichtgewicht Agentic Framework met rollen, micro-skills, deterministische CLI-tools en harde bewijsregels. En over 15 minuten zien we het hele systeem live draaien — 100% offline, zonder MCP.">
+        <div class="top-stripe"></div>
+        <div class="hero-slash"></div>
+        <div class="hero-slash-dark"></div>
+
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; z-index:2;">
+          <div class="kicker-pill">⚡ TEAM ROCKSTARS IT // TECH TALK</div>
+          <!-- Stylized Rockstars Shield Emblem -->
+          <div style="display:flex; align-items:center; gap:10px; padding-right:10px;">
+            <svg width="54" height="60" viewBox="0 0 60 66" fill="none" aria-hidden="true">
+              <path d="M30 2L56 12V32C56 48 44 58.5 30 64C16 58.5 4 48 4 32V12L30 2Z" fill="#0B0B0C" stroke="#0B0B0C" stroke-width="3"/>
+              <path d="M34 14L18 35H29L25 52L43 29H31.5L34 14Z" fill="#FFE000"/>
+            </svg>
+          </div>
+        </div>
+
+        <div style="max-width: 780px; margin-top: 34px; z-index:2;">
+          <h1>
+            VAN VIBE CODING<br/>
+            NAAR <span class="accent">AGENTIC<br/>ENGINEERING</span>
+          </h1>
+          <p class="subtitle" style="margin-top: 24px; max-width: 680px; font-size: 22px; color: #D4D4D8;">
+            Een productiegericht, deterministisch framework voor AI-agents in engineeringteams —
+            <strong style="color:#FFF;">schaalbaar, betaalbaar en 100% bewijsbaar.</strong>
+          </p>
+        </div>
+
+        <div style="margin-top: auto; display:flex; align-items:center; gap:14px; z-index:2;">
+          <span class="tag tag-yellow">DEVOPS &amp; SOFTWARE ENGINEERS</span>
+          <span class="tag tag-dark">20–30 MIN + LIVE DEMO</span>
+          <span class="tag tag-dark">HAPPY DEVELOPERS, HIGH IMPACT</span>
+        </div>
+
+        <!-- Right side visual stat badge inside yellow slash -->
+        <div style="position:absolute; right:48px; bottom:90px; width:275px; background:#0B0B0C; color:#FFF; padding:22px 24px; border-radius:8px; box-shadow: 0 20px 50px rgba(0,0,0,0.45); z-index:2;">
+          <div style="font-family:var(--font-mono); font-size:11px; color:var(--rs-yellow); letter-spacing:0.12em; text-transform:uppercase; margin-bottom:10px;">
+            ARCHITECTUUR BELOFTE
+          </div>
+          <div style="display:flex; flex-direction:column; gap:10px; font-size:14.5px;">
+            <div><strong style="color:var(--rs-yellow);">✓</strong> Schone context via Subagents</div>
+            <div><strong style="color:var(--rs-yellow);">✓</strong> Micro-Skills (&lt; 40 regels)</div>
+            <div><strong style="color:var(--rs-yellow);">✓</strong> Geen MCP-afhankelijkheid</div>
+            <div><strong style="color:var(--rs-yellow);">✓</strong> Harde <em>No Evidence, No Done</em> gate</div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span class="brand-mark"><span style="color:var(--rs-yellow);">⚡</span> TEAM ROCKSTARS IT</span>
+          <span style="color:#0B0B0C; font-weight:800;">01 / 14</span>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 2: HET PROBLEEM                                     -->
+      <!-- ========================================================= -->
+      <section class="slide" data-title="Waarom een losse AI-agent faalt in enterprise" data-time="~2 min"
+        data-notes="Herkenbaar? Je zet een AI-agent aan op een echte codebase met Jira, CI/CD, Kubernetes en interne policies. Binnen een uur loop je tegen 4 keiharde muren aan: context-explosie door log-dumps, hallucinaties ('alle tests zijn groen' zonder ze te draaien), SecOps die MCP-servers blokkeert, en een creditbudget dat in dagen verdampt. Dit zijn geen modelproblemen — dit zijn architectuurproblemen.">
+        <div class="top-stripe"></div>
+        <div class="slide-header">
+          <div>
+            <div class="kicker">01 // DE REALITEIT IN PRODUCTIE</div>
+            <h2>WAAROM EEN LOSSE AGENT <span class="accent">FAALT</span> IN ENTERPRISE</h2>
+          </div>
+          <span class="tag tag-red">4 BEKENDE PIJNPUNTEN</span>
+        </div>
+
+        <div class="grid-2" style="gap:20px;">
+          <div class="card card-red-top">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <h3>1. Context-Explosie</h3>
+              <span class="tag tag-red">CONTEXT ROT</span>
+            </div>
+            <p>10.000 regels buildlogs, enorme YAML-dumps en hele repos in één chat. Hoe voller het context window, hoe slechter en duurder de redenering wordt.</p>
+          </div>
+
+          <div class="card card-red-top">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <h3>2. "Trust Me Bro" Oplevering</h3>
+              <span class="tag tag-red">GEEN BEWIJS</span>
+            </div>
+            <p>De agent zegt enthousiast <em>"Alles is getest en voldoet aan de security-baseline"</em> — maar vergat een linter, negeerde een ADR of gebruikte <code>:latest</code>.</p>
+          </div>
+
+          <div class="card card-red-top">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <h3>3. Tool-Wildwest &amp; SecOps</h3>
+              <span class="tag tag-red">NO MCP ALLOWED</span>
+            </div>
+            <p>In veel enterprise-omgevingen zijn externe MCP-servers niet toegestaan. Zonder gecontroleerde tools verzint de LLM steeds kwetsbare ad-hoc API-scripts.</p>
+          </div>
+
+          <div class="card card-red-top">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <h3>4. Budget-Burn</h3>
+              <span class="tag tag-red">$100 IN 3 DAGEN</span>
+            </div>
+            <p>Premium reasoning-modellen opbranden aan het parsen van ruwe logs en herhalen van instructies. Je betaalt voor ruis in plaats van engineering-kwaliteit.</p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>De kernoorzaak:</strong> We behandelen een probabilistisch taalmodel als een betrouwbare uitvoerder — zonder software-architectuur eromheen.
+        </div>
+
+        <div class="slide-footer">
+          <span class="brand-mark"><span style="color:var(--rs-yellow);">⚡</span> TEAM ROCKSTARS IT // AGENTIC FRAMEWORK</span>
+          <span>02 / 14</span>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 3: DE SHIFT                                         -->
+      <!-- ========================================================= -->
+      <section class="slide" data-title="De Shift: Prompting vs. Agentic Engineering" data-time="~2 min"
+        data-notes="De omslag die we moeten maken is simpel maar fundamenteel: stop met hopen dat een mega-prompt alles goed doet. Behandel je AI-workflow zoals elke andere productie-applicatie: scheiding van verantwoordelijkheden, herbruikbare interfaces en geautomatiseerde kwaliteitspoorten. Laat het LLM doen waar het briljant in is — redeneren — en laat gewone code het deterministische werk en de controle doen.">
+        <div class="top-stripe"></div>
+        <div class="slide-header">
+          <div>
+            <div class="kicker">02 // PARADIGMA-SHIFT</div>
+            <h2>VIBE CODING <span class="accent">VS.</span> AGENTIC ENGINEERING</h2>
+          </div>
+          <span class="tag tag-yellow">MINDSET</span>
+        </div>
+
+        <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+          <table class="cmp-table">
+            <thead>
+              <tr>
+                <th style="color:var(--rs-muted);">Dimensie</th>
+                <th style="color:#F87171;">✕ Ad-Hoc Prompting</th>
+                <th style="color:var(--rs-yellow);">⚡ Agentic Framework</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Context</td>
+                <td>Eén lange chat vol ruis, foutpogingen en logs</td>
+                <td>Geïsoleerde subagents met minimale, schone input</td>
+              </tr>
+              <tr>
+                <td>Kennis</td>
+                <td>500 regels instructies altijd in elke prompt</td>
+                <td>Just-in-time micro-skills (&lt; 40 regels per taak)</td>
+              </tr>
+              <tr>
+                <td>Integraties</td>
+                <td>LLM genereert elke keer losse curl/API-scripts</td>
+                <td>Gecontroleerde, lokale CLI-wrappers met compacte JSON</td>
+              </tr>
+              <tr>
+                <td>Kwaliteit</td>
+                <td>"Ziet er goed uit" — subjectief en onvoorspelbaar</td>
+                <td>Deterministische validatie + verplichte Policy Stop Gate</td>
+              </tr>
+              <tr>
+                <td>Kosten</td>
+                <td>35k–60k tokens per story door ruis &amp; retries</td>
+                <td>2,5k–5k tokens per story — slim model op de inhoud</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout">
+          <strong>Gouden Regel:</strong> Laat het LLM <strong>redeneren over de inhoud</strong> — laat deterministische code <strong>filteren, uitvoeren en verifiëren</strong>.
+        </div>
+
+        <div class="slide-footer">
+          <span class="brand-mark"><span style="color:var(--rs-yellow);">⚡</span> TEAM ROCKSTARS IT // AGENTIC FRAMEWORK</span>
+          <span>03 / 14</span>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 4: DE 4 PIJLERS                                     -->
+      <!-- ========================================================= -->
+      <section class="slide" data-title="De 4 Pijlers van het Agentic Framework" data-time="~2 min"
+        data-notes="Elk sterk agentic framework — of je nu GitHub Copilot, Claude Code, Cursor of een eigen pipeline gebruikt — rust op deze 4 bouwblokken. 1) Orchestrator & Subagents voor focus. 2) Micro-skills voor domeinkennis zonder bloat. 3) Lokale CLI-tools als stabiele, auditable brug naar je systemen. 4) Een harde Evidence Policy & Stop Gate die 'klaar' deterministisch afdwingt. We lopen ze zo één voor één door met concrete voorbeelden uit onze DevOps-referentie.">
+        <div class="top-stripe"></div>
+        <div class="slide-header">
+          <div>
+            <div class="kicker">03 // HET BLUEPRINT</div>
+            <h2>DE 4 PIJLERS VAN HET <span class="accent">FRAMEWORK</span></h2>
+          </div>
+          <span class="tag tag-dark">TOOL- &amp; STACK-AGNOSTISCH</span>
+        </div>
+
+        <div class="grid-4">
+          <div class="card card-yellow-top">
+            <div class="num-badge">01</div>
+            <h3>Orchestrator &amp; Subagents</h3>
+            <p>Splits complexe taken in afgebakende rollen (schrijven, bouwen, reviewen, ops) met elk een eigen schone context.</p>
+            <div style="margin-top:auto; padding-top:10px; border-top:1px solid var(--rs-border); font-family:var(--font-mono); font-size:12px; color:var(--rs-yellow);">
+              .github/agents/
+            </div>
+          </div>
+
+          <div class="card card-yellow-top">
+            <div class="num-badge">02</div>
+            <h3>Micro-Skills</h3>
+            <p>Korte playbooks (&lt; 40 regels) met exacte commando's en spelregels. De agent laadt alleen wat voor deze deeltaak nodig is.</p>
+            <div style="margin-top:auto; padding-top:10px; border-top:1px solid var(--rs-border); font-family:var(--font-mono); font-size:12px; color:var(--rs-yellow);">
+              .github/skills/*/SKILL.md
+            </div>
+          </div>
+
+          <div class="card card-cyan-top">
+            <div class="num-badge" style="color:var(--rs-cyan);">03</div>
+            <h3>Lokale CLI-Tools</h3>
+            <p>Deterministische wrappers rond interne API's en linters. Filteren ruis lokaal weg en leveren compacte JSON. Werkt zonder MCP.</p>
+            <div style="margin-top:auto; padding-top:10px; border-top:1px solid var(--rs-border); font-family:var(--font-mono); font-size:12px; color:var(--rs-cyan);">
+              ./tools/*_cli.py
+            </div>
+          </div>
+
+          <div class="card card-green-top">
+            <div class="num-badge" style="color:var(--rs-green);">04</div>
+            <h3>Evidence &amp; Stop Gate</h3>
+            <p>Elke tool schrijft tijdgestempeld bewijs. Een stop-hook blokkeert afronding (<code>exit 2</code>) totdat alle verplichte checks groen zijn.</p>
+            <div style="margin-top:auto; padding-top:10px; border-top:1px solid var(--rs-border); font-family:var(--font-mono); font-size:12px; color:var(--rs-green);">
+              policies/ &amp; hooks/
+            </div>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>Zero Vendor Lock-in:</strong> Plain Markdown + YAML + Python/Bash CLI's. Draait met GitHub Copilot, Claude Code, Cursor én in je CI/CD-pipeline.
+        </div>
+
+        <div class="slide-footer">
+          <span class="brand-mark"><span style="color:var(--rs-yellow);">⚡</span> TEAM ROCKSTARS IT // AGENTIC FRAMEWORK</span>
+          <span>04 / 14</span>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 5: ARCHITECTUUR (INTERACTIEF SVG DIAGRAM)           -->
+      <!-- ========================================================= -->
+      <section class="slide" data-title="Architectuur in één oogopslag" data-time="~2.5 min"
+        data-notes="Hier zie je hoe alle onderdelen samenwerken. Tip tijdens de talk: klik op de blokken in het diagram om per laag het detail uit te lichten! Bovenaan stuurt de Orchestrator (met slanke instructions) het werk aan. Die delegeert naar een gespecialiseerde subagent met alleen relevante micro-skills. De subagent praat NOOIT rechtstreeks met ruwe REST API's, maar altijd via lokale CLI-tools. Elke CLI-tool doet twee dingen: (1) compacte JSON teruggeven aan de LLM, en (2) automatisch een tijdgestempeld bewijsstuk loggen. Pas als de Stop Hook de policy groen verklaart mag de agent afronden.">
+        <div class="top-stripe"></div>
+        <div class="slide-header" style="margin-bottom:14px; padding-bottom:12px;">
+          <div>
+            <div class="kicker">04 // SYSTEEMOVERZICHT (KLIK OP EEN LAAG)</div>
+            <h2>ARCHITECTUUR IN <span class="accent">ÉÉN OOGOPSLAG</span></h2>
+          </div>
+          <span class="tag tag-yellow">INTERACTIEF DIAGRAM</span>
+        </div>
+
+        <div style="flex:1; display:flex; flex-direction:column; justify-content:space-between; min-height:0;">
+          <svg viewBox="0 0 1152 385" style="width:100%; height:375px;" role="img" aria-label="Agentic Framework Architectuurdiagram">
+            <defs>
+              <marker id="arr-yellow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#FFE000"/>
+              </marker>
+              <marker id="arr-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/>
+              </marker>
+              <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#22C55E"/>
+              </marker>
+            </defs>
+
+            <!-- Connectors -->
+            <!-- Top to middle 3 -->
+            <path d="M 576 82 L 576 112 L 190 112 L 190 132" stroke="#FFE000" stroke-width="2.5" fill="none" marker-end="url(#arr-yellow)"/>
+            <path d="M 576 82 L 576 132" stroke="#FFE000" stroke-width="2.5" fill="none" marker-end="url(#arr-yellow)"/>
+            <path d="M 576 82 L 576 112 L 960 112 L 960 132" stroke="#FFE000" stroke-width="2.5" fill="none" marker-end="url(#arr-yellow)"/>
+
+            <!-- Subagents + Skills to CLI Tools -->
+            <path d="M 190 250 L 190 272 L 380 272 L 380 288" stroke="#38BDF8" stroke-width="2.5" fill="none" marker-end="url(#arr-cyan)"/>
+            <path d="M 576 250 L 576 272 L 380 272 L 380 288" stroke="#38BDF8" stroke-width="2.5" fill="none" marker-end="url(#arr-cyan)"/>
+
+            <!-- CLI Tools -> Evidence Log -->
+            <path d="M 625 335 L 778 335" stroke="#22C55E" stroke-width="2.5" fill="none" marker-end="url(#arr-green)"/>
+            <text x="702" y="325" fill="#4ADE80" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" text-anchor="middle">schrijft bewijs</text>
+
+            <!-- Policy Gate verifies Evidence Log -->
+            <path d="M 960 250 L 960 288" stroke="#22C55E" stroke-width="2.5" stroke-dasharray="5,4" fill="none" marker-end="url(#arr-green)"/>
+            <text x="1032" y="274" fill="#4ADE80" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" text-anchor="middle">verifieert (exit 0/2)</text>
+
+            <!-- NODE 1: ORCHESTRATOR / AI ENGINE -->
+            <g class="arch-node selected" data-arch="orchestrator" tabindex="0">
+              <rect class="node-box" x="316" y="8" width="520" height="74" rx="8" fill="#1F1F16" stroke="#FFE000" stroke-width="2.5"/>
+              <rect x="316" y="8" width="8" height="74" rx="3" fill="#FFE000"/>
+              <text x="342" y="36" fill="#FFE000" font-family="Barlow Condensed, sans-serif" font-size="24" font-weight="800" letter-spacing="0.03em">AI CODING AGENT + ORCHESTRATOR</text>
+              <text x="342" y="60" fill="#D4D4D8" font-family="JetBrains Mono, monospace" font-size="12.5">copilot-instructions.md  •  Classificeert &amp; delegeert gericht</text>
+            </g>
+
+            <!-- NODE 2: SUBAGENTS -->
+            <g class="arch-node" data-arch="subagents" tabindex="0">
+              <rect class="node-box" x="20" y="138" width="340" height="112" rx="8" fill="#1B1B20" stroke="#3F3F46" stroke-width="2"/>
+              <text x="40" y="168" fill="#FFE000" font-family="Barlow Condensed, sans-serif" font-size="24" font-weight="800">SUBAGENTS (.github/agents/)</text>
+              <text x="40" y="192" fill="#E4E4E7" font-family="JetBrains Mono, monospace" font-size="12">• story-writer     • code-reviewer</text>
+              <text x="40" y="212" fill="#E4E4E7" font-family="JetBrains Mono, monospace" font-size="12">• story-executor   • platform-ops</text>
+              <text x="40" y="234" fill="#A1A1AA" font-family="Inter, sans-serif" font-size="12">Elke rol werkt in een eigen, schone context</text>
+            </g>
+
+            <!-- NODE 3: MICRO-SKILLS -->
+            <g class="arch-node" data-arch="skills" tabindex="0">
+              <rect class="node-box" x="406" y="138" width="340" height="112" rx="8" fill="#1B1B20" stroke="#3F3F46" stroke-width="2"/>
+              <text x="426" y="168" fill="#FFE000" font-family="Barlow Condensed, sans-serif" font-size="24" font-weight="800">MICRO-SKILLS (.github/skills/)</text>
+              <text x="426" y="192" fill="#E4E4E7" font-family="JetBrains Mono, monospace" font-size="12">• jira-read-write  • bamboo-check</text>
+              <text x="426" y="212" fill="#E4E4E7" font-family="JetBrains Mono, monospace" font-size="12">• rancher-k8s      • python-lint</text>
+              <text x="426" y="234" fill="#A1A1AA" font-family="Inter, sans-serif" font-size="12">&lt; 40 regels per skill — just-in-time laden</text>
+            </g>
+
+            <!-- NODE 4: POLICY & STOP HOOK -->
+            <g class="arch-node" data-arch="policy" tabindex="0">
+              <rect class="node-box" x="792" y="138" width="340" height="112" rx="8" fill="#16211B" stroke="#22C55E" stroke-width="2"/>
+              <text x="812" y="168" fill="#4ADE80" font-family="Barlow Condensed, sans-serif" font-size="24" font-weight="800">POLICY &amp; STOP HOOK</text>
+              <text x="812" y="192" fill="#E4E4E7" font-family="JetBrains Mono, monospace" font-size="12">policies/evidence-policy.yaml</text>
+              <text x="812" y="212" fill="#E4E4E7" font-family="JetBrains Mono, monospace" font-size="12">hooks/verify_evidence.py</text>
+              <text x="812" y="234" fill="#86EFAC" font-family="Inter, sans-serif" font-size="12">"No Evidence, No Done" — blokkeert (exit 2)</text>
+            </g>
+
+            <!-- NODE 5: LOCAL CLI TOOLS -->
+            <g class="arch-node" data-arch="cli" tabindex="0">
+              <rect class="node-box" x="120" y="294" width="505" height="82" rx="8" fill="#141F29" stroke="#38BDF8" stroke-width="2"/>
+              <text x="142" y="324" fill="#38BDF8" font-family="Barlow Condensed, sans-serif" font-size="24" font-weight="800">LOKALE DETERMINISTISCHE CLI-TOOLS (./tools/)</text>
+              <text x="142" y="346" fill="#E4E4E7" font-family="JetBrains Mono, monospace" font-size="12">Jira  |  Bamboo  |  Confluence  |  Rancher/K8s  |  Quality</text>
+              <text x="142" y="365" fill="#7DD3FC" font-family="Inter, sans-serif" font-size="12">Geen MCP nodig • Geen ad-hoc scripts • Compacte JSON-filtering</text>
+            </g>
+
+            <!-- NODE 6: EVIDENCE LOG -->
+            <g class="arch-node" data-arch="evidence" tabindex="0">
+              <rect class="node-box" x="786" y="294" width="346" height="82" rx="8" fill="#18181D" stroke="#22C55E" stroke-width="2"/>
+              <text x="806" y="324" fill="#4ADE80" font-family="Barlow Condensed, sans-serif" font-size="24" font-weight="800">EVIDENCE TRAIL (.evidence/)</text>
+              <text x="806" y="346" fill="#E4E4E7" font-family="JetBrains Mono, monospace" font-size="12">evidence_log.jsonl (append-only)</text>
+              <text x="806" y="365" fill="#A1A1AA" font-family="Inter, sans-serif" font-size="12">Tijdgestempeld PASS/FAIL bewijs per check</text>
+            </g>
+          </svg>
+
+          <!-- Dynamic inspector panel -->
+          <div class="arch-inspector" id="arch-inspector">
+            <div>
+              <div style="font-family:var(--font-mono); font-size:11.5px; color:var(--rs-yellow); font-weight:700; text-transform:uppercase;" id="arch-detail-title">
+                AI CODING AGENT + ORCHESTRATOR
+              </div>
+              <div style="font-size:15px; color:#E4E4E7; margin-top:3px;" id="arch-detail-body">
+                Classificeert elk verzoek naar een taaktype (bijv. story_execution of code_review), geeft minimale context door aan de juiste subagent en verplicht de stop-hook vóór afronding.
+              </div>
+            </div>
+            <span class="tag tag-dark" style="white-space:nowrap;">KLIK BLOKKEN OM TE INSPECTEREN</span>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span class="brand-mark"><span style="color:var(--rs-yellow);">⚡</span> TEAM ROCKSTARS IT // AGENTIC FRAMEWORK</span>
+          <span>05 / 14</span>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 6: PIJLER 1 — SUBAGENTS                             -->
+      <!-- ========================================================= -->
+      <section class="slide" data-title="Pijler 1: Subagents & Context-Hygiëne" data-time="~2 min"
+        data-notes="Waarom werken losse subagents zoveel beter dan één lange chat? Zodra een agent eerst 15 bestanden onderzoekt, daarna code schrijft, en daarna zichzelf moet reviewen, zit zijn context vol met eigen aannames en ruis. Door rollen te scheiden krijgt elke subagent een frisse start met alleen het ticketnummer, de doelstelling en de relevante bestanden. Rechts zie je de 5 concrete agents uit onze referentie-repo — precies hetzelfde patroon werkt voor frontend, backend of data teams.">
+        <div class="top-stripe"></div>
+        <div class="slide-header">
+          <div>
+            <div class="kicker">PIJLER 01 // CONTEXT-HYGIËNE</div>
+            <h2>SUBAGENTS: <span class="accent">KLEINE ROLLEN</span>, SCHONE CONTEXT</h2>
+          </div>
+          <span class="tag tag-yellow">.github/agents/</span>
+        </div>
+
+        <div class="grid-2-wide">
+          <div style="display:flex; flex-direction:column; gap:18px;">
+            <div class="card card-yellow-top">
+              <h3>Het Orchestrator-Patroon</h3>
+              <ul class="rs-list" style="margin-top:4px;">
+                <li><strong>Classificeer eerst:</strong> koppel het verzoek direct aan een taaktype uit je policy.</li>
+                <li><strong>Geef minimaal door:</strong> stuur alleen ticket-ID, relevante bestandsnamen en het doel naar de subagent.</li>
+                <li><strong>Scheiding van taken:</strong> de agent die code schrijft, is niet dezelfde context die de code reviewt.</li>
+                <li><strong>Geen context-vervuiling:</strong> tussentijdse verkenning blijft in de subagent; alleen het resultaat komt terug.</li>
+              </ul>
+            </div>
+
+            <div class="code-window" style="flex:1;">
+              <div class="code-header">
+                <div class="code-dots"><span></span><span></span><span></span></div>
+                <span>.github/agents/devops-orchestrator.agent.md</span>
+              </div>
+              <pre><span class="tok-key">1. Classificeer</span> het verzoek naar een taaktype:
+   <span class="tok-cmd">story_writing</span>   -&gt; delegeer naar <span class="tok-str">story-writer</span>
+   <span class="tok-cmd">story_execution</span> -&gt; delegeer naar <span class="tok-str">story-executor</span>
+   <span class="tok-cmd">code_review</span>     -&gt; delegeer naar <span class="tok-str">code-reviewer</span>
+<span class="tok-key">2. Houd context schoon:</span> alleen ticketnummer + doel.
+<span class="tok-key">3. Verifieer:</span> draai altijd <span class="tok-cmd">verify_evidence.py</span>.</pre>
+            </div>
+          </div>
+
+          <div class="card" style="gap:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <h3>Referentie-Rollen</h3>
+              <span class="tag tag-dark">5 AGENTS</span>
+            </div>
+            <p style="font-size:14px; color:var(--rs-muted);">Elke agent is een Markdown-file van ~15–20 regels:</p>
+
+            <div class="role-row">
+              <span class="role-name">orchestrator</span>
+              <span class="role-desc">Regisseur: routeert &amp; dwingt policy gate af</span>
+            </div>
+            <div class="role-row">
+              <span class="role-name">story-writer</span>
+              <span class="role-desc">Checkt docs/ADR's &amp; schrijft scherpe stories</span>
+            </div>
+            <div class="role-row">
+              <span class="role-name">story-executor</span>
+              <span class="role-desc">Bouwt code, manifests, tests &amp; lint</span>
+            </div>
+            <div class="role-row">
+              <span class="role-name">code-reviewer</span>
+              <span class="role-desc">Onafhankelijke review op kwaliteit &amp; security</span>
+            </div>
+            <div class="role-row">
+              <span class="role-name">platform-ops</span>
+              <span class="role-desc">Inspecteert clusters, builds &amp; deployments</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span class="brand-mark"><span style="color:var(--rs-yellow);">⚡</span> TEAM ROCKSTARS IT // AGENTIC FRAMEWORK</span>
+          <span>06 / 14</span>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 7: PIJLER 2 — MICRO-SKILLS                          -->
+      <!-- ========================================================= -->
+      <section class="slide" data-title="Pijler 2: Micro-Skills — Just-in-Time Kennis" data-time="~2 min"
+        data-notes="Een klassieke fout bij teams die met AI starten is één gigantisch copilot-instructions.md of CLAUDE.md bestand van 600 regels. Elke simpele vraag betaalt dan de token-belasting voor álle domeinregels tegelijk — én het model verliest focus. Met micro-skills splits je procedures op in kleine SKILL.md bestanden van minder dan 40 regels. Kijk naar het echte voorbeeld rechts: bamboo-build-check is precies 17 regels. Kort, direct uitvoerbaar en met één keiharde guardrail onderaan.">
+        <div class="top-stripe"></div>
+        <div class="slide-header">
+          <div>
+            <div class="kicker">PIJLER 02 // JUST-IN-TIME DOMEINKENNIS</div>
+            <h2>MICRO-SKILLS: <span class="accent">&lt; 40 REGELS</span> PER TAAK</h2>
+          </div>
+          <span class="tag tag-yellow">.github/skills/</span>
+        </div>
+
+        <div class="grid-2">
+          <div style="display:flex; flex-direction:column; gap:18px;">
+            <div class="card card-red-top" style="padding:18px 22px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3>Anti-Pattern: Mega-Instructies</h3>
+                <span class="tag tag-red">500+ REGELS</span>
+              </div>
+              <p>Alle API's, coding standards, K8s-regels en release-stappen in één root-bestand. Elke prompt betaalt onnodige tokens en verwatert instructies.</p>
+            </div>
+
+            <div class="card card-green-top" style="flex:1;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3>Pattern: Modulaire Micro-Skills</h3>
+                <span class="tag tag-green">15–40 REGELS</span>
+              </div>
+              <ul class="rs-list compact" style="margin-top:6px;">
+                <li><strong>Lazy-loading:</strong> de agent leest alleen de skill voor de huidige stap.</li>
+                <li><strong>Eén verantwoordelijkheid:</strong> exacte CLI-commando's, verwachte flags en 1 harde guardrail.</li>
+                <li><strong>Makkelijk te onderhouden:</strong> net als code in Git, per team te versioneren en reviewen.</li>
+                <li><strong>Herbruikbaar:</strong> dezelfde <code>SKILL.md</code> standaard werkt in Copilot, Claude Code en Antigravity.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="code-window">
+            <div class="code-header">
+              <div class="code-dots"><span></span><span></span><span></span></div>
+              <span>.github/skills/bamboo-build-check/SKILL.md (17 regels!)</span>
+            </div>
+            <pre style="font-size:13.8px; line-height:1.6;"><span class="tok-com">---</span>
+<span class="tok-key">name:</span> bamboo-build-check
+<span class="tok-key">description:</span> Inspecteer Bamboo builds en haal
+  compacte failure-samenvattingen op zonder log-overkill.
+<span class="tok-com">---</span>
+
+<span class="tok-key"># Skill: Bamboo Build Check</span>
+
+<span class="tok-key">## Commando's</span>
+- Laatste buildstatus ophalen:
+  <span class="tok-cmd">python3 tools/bamboo_cli.py status --plan DEVOPS-SVC</span>
+
+- Compacte foutsamenvatting (max 15 foutregels):
+  <span class="tok-cmd">python3 tools/bamboo_cli.py logs --build DEVOPS-SVC-88 --errors-only</span>
+
+- Build triggeren (na lokale checks):
+  <span class="tok-cmd">python3 tools/bamboo_cli.py trigger --plan DEVOPS-SVC</span>
+
+<span class="tok-key">## Regel</span>
+<span class="tok-err">Stuur nooit volledige ruwe buildlogs naar de LLM;</span>
+<span class="tok-ok">gebruik altijd --errors-only.</span></pre>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span class="brand-mark"><span style="color:var(--rs-yellow);">⚡</span> TEAM ROCKSTARS IT // AGENTIC FRAMEWORK</span>
+          <span>07 / 14</span>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 8: PIJLER 3 — LOKALE CLI-TOOLS (NO-MCP)             -->
+      <!-- ========================================================= -->
+      <section class="slide" data-title="Pijler 3: Deterministische CLI-Tools (Zonder MCP)" data-time="~2.5 min"
+        data-notes="MCP is een mooi protocol, maar in veel gereguleerde enterprise-omgevingen (banken, overheid, zorg) is het nog niet goedgekeurd of mag je geen extra servers draaien. Het goede nieuws: je hebt geen MCP nodig voor een topklasse agentic framework! Lokale Python of Bash CLI-wrappers zijn simpele, auditable bestanden in je eigen repo. Ze doen pre-filtering VOOR de LLM — dus in plaats van 10.000 regels log ziet de agent precies 3 foutregels. En onze lokale K8s-validator vangt ADR-301 fouten deterministisch af met 0 extra LLM-tokens.">
+        <div class="top-stripe"></div>
+        <div class="slide-header">
+          <div>
+            <div class="kicker">PIJLER 03 // PRAGMATISCH &amp; AUDITABLE</div>
+            <h2>LOKALE CLI-TOOLS: <span class="accent">GEEN MCP</span> NODIG</h2>
+          </div>
+          <span class="tag tag-cyan">./tools/*_cli.py</span>
+        </div>
+
+        <div class="grid-2">
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <div class="card card-cyan-top">
+              <h3>Waarom CLI-Wrappers Winnen</h3>
+              <ul class="rs-list compact" style="margin-top:4px;">
+                <li><strong>SecOps-proof:</strong> geen achtergrond-daemons of externe MCP-servers; gewone code in Git met code-review.</li>
+                <li><strong>Geen wegwerp-scripts:</strong> de LLM hoeft nooit zelf auth, headers of REST-endpoints uit te vogelen.</li>
+                <li><strong>Pre-filtering vóór de LLM:</strong> knip 10.000 regels ruwe output terug naar compacte JSON.</li>
+                <li><strong>Automatische audit &amp; evidence:</strong> elke aanroep schrijft direct een logregel naar <code>.evidence/</code>.</li>
+                <li><strong>Offline testbaar:</strong> met <code>DEMO_MODE=true</code> draait elke engineer en CI-pipeline lokaal zonder VPN.</li>
+              </ul>
+            </div>
+
+            <div class="callout" style="margin-top:0;">
+              <strong>Heb je wél MCP?</strong> Hetzelfde principe geldt: filter data vóór de LLM en schrijf deterministisch bewijs weg.
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            <div class="code-window">
+              <div class="code-header">
+                <div class="code-dots"><span></span><span></span><span></span></div>
+                <span>Token-filtering: bamboo_cli.py --errors-only</span>
+              </div>
+              <pre style="font-size:12px; line-height:1.42; padding:12px 15px;"><span class="tok-cmd">$ python3 tools/bamboo_cli.py logs --build DEVOPS-LEGACY-41 --errors-only</span>
+{
+  <span class="tok-key">"build"</span>: <span class="tok-str">"DEVOPS-LEGACY-41"</span>,
+  <span class="tok-key">"returned_lines_count"</span>: 3,
+  <span class="tok-key">"lines"</span>: [
+    <span class="tok-err">"[ERROR] readinessProbe missing (ADR-301)"</span>,
+    <span class="tok-err">"[ERROR] container image uses ':latest' tag"</span>,
+    <span class="tok-err">"[FAIL] Stage 'K8s Manifest Check' exited 1"</span>
+  ]
+}</pre>
+            </div>
+
+            <div class="code-window" style="flex:1;">
+              <div class="code-header">
+                <div class="code-dots"><span></span><span></span><span></span></div>
+                <span>Deterministische check: quality_cli.py validate-k8s</span>
+              </div>
+              <pre style="font-size:12px; line-height:1.42; padding:12px 15px;"><span class="tok-cmd">$ python3 tools/quality_cli.py validate-k8s --file k8s/deployment-broken-demo.yaml</span>
+{
+  <span class="tok-key">"status"</span>: <span class="tok-err">"FAIL"</span>,
+  <span class="tok-key">"violations"</span>: [
+    <span class="tok-str">"livenessProbe ontbreekt (ADR-301)"</span>,
+    <span class="tok-str">"readinessProbe ontbreekt (ADR-301)"</span>,
+    <span class="tok-str">"securityContext.runAsNonRoot: true ontbreekt"</span>,
+    <span class="tok-str">"Image gebruikt ':latest' — pin een tag"</span>
+  ]
+}</pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span class="brand-mark"><span style="color:var(--rs-yellow);">⚡</span> TEAM ROCKSTARS IT // AGENTIC FRAMEWORK</span>
+          <span>08 / 14</span>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 9: TOKEN- & BUDGET-IMPACT                           -->
+      <!-- ========================================================= -->
+      <section class="slide" data-title="Token- & Budget-Impact" data-time="~1.5 min"
+        data-notes="Wat levert deze architectuur onder aan de streep op in tokens en geld? Zonder framework zit je bij een gemiddelde DevOps- of feature-story al snel op 35.000 tot 60.000 tokens door grote dumps en herhaalde foutpogingen. Met subagents, korte skills en compacte CLI-wrappers zakt dat naar 2.500 tot 5.000 tokens per story. Dat is ruim 90% minder ruis. En het mooiste: met bijvoorbeeld een $100/maand Copilot-budget kun je nu juist slimmere reasoning-modellen inzetten op lastige architectuurvragen in plaats van credits te verbranden aan log-bestanden.">
+        <div class="top-stripe"></div>
+        <div class="slide-header">
+          <div>
+            <div class="kicker">05 // EFFICIËNTIE &amp; SCHAALBAARHEID</div>
+            <h2>MEER <span class="accent">DENKKRACHT</span> PER EURO</h2>
+          </div>
+          <span class="tag tag-yellow">~90% MINDER CONTEXT-RUIS</span>
+        </div>
+
+        <div class="grid-2-wide" style="align-items:stretch;">
+          <div class="card" style="justify-content:space-between; gap:22px;">
+            <div>
+              <h3>Tokenverbruik per Story (Indicatie)</h3>
+              <p style="font-size:14.5px; color:var(--rs-muted); margin-top:4px;">Vergelijking van contextbelasting bij een end-to-end story (code + tests + CI + docs)</p>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:22px;">
+              <div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:15px;">
+                  <strong>Zonder Framework (ruwe dumps &amp; ad-hoc scripts)</strong>
+                  <span style="font-family:var(--font-mono); color:#F87171; font-weight:700;">35.000 – 60.000 tokens</span>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill" style="width:94%; background:linear-gradient(90deg, #991B1B, #EF4444); color:#FFF;">
+                    RUWE LOGS + MEGA-PROMPTS + RETRIES
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:15px;">
+                  <strong style="color:var(--rs-yellow);">Met Agentic Framework (subagents + skills + CLI's)</strong>
+                  <span style="font-family:var(--font-mono); color:var(--rs-yellow); font-weight:700;">2.500 – 5.000 tokens</span>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill" style="width:11%; min-width:110px; background:var(--rs-yellow); color:var(--rs-black);">
+                    ~9%
+                  </div>
+                  <span style="margin-left:14px; font-family:var(--font-mono); font-size:13px; color:#86EFAC;">
+                    Compacte JSON + gerichte diff + bewijs
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; padding-top:12px; border-top:1px solid var(--rs-border);">
+              <div>
+                <div style="font-family:var(--font-mono); font-size:12px; color:var(--rs-muted);">VOORBEELDBUDGET</div>
+                <div style="font-size:18px; font-weight:700; margin-top:2px;">$100/mnd Copilot Credits</div>
+              </div>
+              <div>
+                <div style="font-family:var(--font-mono); font-size:12px; color:var(--rs-muted);">DIRECT EFFECT</div>
+                <div style="font-size:18px; font-weight:700; color:var(--rs-yellow); margin-top:2px;">10× meer stories met topmodellen</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:18px;">
+            <div class="card card-yellow-top" style="align-items:flex-start; justify-content:center; flex:1; background:linear-gradient(155deg, #212013 0%, #17171B 100%);">
+              <div style="font-family:var(--font-display); font-size:96px; font-weight:900; line-height:0.9; color:var(--rs-yellow);">
+                -90%
+              </div>
+              <h3 style="margin-top:8px;">Minder Ruis in de Context</h3>
+              <p style="margin-top:4px;">Minder tokens betekent niet alleen lagere kosten — het betekent <strong>hogere precisie</strong> en minder hallucinaties.</p>
+            </div>
+
+            <div class="card" style="padding:18px 22px;">
+              <div style="font-family:var(--font-mono); font-size:12px; color:var(--rs-cyan); font-weight:700; margin-bottom:6px;">MODEL ROUTING TIP</div>
+              <p style="font-size:14.5px;">Gebruik snelle modellen voor standaard uitvoering en reserveer zware reasoning-modellen voor architectuur &amp; complexe debugging.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span class="brand-mark"><span style="color:var(--rs-yellow);">⚡</span> TEAM ROCKSTARS IT // AGENTIC FRAMEWORK</span>
+          <span>09 / 14</span>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 10: PIJLER 4 — NO EVIDENCE, NO DONE                 -->
+      <!-- ========================================================= -->
+      <section class="slide" data-title="Pijler 4: No Evidence, No Done (Stop Hook)" data-time="~2.5 min"
+        data-notes="Dit is mijn favoriete onderdeel van het hele framework: 'No Evidence, No Done'. In plaats van de agent op zijn blauwe ogen te geloven, definiëren we in een simpel YAML-bestand per taaktype welke bewijsstukken verplicht zijn én hoe vers ze moeten zijn (max 60 minuten oud). Elke keer dat een CLI-tool slaagt, schrijft hij een gestructureerde regel naar evidence_log.jsonl. Zodra de agent probeert te stoppen, vuurt de Stop Hook: ontbreekt er iets? Exit code 2 — BLOCKED — inclusief exact welke checks nog ontbreken. Zo dwing je kwaliteit deterministisch af.">
+        <div class="top-stripe"></div>
+        <div class="slide-header">
+          <div>
+            <div class="kicker">PIJLER 04 // DETERMINISTISCHE GOVERNANCE</div>
+            <h2>"NO EVIDENCE, NO DONE" — <span class="accent">DE STOP GATE</span></h2>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <span class="tag tag-red">EXIT 2 = BLOCKED</span>
+            <span class="tag tag-green">EXIT 0 = PASS</span>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="code-window">
+            <div class="code-header">
+              <div class="code-dots"><span></span><span></span><span></span></div>
+              <span>policies/evidence-policy.yaml</span>
+            </div>
+            <pre style="font-size:13px; line-height:1.55;"><span class="tok-key">version:</span> <span class="tok-str">"1.0"</span>
+<span class="tok-key">max_age_minutes:</span> 60
+
+<span class="tok-key">task_policies:</span>
+  <span class="tok-cmd">story_execution:</span>
+    <span class="tok-key">required_evidence:</span>
+      - jira_story_read
+      - lint_passed
+      - tests_passed
+      - k8s_manifest_validated
+      - bamboo_status_checked
+      - jira_comment_posted
+
+  <span class="tok-cmd">code_review:</span>
+    <span class="tok-key">required_evidence:</span>
+      - lint_passed
+      - tests_passed
+      - k8s_manifest_validated</pre>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <div class="code-window">
+              <div class="code-header">
+                <div class="code-dots"><span></span><span></span><span></span></div>
+                <span>.github/hooks/hooks.json (Stop Hook)</span>
+              </div>
+              <pre style="font-size:12.5px; line-height:1.5;">{
+  <span class="tok-key">"version"</span>: 1,
+  <span class="tok-key">"hooks"</span>: {
+    <span class="tok-key">"stop"</span>: [{
+      <span class="tok-key">"type"</span>: <span class="tok-str">"command"</span>,
+      <span class="tok-key">"command"</span>: <span class="tok-cmd">"python3 hooks/verify_evidence.py --task-type ${AGENT_TASK_TYPE:-story_execution}"</span>,
+      <span class="tok-key">"timeoutSec"</span>: 15
+    }]
+  }
+}</pre>
+            </div>
+
+            <div class="card card-green-top" style="flex:1; gap:10px;">
+              <h3>Hoe De Feedback-Loop Werkt</h3>
+              <ul class="rs-list compact">
+                <li><strong>1. Agent denkt klaar te zijn</strong> → Stop Hook draait automatisch.</li>
+                <li><strong>2. Bewijs mist of is verouderd?</strong> → <code>exit 2</code> + JSON met exacte <code>missing_evidence</code>.</li>
+                <li><strong>3. Agent herstelt zelfstandig</strong> → draait ontbrekende lokale tools.</li>
+                <li><strong>4. Alle checks vers &amp; groen?</strong> → <code>exit 0</code> (ook bruikbaar als Git pre-push hook!).</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span class="brand-mark"><span style="color:var(--rs-yellow);">⚡</span> TEAM ROCKSTARS IT // AGENTIC FRAMEWORK</span>
+          <span>10 / 14</span>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 11: LIVE DEMO INTERMEZZO (YELLOW IMPACT SLIDE)      -->
+      <!-- ========================================================= -->
+      <section class="slide theme-yellow" data-title="Live Demo Time!" data-time="~5 min"
+        data-notes="Tijd voor de live demo! Schakel nu over naar je terminal (lettertype 16-18pt) en draai `python3 demo_runner.py`. Loop de 3 stappen hardop mee: (1) Rood/BLOCKED zonder bewijs, (2) Lokale CLI's verzamelen 6 bewijsstukken voor DEVOPS-142 zonder MCP, (3) Groen/PASS. Heb je nog 60 seconden over? Draai de twee bonuscommando's (kapot K8s manifest & Bamboo --errors-only). Tip: mocht je terminal ooit haperen, klik dan op 'BACKUP TERMINAL SIMULATIE' op deze slide!">
+        <div class="top-stripe"></div>
+
+        <div class="slide-header">
+          <div>
+            <div class="kicker">06 // TALK IS CHEAP, SHOW ME THE TERMINAL</div>
+            <h2 style="font-size:64px; color:#0B0B0C;">LIVE DEMO TIME ⚡</h2>
+          </div>
+          <span class="tag" style="background:#0B0B0C; color:#FFE000; padding:6px 14px; font-size:13px;">100% OFFLINE • DEMO_MODE=true</span>
+        </div>
+
+        <div class="grid-3" style="margin-top:4px;">
+          <div style="background:#0B0B0C; color:#FFF; border-radius:8px; padding:22px; display:flex; flex-direction:column; gap:10px;">
+            <span class="tag tag-red" style="align-self:flex-start;">STAP 1 // ROOD (EXIT 2)</span>
+            <h3 style="color:#FFF;">Stoppen Zonder Bewijs</h3>
+            <p style="font-size:15px; color:#D4D4D8; line-height:1.5;">De agent wil afronden. <code>verify_evidence.py</code> grijpt direct in met <strong>BLOCKED</strong> en meldt 6 ontbrekende checks.</p>
+          </div>
+
+          <div style="background:#0B0B0C; color:#FFF; border-radius:8px; padding:22px; display:flex; flex-direction:column; gap:10px;">
+            <span class="tag tag-cyan" style="align-self:flex-start;">STAP 2 // LOKALE CLI'S</span>
+            <h3 style="color:#FFF;">DEVOPS-142 Uitvoeren</h3>
+            <p style="font-size:15px; color:#D4D4D8; line-height:1.5;">Jira, Confluence ADR-301, Rancher, Lint, Unittest, K8s-check &amp; Bamboo draaien lokaal — <strong>nul MCP</strong>, compacte JSON.</p>
+          </div>
+
+          <div style="background:#0B0B0C; color:#FFF; border-radius:8px; padding:22px; display:flex; flex-direction:column; gap:10px;">
+            <span class="tag tag-green" style="align-self:flex-start;">STAP 3 // GROEN (EXIT 0)</span>
+            <h3 style="color:#FFF;">Policy Gate PASS</h3>
+            <p style="font-size:15px; color:#D4D4D8; line-height:1.5;">De stop-hook her-evalueert <code>.evidence/evidence_log.jsonl</code>, ziet 6/6 verse PASS-checks en geeft groen licht.</p>
+          </div>
+        </div>
+
+        <div style="margin-top:20px; background:rgba(11,11,12,0.1); border:2px solid #0B0B0C; border-radius:8px; padding:16px 22px; display:flex; align-items:center; justify-content:space-between; gap:20px;">
+          <div style="font-family:var(--font-mono); font-size:14.5px; color:#0B0B0C; line-height:1.7;">
+            <div><strong>$ python3 demo_runner.py</strong> <span style="opacity:0.75;"># Volledige end-to-end demo</span></div>
+            <div><strong>$ python3 tools/quality_cli.py validate-k8s --file k8s/deployment-broken-demo.yaml</strong></div>
+            <div><strong>$ python3 tools/bamboo_cli.py logs --build DEVOPS-LEGACY-41 --errors-only</strong></div>
+          </div>
+          <button class="btn-rock no-print" id="open-demo-btn" type="button">
+            ▶ Backup Terminal Simulatie
+          </button>
+        </div>
+
+        <div class="slide-footer">
+          <span class="brand-mark">⚡ TEAM ROCKSTARS IT // LIVE DEMO</span>
+          <span style="font-weight:800;">11 / 14</span>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 12: UITBREIDEN NAAR JOUW STACK                      -->
+      <!-- ========================================================= -->
+      <section class="slide" data-title="Toepassen op jouw eigen team & stack" data-time="~2.5 min"
+        data-notes="Onze live demo gebruikte Jira, Bamboo, Confluence en Kubernetes — maar het hele punt is dat het framework volkomen generiek is. Vervang de 4 CLI-wrappers in ./tools/ door de tools van jouw eigen squad en je hebt binnen een middag exact dezelfde controle. Voor een frontend/backend team zijn dat GitHub Issues, Vitest/Playwright en OpenAPI. Voor een data team dbt en schema-checks. Begin klein: kies 1 terugkerende workflow en breid incrementeel uit.">
+        <div class="top-stripe"></div>
+        <div class="slide-header">
+          <div>
+            <div class="kicker">07 // VAN REFERENTIE NAAR JOUW SQUAD</div>
+            <h2>TOEPASSEN OP <span class="accent">ELKE</span> ENGINEERING STACK</h2>
+          </div>
+          <span class="tag tag-yellow">UNIVERSEEL PATROON</span>
+        </div>
+
+        <div class="grid-3" style="flex:0 0 auto; margin-bottom:20px;">
+          <div class="card card-yellow-top">
+            <span class="tag tag-yellow" style="align-self:flex-start;">SOFTWARE / FULLSTACK</span>
+            <h3>Product Squads</h3>
+            <ul class="rs-list compact">
+              <li><strong>CLI's:</strong> GitHub/Linear, OpenAPI diff, Vitest/Jest, Playwright</li>
+              <li><strong>Skills:</strong> PR-conventies, migraties, UI-design tokens</li>
+              <li><strong>Gate:</strong> Typecheck + tests + bundle-check groen</li>
+            </ul>
+          </div>
+
+          <div class="card card-cyan-top">
+            <span class="tag tag-cyan" style="align-self:flex-start;">PLATFORM / DEVOPS</span>
+            <h3>Infra &amp; SRE Teams</h3>
+            <ul class="rs-list compact">
+              <li><strong>CLI's:</strong> Jira, Bamboo/GitLab, Rancher/K8s, Terraform plan</li>
+              <li><strong>Skills:</strong> ADR-baselines, incident runbooks, Helm checks</li>
+              <li><strong>Gate:</strong> OPA/K8s-policy + dry-run + pipeline PASS</li>
+            </ul>
+          </div>
+
+          <div class="card card-green-top">
+            <span class="tag tag-green" style="align-self:flex-start;">DATA / AI ENGINEERING</span>
+            <h3>Data Platforms</h3>
+            <ul class="rs-list compact">
+              <li><strong>CLI's:</strong> dbt test, Great Expectations, Airflow/Dagster CLI</li>
+              <li><strong>Skills:</strong> Schema-contracten, PII-regels, SQL style</li>
+              <li><strong>Gate:</strong> Schema-validatie + lineage + kwaliteitstest</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 4-step adoption strip -->
+        <div style="background:var(--rs-card); border:1px solid var(--rs-border); border-radius:8px; padding:18px 22px; flex:1; display:flex; flex-direction:column; justify-content:center;">
+          <div style="font-family:var(--font-mono); font-size:12px; color:var(--rs-yellow); font-weight:700; letter-spacing:0.1em; margin-bottom:12px;">
+            ADOPTIEPAD IN 4 STAPPEN (START MORGEN IN 1 SPRINT)
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:14px;">
+            <div style="border-left:3px solid var(--rs-yellow); padding-left:12px;">
+              <div style="font-weight:800; font-size:15px;">1. Kies 1 Workflow</div>
+              <div style="font-size:13.5px; color:var(--rs-muted); margin-top:3px;">Bijv. bugfix, PR-review of story-uitvoering.</div>
+            </div>
+            <div style="border-left:3px solid var(--rs-yellow); padding-left:12px;">
+              <div style="font-weight:800; font-size:15px;">2. Wrap 2 CLI's</div>
+              <div style="font-size:13.5px; color:var(--rs-muted); margin-top:3px;">Maak output compact (JSON) en log naar <code>.evidence/</code>.</div>
+            </div>
+            <div style="border-left:3px solid var(--rs-yellow); padding-left:12px;">
+              <div style="font-weight:800; font-size:15px;">3. Zet 1 Stop Gate</div>
+              <div style="font-size:13.5px; color:var(--rs-muted); margin-top:3px;">Dwing lint + tests af vóór afronding of push.</div>
+            </div>
+            <div style="border-left:3px solid var(--rs-green); padding-left:12px;">
+              <div style="font-weight:800; font-size:15px;">4. Schaal met Skills</div>
+              <div style="font-size:13.5px; color:var(--rs-muted); margin-top:3px;">Vang elke team-les direct in een skill van &lt; 40 regels.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span class="brand-mark"><span style="color:var(--rs-yellow);">⚡</span> TEAM ROCKSTARS IT // AGENTIC FRAMEWORK</span>
+          <span>12 / 14</span>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 13: VALKUILEN & LESSEN UIT DE PRAKTIJK              -->
+      <!-- ========================================================= -->
+      <section class="slide" data-title="Valkuilen & Lessen uit de Praktijk" data-time="~2 min"
+        data-notes="Nog 4 eerlijke lessen uit de praktijk voordat we afronden. Eén: houd je root instructions extreem dun, anders zakt je hele systeem langzaam terug in prompt-bloat. Twee: zet altijd een max_age op je evidence — een testrun van gisteren is geen bewijs voor code van vandaag. Drie: bouw een DEMO_MODE in je CLI's zodat nieuwe teamleden en CI-runners veilig kunnen oefenen zonder productietokens. Vier: vergeet niet dat de mens eigenaar blijft van architectuur en eindverantwoordelijkheid.">
+        <div class="top-stripe"></div>
+        <div class="slide-header">
+          <div>
+            <div class="kicker">08 // ENGINEERING REAL TALK</div>
+            <h2>VALKUILEN &amp; <span class="accent">LESSEN</span> UIT DE PRAKTIJK</h2>
+          </div>
+          <span class="tag tag-dark">DO'S &amp; DON'TS</span>
+        </div>
+
+        <div class="grid-2" style="gap:20px;">
+          <div class="card">
+            <div style="display:flex; gap:10px; align-items:center;">
+              <span class="tag tag-red">VALKUIL</span>
+              <h3>Te Grote Root-Instructies</h3>
+            </div>
+            <p style="color:#A1A1AA;">Alles in <code>copilot-instructions.md</code> stoppen totdat elke prompt duizenden tokens kost.</p>
+            <div style="margin-top:auto; padding-top:10px; border-top:1px solid var(--rs-border); color:#86EFAC; font-size:15px;">
+              <strong>✓ Beter:</strong> Houd root &lt; 40 regels als router en verplaats details naar micro-skills.
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; gap:10px; align-items:center;">
+              <span class="tag tag-red">VALKUIL</span>
+              <h3>Verouderd Bewijs Accepteren</h3>
+            </div>
+            <p style="color:#A1A1AA;">Een groene testrun van twee uur geleden geldt niet voor code die je zojuist hebt aangepast.</p>
+            <div style="margin-top:auto; padding-top:10px; border-top:1px solid var(--rs-border); color:#86EFAC; font-size:15px;">
+              <strong>✓ Beter:</strong> Dwing <code>max_age_minutes</code> en git-hook verificatie af bij elke wijziging.
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; gap:10px; align-items:center;">
+              <span class="tag tag-red">VALKUIL</span>
+              <h3>Wachten op Enterprise MCP</h3>
+            </div>
+            <p style="color:#A1A1AA;">Maanden vastzitten in security-approvals voordat je überhaupt met agents kunt starten.</p>
+            <div style="margin-top:auto; padding-top:10px; border-top:1px solid var(--rs-border); color:#86EFAC; font-size:15px;">
+              <strong>✓ Beter:</strong> Begin vandaag met simpele, lokale CLI-wrappers — 100% in eigen beheer.
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; gap:10px; align-items:center;">
+              <span class="tag tag-red">VALKUIL</span>
+              <h3>Agents Zonder Sandbox/Demo-Mode</h3>
+            </div>
+            <p style="color:#A1A1AA;">Direct op productie-Jira of live clusters testen maakt engineers terecht huiverig.</p>
+            <div style="margin-top:auto; padding-top:10px; border-top:1px solid var(--rs-border); color:#86EFAC; font-size:15px;">
+              <strong>✓ Beter:</strong> Bouw <code>DEMO_MODE=true</code> in voor veilig onboarden, testen en podium-demo's.
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span class="brand-mark"><span style="color:var(--rs-yellow);">⚡</span> TEAM ROCKSTARS IT // AGENTIC FRAMEWORK</span>
+          <span>13 / 14</span>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 14: AFSLUITING & Q&A                                -->
+      <!-- ========================================================= -->
+      <section class="slide" data-title="Takeaways & Q&A" data-time="~2 min + Q&A"
+        data-notes="Om samen te vatten in 3 zinnen die je morgen direct kunt toepassen: (1) Context is je schaarste — gebruik subagents en micro-skills. (2) Determinisme wint — bouw lokale CLI-tools met pre-filtering, ook zonder MCP. (3) Vertrouw op bewijs — 'No Evidence, No Done' via een simpele stop-hook. De hele demo-repo draait met zero dependencies op Python 3.10+. Bedankt! Welke vragen, ervaringen of uitdagingen hebben jullie in jullie eigen teams?">
+        <div class="top-stripe"></div>
+        <div class="hero-slash" style="right:-130px; width:420px;"></div>
+
+        <div class="kicker-pill">⚡ HAPPY DEVELOPERS, HIGH IMPACT</div>
+
+        <div style="max-width:790px; margin-top:14px;">
+          <h1 style="font-size:70px;">
+            ENGINEER JE AGENTS,<br/>
+            <span class="accent">BEWIJS JE KWALITEIT.</span>
+          </h1>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:14px; max-width:760px; margin-top:26px;">
+          <div class="role-row" style="padding:14px 18px; border-left:4px solid var(--rs-yellow);">
+            <span class="role-name" style="font-size:18px;">01</span>
+            <span class="role-desc" style="font-size:16.5px; color:#FFF;"><strong>Context is goud:</strong> werk met afgebakende subagents &amp; micro-skills (&lt; 40 regels).</span>
+          </div>
+          <div class="role-row" style="padding:14px 18px; border-left:4px solid var(--rs-cyan);">
+            <span class="role-name" style="font-size:18px; color:var(--rs-cyan);">02</span>
+            <span class="role-desc" style="font-size:16.5px; color:#FFF;"><strong>CLI &gt; Magie:</strong> lokale wrappers filteren ruis vóór de LLM en werken zonder MCP.</span>
+          </div>
+          <div class="role-row" style="padding:14px 18px; border-left:4px solid var(--rs-green);">
+            <span class="role-name" style="font-size:18px; color:var(--rs-green);">03</span>
+            <span class="role-desc" style="font-size:16.5px; color:#FFF;"><strong>No Evidence, No Done:</strong> laat een deterministische Stop Hook afronding bewaken.</span>
+          </div>
+        </div>
+
+        <div style="margin-top:auto; display:flex; align-items:center; gap:16px;">
+          <div class="code-window" style="display:inline-flex; flex-direction:row; align-items:center; padding:10px 18px; gap:14px;">
+            <span style="font-family:var(--font-mono); font-size:13px; color:var(--rs-muted);">ZELF PROBEREN:</span>
+            <span style="font-family:var(--font-mono); font-size:14.5px; color:var(--rs-yellow); font-weight:700;">python3 demo_runner.py</span>
+          </div>
+          <span class="tag tag-dark">ZERO DEPENDENCIES • PYTHON 3.10+</span>
+        </div>
+
+        <!-- Right Q&A Callout -->
+        <div style="position:absolute; right:42px; top:50%; transform:translateY(-50%); width:270px; background:#0B0B0C; color:#FFF; padding:30px 26px; border-radius:10px; box-shadow: 0 24px 60px rgba(0,0,0,0.5); text-align:center;">
+          <div style="font-family:var(--font-display); font-size:74px; font-weight:900; line-height:0.9; color:var(--rs-yellow);">
+            Q&amp;A
+          </div>
+          <div style="font-size:16px; color:#E4E4E7; margin-top:12px; line-height:1.45;">
+            Vragen, discussie of live duiken in de code?
+          </div>
+          <div style="margin-top:18px; padding-top:14px; border-top:1px solid #2C2C33; font-family:var(--font-mono); font-size:11.5px; color:var(--rs-yellow); letter-spacing:0.1em;">
+            TEAM ROCKSTARS IT ⚡
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span class="brand-mark"><span style="color:var(--rs-yellow);">⚡</span> TEAM ROCKSTARS IT</span>
+          <span style="color:#0B0B0C; font-weight:800;">14 / 14</span>
+        </div>
+      </section>
+
+      <div id="progress-track"><div id="progress-bar"></div></div>
+    </main>
+  </div>
+
+  <!-- Floating HUD -->
+  <nav id="hud" aria-label="Presentatie bediening">
+    <button class="hud-btn" id="btn-prev" title="Vorige slide (←)">◀</button>
+    <span class="hud-counter" id="hud-counter">01 / 14</span>
+    <button class="hud-btn" id="btn-next" title="Volgende slide (→)">▶</button>
+    <span style="width:1px; height:16px; background:#2E2E36; margin:0 2px;"></span>
+    <button class="hud-btn" id="btn-overview" title="Overzicht (O)">Grid</button>
+    <button class="hud-btn" id="btn-notes" title="Speaker Notes (N)">Notes</button>
+    <button class="hud-btn" id="btn-fullscreen" title="Volledig scherm (F)">Full</button>
+    <button class="hud-btn" id="btn-print" title="Exporteer als PDF (P)">PDF</button>
+  </nav>
+
+  <!-- Speaker Notes Drawer -->
+  <aside id="notes-drawer" aria-label="Speaker Notes">
+    <div class="notes-top">
+      <div class="notes-meta">
+        <strong style="color:var(--rs-yellow); letter-spacing:0.08em;">SPEAKER NOTES</strong>
+        <span id="notes-slide-title">Slide 1</span>
+        <span class="tag tag-dark" id="notes-slide-time">~1 min</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <div class="timer-box">
+          <span>⏱</span>
+          <span id="talk-timer">00:00</span>
+          <button id="timer-toggle" type="button">Start</button>
+          <button id="timer-reset" type="button">Reset</button>
+        </div>
+        <button class="hud-btn" id="notes-close" type="button">✕ Sluit (N)</button>
+      </div>
+    </div>
+    <div id="notes-content"></div>
+  </aside>
+
+  <!-- Overview Grid Modal -->
+  <div id="overview-modal" role="dialog" aria-label="Slide overzicht">
+    <div style="display:flex; justify-content:space-between; align-items:center; max-width:1200px; width:100%; margin:0 auto;">
+      <div>
+        <div class="kicker">SLIDE OVERZICHT</div>
+        <h2 style="font-size:38px;">KIES EEN <span class="accent">SLIDE</span></h2>
+      </div>
+      <button class="hud-btn" id="overview-close" style="border:1px solid #3A3A44; padding:8px 16px;">✕ Sluit (Esc)</button>
+    </div>
+    <div class="overview-grid" id="overview-grid" style="max-width:1200px; width:100%; margin:20px auto 0;"></div>
+  </div>
+
+  <!-- Backup Interactive Demo Terminal Modal -->
+  <div id="demo-modal" role="dialog" aria-label="Backup Demo Terminal">
+    <div class="demo-shell">
+      <div class="demo-tabs">
+        <button class="demo-tab active" data-demo="step1">1. Stop Hook (BLOCKED)</button>
+        <button class="demo-tab" data-demo="step2">2. Lokale CLI's (DEVOPS-142)</button>
+        <button class="demo-tab" data-demo="step3">3. Policy Gate (PASS)</button>
+        <button class="demo-tab" data-demo="bonus-k8s">Bonus: Broken K8s</button>
+        <button class="demo-tab" data-demo="bonus-bamboo">Bonus: Bamboo Logs</button>
+        <button class="hud-btn" id="demo-close" style="margin-left:auto; border:1px solid #3A3A44;">✕ Sluit (Esc)</button>
+      </div>
+      <div id="demo-output"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const total = slides.length;
+      let current = 0;
+
+      const hudCounter = document.getElementById('hud-counter');
+      const progressBar = document.getElementById('progress-bar');
+      const notesContent = document.getElementById('notes-content');
+      const notesTitle = document.getElementById('notes-slide-title');
+      const notesTime = document.getElementById('notes-slide-time');
+      const btnNotes = document.getElementById('btn-notes');
+      const overviewModal = document.getElementById('overview-modal');
+      const overviewGrid = document.getElementById('overview-grid');
+      const demoModal = document.getElementById('demo-modal');
+      const demoOutput = document.getElementById('demo-output');
+
+      function pad(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      /* Scale 1280x720 canvas cleanly to any screen */
+      function updateScale() {
+        const notesHeight = document.body.classList.contains('notes-open') ? 220 : 0;
+        const availW = window.innerWidth - 36;
+        const availH = window.innerHeight - notesHeight - 36;
+        const scale = Math.max(0.25, Math.min(availW / 1280, availH / 720));
+        document.documentElement.style.setProperty('--slide-scale', scale.toFixed(4));
+      }
+
+      function showSlide(index, updateHash = true) {
+        const nextIdx = Math.max(0, Math.min(total - 1, index));
+        slides.forEach((s, i) => {
+          s.classList.remove('active', 'prev');
+          if (i === nextIdx) s.classList.add('active');
+          else if (i < nextIdx) s.classList.add('prev');
+        });
+        current = nextIdx;
+
+        hudCounter.textContent = `${pad(current + 1)} / ${pad(total)}`;
+        progressBar.style.width = `${((current + 1) / total) * 100}%`;
+
+        const activeSlide = slides[current];
+        notesTitle.textContent = `Slide ${current + 1}: ${activeSlide.dataset.title || ''}`;
+        notesTime.textContent = activeSlide.dataset.time || '';
+        notesContent.textContent = activeSlide.dataset.notes || '';
+
+        if (updateHash) {
+          history.replaceState(null, '', `#slide-${current + 1}`);
+        }
+        renderOverviewSelection();
+      }
+
+      /* Build Overview Grid */
+      function buildOverview() {
+        overviewGrid.innerHTML = '';
+        slides.forEach((s, idx) => {
+          const item = document.createElement('div');
+          item.className = 'overview-item';
+          item.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <span style="font-family:var(--font-mono); font-size:12px; font-weight:700; color:var(--rs-yellow);">SLIDE ${pad(idx + 1)}</span>
+              <span style="font-family:var(--font-mono); font-size:11px; color:var(--rs-muted);">${s.dataset.time || ''}</span>
+            </div>
+            <div style="font-family:var(--font-display); font-size:22px; font-weight:800; text-transform:uppercase; line-height:1.1; color:#FFF;">
+              ${s.dataset.title || 'Slide'}
+            </div>
+          `;
+          item.addEventListener('click', () => {
+            showSlide(idx);
+            overviewModal.classList.remove('open');
+          });
+          overviewGrid.appendChild(item);
+        });
+        renderOverviewSelection();
+      }
+
+      function renderOverviewSelection() {
+        const items = overviewGrid.querySelectorAll('.overview-item');
+        items.forEach((el, i) => el.classList.toggle('current', i === current));
+      }
+
+      function toggleNotes() {
+        document.body.classList.toggle('notes-open');
+        btnNotes.classList.toggle('active', document.body.classList.contains('notes-open'));
+        setTimeout(updateScale, 60);
+        updateScale();
+      }
+
+      function toggleOverview() {
+        overviewModal.classList.toggle('open');
+      }
+
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.();
+        } else {
+          document.exitFullscreen?.();
+        }
+      }
+
+      /* Interactive Architecture Diagram Inspector (Slide 5) */
+      const archDetails = {
+        orchestrator: {
+          title: 'AI CODING AGENT + ORCHESTRATOR (.github/copilot-instructions.md)',
+          body: 'Classificeert elk verzoek naar een taaktype (bijv. story_execution of code_review), geeft minimale context door aan de juiste subagent en verplicht de stop-hook vóór afronding.'
+        },
+        subagents: {
+          title: 'SUBAGENTS (.github/agents/)',
+          body: 'Gespecialiseerde rollen (story-writer, story-executor, code-reviewer, platform-ops) die elk in een eigen schone context draaien — geen vervuilde mega-chats.'
+        },
+        skills: {
+          title: 'MICRO-SKILLS (.github/skills/*/SKILL.md)',
+          body: 'Korte, taakgerichte playbooks (< 40 regels) die just-in-time geladen worden met exacte CLI-commando’s en guardrails.'
+        },
+        policy: {
+          title: 'POLICY & STOP HOOK (policies/ + hooks/verify_evidence.py)',
+          body: 'Dwingt "No Evidence, No Done" deterministisch af. Geeft exit code 2 (BLOCKED) met de exacte ontbrekende checks zolang vers bewijs ontbreekt.'
+        },
+        cli: {
+          title: 'LOKALE DETERMINISTISCHE CLI-TOOLS (./tools/)',
+          body: 'Python/Bash wrappers rond Jira, Bamboo, Confluence, Rancher/K8s en linters. Geen MCP vereist, filteren ruis vóór de LLM en loggen automatisch bewijs.'
+        },
+        evidence: {
+          title: 'EVIDENCE TRAIL (.evidence/evidence_log.jsonl)',
+          body: 'Append-only JSONL-log met tijdgestempelde PASS/FAIL resultaten per tool-uitvoer. Binnen max_age_minutes (60m) direct verifieerbaar door de Stop Hook.'
+        }
+      };
+
+      document.querySelectorAll('.arch-node').forEach((node) => {
+        const activate = () => {
+          document.querySelectorAll('.arch-node').forEach((n) => n.classList.remove('selected'));
+          node.classList.add('selected');
+          const key = node.dataset.arch;
+          const info = archDetails[key];
+          if (info) {
+            document.getElementById('arch-detail-title').textContent = info.title;
+            document.getElementById('arch-detail-body').textContent = info.body;
+          }
+        };
+        node.addEventListener('click', activate);
+        node.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            e.stopPropagation();
+            activate();
+          }
+        });
+      });
+
+      /* Backup Terminal Demo Modal (Slide 11) */
+      const demoSnippets = {
+        step1: `<span style="color:#FFE000;font-weight:700;">========================================================================
+  STAP 1/3 — AGENT PROBEERT TE STOPPEN ZONDER BEWIJS (STOP HOOK)
+========================================================================</span>
+
+<span style="color:#38BDF8;">▶ Policy Gate controleren vóórdat er lokaal bewijs is verzameld</span>
+<span style="color:#71717A;">  $ python3 hooks/verify_evidence.py --task-type story_execution</span>
+{
+  <span style="color:#FFE000;">"status"</span>: <span style="color:#EF4444;font-weight:700;">"BLOCKED"</span>,
+  <span style="color:#FFE000;">"task_type"</span>: "story_execution",
+  <span style="color:#FFE000;">"reason"</span>: "Policy gate weigert afronding: niet alle verplichte bewijsstukken zijn groen.",
+  <span style="color:#FFE000;">"passed_count"</span>: 0,
+  <span style="color:#FFE000;">"required_count"</span>: 6,
+  <span style="color:#FFE000;">"missing_evidence"</span>: [
+    "jira_story_read", "lint_passed", "tests_passed",
+    "k8s_manifest_validated", "bamboo_status_checked", "jira_comment_posted"
+  ]
+}
+  Status: <span style="color:#EF4444;font-weight:700;">GEBLOKKEERD zoals verwacht (exit 2)</span>`,
+
+        step2: `<span style="color:#FFE000;font-weight:700;">========================================================================
+  STAP 2/3 — SUBAGENT + SKILLS + LOKALE TOOLS (GEEN MCP)
+========================================================================</span>
+
+<span style="color:#38BDF8;">▶ Jira Skill: Story DEVOPS-142 ophalen</span>
+  { "key": "DEVOPS-142", "summary": "Voeg /healthz en /readyz endpoints + K8s probes toe", "confluence_ref": "CONF-301" }
+  Status: <span style="color:#22C55E;font-weight:700;">OK (exit 0)</span>
+
+<span style="color:#38BDF8;">▶ Confluence Skill: ADR-301 ophalen</span>
+  { "id": "CONF-301", "title": "ADR-301: Kubernetes Probes, Resource Limits & Security Baseline" }
+  Status: <span style="color:#22C55E;font-weight:700;">OK (exit 0)</span>
+
+<span style="color:#38BDF8;">▶ Quality Skill: Python lint &amp; unittest</span>
+  lint (demo_app): <span style="color:#22C55E;">PASS (0 issues)</span>  |  unittest (tests): <span style="color:#22C55E;">PASS (OK)</span>
+
+<span style="color:#38BDF8;">▶ K8s Skill: Manifest valideren tegen ADR-301</span>
+  { "file": "k8s/deployment.yaml", "status": <span style="color:#22C55E;">"PASS"</span>, "violations": [] }
+
+<span style="color:#38BDF8;">▶ Bamboo Skill &amp; Jira Comment</span>
+  Bamboo DEVOPS-SVC-88: <span style="color:#22C55E;">Successful (74s)</span>  |  Jira comment geplaatst op DEVOPS-142`,
+
+        step3: `<span style="color:#FFE000;font-weight:700;">========================================================================
+  STAP 3/3 — POLICY GATE OPNIEUW CONTROLEREN (NO EVIDENCE, NO DONE)
+========================================================================</span>
+
+<span style="color:#38BDF8;">▶ Stop-hook her-evalueren met verzamelde evidence trail</span>
+<span style="color:#71717A;">  $ python3 hooks/verify_evidence.py --task-type story_execution</span>
+{
+  <span style="color:#FFE000;">"status"</span>: <span style="color:#22C55E;font-weight:700;">"PASS"</span>,
+  <span style="color:#FFE000;">"task_type"</span>: "story_execution",
+  <span style="color:#FFE000;">"message"</span>: "Alle verplichte bewijsstukken zijn aanwezig en gevalideerd. Afronding toegestaan.",
+  <span style="color:#FFE000;">"passed_count"</span>: <span style="color:#22C55E;font-weight:700;">6</span>,
+  <span style="color:#FFE000;">"required_count"</span>: 6,
+  <span style="color:#FFE000;">"evidence"</span>: [
+    "jira_story_read (PASS)", "lint_passed (PASS)", "tests_passed (PASS)",
+    "k8s_manifest_validated (PASS)", "bamboo_status_checked (PASS)", "jira_comment_posted (PASS)"
+  ]
+}
+  Status: <span style="color:#22C55E;font-weight:700;">OK (exit 0)</span>`,
+
+        'bonus-k8s': `<span style="color:#38BDF8;">$ python3 tools/quality_cli.py validate-k8s --file k8s/deployment-broken-demo.yaml</span>
+{
+  <span style="color:#FFE000;">"check"</span>: "validate-k8s",
+  <span style="color:#FFE000;">"file"</span>: "k8s/deployment-broken-demo.yaml",
+  <span style="color:#FFE000;">"status"</span>: <span style="color:#EF4444;font-weight:700;">"FAIL"</span>,
+  <span style="color:#FFE000;">"violations"</span>: [
+    <span style="color:#FCA5A5;">"livenessProbe ontbreekt (vereist per ADR-301)"</span>,
+    <span style="color:#FCA5A5;">"readinessProbe ontbreekt (vereist per ADR-301)"</span>,
+    <span style="color:#FCA5A5;">"resources.limits ontbreekt"</span>,
+    <span style="color:#FCA5A5;">"resources.requests ontbreekt"</span>,
+    <span style="color:#FCA5A5;">"securityContext.runAsNonRoot: true ontbreekt"</span>,
+    <span style="color:#FCA5A5;">"Container image gebruikt ':latest' — pin altijd een specifieke tag"</span>
+  ]
+}
+<span style="color:#71717A;">Exit code: 1 — deterministisch gevangen zonder extra LLM-tokens!</span>`,
+
+        'bonus-bamboo': `<span style="color:#38BDF8;">$ python3 tools/bamboo_cli.py logs --build DEVOPS-LEGACY-41 --errors-only</span>
+{
+  <span style="color:#FFE000;">"build"</span>: "DEVOPS-LEGACY-41",
+  <span style="color:#FFE000;">"returned_lines_count"</span>: 3,
+  <span style="color:#FFE000;">"lines"</span>: [
+    <span style="color:#FCA5A5;">"[ERROR] k8s/deployment.yaml: readinessProbe missing (ADR-301 violation)"</span>,
+    <span style="color:#FCA5A5;">"[ERROR] k8s/deployment.yaml: container image uses ':latest' tag"</span>,
+    <span style="color:#FCA5A5;">"[FAIL] Stage 'K8s Manifest Check' exited with code 1"</span>
+  ]
+}
+<span style="color:#22C55E;">→ 3 relevante foutregels naar de LLM i.p.v. 10.000 regels ruwe buildlog.</span>`
+      };
+
+      function showDemoTab(key) {
+        document.querySelectorAll('.demo-tab').forEach((t) => {
+          t.classList.toggle('active', t.dataset.demo === key);
+        });
+        demoOutput.innerHTML = demoSnippets[key] || '';
+      }
+
+      document.getElementById('open-demo-btn').addEventListener('click', () => {
+        showDemoTab('step1');
+        demoModal.classList.add('open');
+      });
+
+      document.querySelectorAll('.demo-tab').forEach((tab) => {
+        tab.addEventListener('click', () => showDemoTab(tab.dataset.demo));
+      });
+
+      document.getElementById('demo-close').addEventListener('click', () => {
+        demoModal.classList.remove('open');
+      });
+
+      /* Speaker Timer */
+      let timerSeconds = 0;
+      let timerInterval = null;
+      const timerDisplay = document.getElementById('talk-timer');
+      const timerToggle = document.getElementById('timer-toggle');
+
+      function renderTimer() {
+        const m = Math.floor(timerSeconds / 60);
+        const s = timerSeconds % 60;
+        timerDisplay.textContent = `${pad(m)}:${pad(s)}`;
+      }
+
+      timerToggle.addEventListener('click', () => {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          timerToggle.textContent = 'Start';
+        } else {
+          timerInterval = setInterval(() => {
+            timerSeconds += 1;
+            renderTimer();
+          }, 1000);
+          timerToggle.textContent = 'Pauze';
+        }
+      });
+
+      document.getElementById('timer-reset').addEventListener('click', () => {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerSeconds = 0;
+        timerToggle.textContent = 'Start';
+        renderTimer();
+      });
+
+      /* HUD buttons */
+      document.getElementById('btn-prev').addEventListener('click', () => showSlide(current - 1));
+      document.getElementById('btn-next').addEventListener('click', () => showSlide(current + 1));
+      document.getElementById('btn-overview').addEventListener('click', toggleOverview);
+      document.getElementById('overview-close').addEventListener('click', () => overviewModal.classList.remove('open'));
+      document.getElementById('btn-notes').addEventListener('click', toggleNotes);
+      document.getElementById('notes-close').addEventListener('click', toggleNotes);
+      document.getElementById('btn-fullscreen').addEventListener('click', toggleFullscreen);
+      document.getElementById('btn-print').addEventListener('click', () => window.print());
+
+      /* Keyboard shortcuts */
+      document.addEventListener('keydown', (e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+        if (e.key === 'Escape') {
+          demoModal.classList.remove('open');
+          overviewModal.classList.remove('open');
+          return;
+        }
+        if (demoModal.classList.contains('open') || overviewModal.classList.contains('open')) {
+          return;
+        }
+
+        switch (e.key) {
+          case 'ArrowRight':
+          case 'PageDown':
+          case ' ':
+            e.preventDefault();
+            showSlide(current + 1);
+            break;
+          case 'ArrowLeft':
+          case 'PageUp':
+            e.preventDefault();
+            showSlide(current - 1);
+            break;
+          case 'Home':
+            e.preventDefault();
+            showSlide(0);
+            break;
+          case 'End':
+            e.preventDefault();
+            showSlide(total - 1);
+            break;
+          case 'n':
+          case 'N':
+            e.preventDefault();
+            toggleNotes();
+            break;
+          case 'o':
+          case 'O':
+          case 'g':
+          case 'G':
+            e.preventDefault();
+            toggleOverview();
+            break;
+          case 'f':
+          case 'F':
+            e.preventDefault();
+            toggleFullscreen();
+            break;
+          case 'p':
+          case 'P':
+            e.preventDefault();
+            window.print();
+            break;
+        }
+      });
+
+      /* Touch swipe support */
+      let touchStartX = null;
+      document.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+      document.addEventListener('touchend', (e) => {
+        if (touchStartX === null) return;
+        const dx = e.changedTouches[0].screenX - touchStartX;
+        if (Math.abs(dx) > 50) {
+          showSlide(dx < 0 ? current + 1 : current - 1);
+        }
+        touchStartX = null;
+      }, { passive: true });
+
+      window.addEventListener('resize', updateScale);
+
+      /* Init from hash */
+      buildOverview();
+      const hashMatch = window.location.hash.match(/^#slide-(\d+)$/);
+      const startIdx = hashMatch ? parseInt(hashMatch[1], 10) - 1 : 0;
+      showSlide(startIdx, false);
+      updateScale();
+    })();
+  </script>
+</body>
+</html>

@@ -1,12 +1,44 @@
 #!/usr/bin/env python3
 """Lokale Bamboo CLI-wrapper met tokenzuinige logfiltering."""
 import argparse
+import json
 import os
 import sys
+import urllib.parse
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from tools.common import emit_json, http_json, is_demo_mode, load_demo_json, record_evidence
+from tools.common import (
+    emit_json,
+    http_json,
+    http_request,
+    is_demo_mode,
+    load_demo_json,
+    record_evidence,
+    require_env,
+    run_cli,
+)
+
+ERROR_KEYWORDS = ("ERROR", "FAIL", "ASSERT", "EXCEPTION")
+
+
+def _filter_log_lines(lines: list[str], errors_only: bool) -> list[str]:
+    if errors_only:
+        return [line for line in lines if any(k in line.upper() for k in ERROR_KEYWORDS)][:15]
+    return lines[-30:]
+
+
+def _extract_bamboo_log_lines(raw_text: str) -> list[str]:
+    """Ondersteunt zowel Bamboo JSON logEntries als plain-text buildlogs."""
+    stripped = raw_text.strip()
+    if stripped.startswith("{"):
+        try:
+            parsed = json.loads(stripped)
+            entries = (parsed.get("logEntries") or {}).get("logEntry") or []
+            return [e.get("unstyledLog") or e.get("log") or "" for e in entries if isinstance(e, dict)]
+        except json.JSONDecodeError:
+            pass
+    return raw_text.splitlines()
 
 
 def cmd_status(args):
@@ -25,13 +57,19 @@ def cmd_status(args):
             "failed_stage": plan.get("failed_stage"),
         }
     else:
-        base = os.environ["BAMBOO_BASE_URL"].rstrip("/")
-        raw = http_json(f"{base}/rest/api/latest/result/{args.plan}/latest.json", os.environ["BAMBOO_API_TOKEN"])
+        base = require_env("BAMBOO_BASE_URL").rstrip("/")
+        token = require_env("BAMBOO_API_TOKEN")
+        plan_q = urllib.parse.quote(args.plan, safe="")
+        raw = http_json(f"{base}/rest/api/latest/result/{plan_q}/latest.json?expand=stages", token)
+        stages = ((raw.get("stages") or {}).get("stage") or [])
+        failed_stage = next((s.get("name") for s in stages if s.get("state") == "Failed"), None)
         result = {
             "plan": args.plan,
             "latest_build": raw.get("buildResultKey"),
             "state": raw.get("buildState"),
             "duration_sec": raw.get("buildDurationInSeconds"),
+            "branch": (raw.get("plan") or {}).get("shortName"),
+            "failed_stage": failed_stage,
         }
 
     status = "PASS" if result.get("state") in ("Successful", "PASS") else "FAIL"
@@ -58,16 +96,25 @@ def cmd_logs(args):
             emit_json({"error": f"Bamboo build logs voor {args.build} niet gevonden"})
             sys.exit(1)
         lines = db["build_logs"][args.build]
-        filtered = [l for l in lines if any(k in l.upper() for k in ("ERROR", "FAIL", "ASSERT", "EXCEPTION"))]
-        selected = filtered[:15] if args.errors_only else lines[-30:]
-        result = {
-            "build": args.build,
-            "raw_lines_count": len(lines),
-            "returned_lines_count": len(selected),
-            "lines": selected,
-        }
     else:
-        result = {"build": args.build, "note": "Configureer live log endpoint op basis van jouw Bamboo versie."}
+        base = require_env("BAMBOO_BASE_URL").rstrip("/")
+        token = require_env("BAMBOO_API_TOKEN")
+        build_q = urllib.parse.quote(args.build, safe="")
+        template = os.getenv(
+            "BAMBOO_LOG_URL_TEMPLATE",
+            "{base}/rest/api/latest/result/{build}.json?expand=logEntries",
+        )
+        url = template.format(base=base, build=build_q)
+        raw_text = http_request(url, token, accept="application/json, text/plain;q=0.9")
+        lines = _extract_bamboo_log_lines(raw_text)
+
+    selected = _filter_log_lines(lines, errors_only=args.errors_only)
+    result = {
+        "build": args.build,
+        "raw_lines_count": len(lines),
+        "returned_lines_count": len(selected),
+        "lines": selected,
+    }
     emit_json(result)
 
 
@@ -81,12 +128,10 @@ def cmd_trigger(args):
             "note": "Controleer de uiteindelijke buildstatus met 'bamboo_cli.py status' voor evidence.",
         }
     else:
-        base = os.environ["BAMBOO_BASE_URL"].rstrip("/")
-        raw = http_json(
-            f"{base}/rest/api/latest/queue/{args.plan}.json",
-            os.environ["BAMBOO_API_TOKEN"],
-            method="POST",
-        )
+        base = require_env("BAMBOO_BASE_URL").rstrip("/")
+        token = require_env("BAMBOO_API_TOKEN")
+        plan_q = urllib.parse.quote(args.plan, safe="")
+        raw = http_json(f"{base}/rest/api/latest/queue/{plan_q}.json", token, method="POST")
         result = {
             "plan": args.plan,
             "triggered": True,
@@ -114,7 +159,7 @@ def main():
     p_tr.set_defaults(func=cmd_trigger)
 
     args = parser.parse_args()
-    args.func(args)
+    run_cli(args.func, args)
 
 
 if __name__ == "__main__":

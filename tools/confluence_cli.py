@@ -1,13 +1,34 @@
 #!/usr/bin/env python3
 """Lokale Confluence CLI-wrapper voor runbooks & ADR's."""
 import argparse
+import html
 import os
 import sys
 import urllib.parse
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from tools.common import emit_json, http_json, is_demo_mode, load_demo_json, record_evidence, save_demo_json
+from tools.common import (
+    emit_json,
+    http_json,
+    is_demo_mode,
+    load_demo_json,
+    record_evidence,
+    require_env,
+    run_cli,
+    save_demo_json,
+)
+
+
+def _confluence_auth() -> tuple[str, str, str | None]:
+    base = require_env("CONFLUENCE_BASE_URL").rstrip("/")
+    token = require_env("CONFLUENCE_API_TOKEN")
+    user = os.getenv("CONFLUENCE_USER_EMAIL", "").strip() or None
+    return base, token, user
+
+
+def _escape_cql_term(query: str) -> str:
+    return query.replace("\\", "\\\\").replace('"', '\\"')
 
 
 def cmd_search(args):
@@ -20,16 +41,16 @@ def cmd_search(args):
             if q in p["title"].lower() or q in p["content"].lower() or q in p["summary"].lower()
         ]
     else:
-        base = os.environ["CONFLUENCE_BASE_URL"].rstrip("/")
-        cql = urllib.parse.quote(f'text ~ "{args.query}"')
-        raw = http_json(f"{base}/rest/api/content/search?cql={cql}&limit=10", os.environ["CONFLUENCE_API_TOKEN"])
+        base, token, user = _confluence_auth()
+        cql = urllib.parse.quote(f'text ~ "{_escape_cql_term(args.query)}"')
+        raw = http_json(f"{base}/rest/api/content/search?cql={cql}&limit=10", token, username=user)
         matches = [
             {
                 "id": p.get("id"),
                 "title": p.get("title"),
-                "space": p.get("space", {}).get("key"),
+                "space": (p.get("space") or {}).get("key"),
             }
-            for p in raw.get("results", [])
+            for p in raw.get("results") or []
         ]
     record_evidence(
         "confluence_checked",
@@ -48,16 +69,19 @@ def cmd_get(args):
             emit_json({"error": f"Pagina {args.page_id} niet gevonden"})
             sys.exit(1)
     else:
-        base = os.environ["CONFLUENCE_BASE_URL"].rstrip("/")
+        base, token, user = _confluence_auth()
+        page_q = urllib.parse.quote(args.page_id, safe="")
         raw = http_json(
-            f"{base}/rest/api/content/{args.page_id}?expand=body.storage,space,version",
-            os.environ["CONFLUENCE_API_TOKEN"],
+            f"{base}/rest/api/content/{page_q}?expand=body.storage,space,version",
+            token,
+            username=user,
         )
+        storage = ((raw.get("body") or {}).get("storage") or {})
         page = {
             "id": raw.get("id"),
-            "space": raw.get("space", {}).get("key"),
+            "space": (raw.get("space") or {}).get("key"),
             "title": raw.get("title"),
-            "content": raw.get("body", {}).get("storage", {}).get("value", "")[:1500],
+            "content": (storage.get("value") or "")[:1500],
         }
     record_evidence("confluence_checked", "PASS", "confluence_cli", f"Confluence pagina {args.page_id} gelezen")
     emit_json(page)
@@ -74,19 +98,32 @@ def cmd_update(args):
         save_demo_json("confluence_pages.json", db)
         result = {"updated": args.page_id, "note": args.note, "mode": "demo"}
     else:
-        base = os.environ["CONFLUENCE_BASE_URL"].rstrip("/")
-        token = os.environ["CONFLUENCE_API_TOKEN"]
-        raw = http_json(f"{base}/rest/api/content/{args.page_id}?expand=body.storage,version", token)
-        version = raw.get("version", {}).get("number", 1) + 1
-        existing_body = raw.get("body", {}).get("storage", {}).get("value", "")
+        base, token, user = _confluence_auth()
+        page_q = urllib.parse.quote(args.page_id, safe="")
+        raw = http_json(
+            f"{base}/rest/api/content/{page_q}?expand=body.storage,space,version",
+            token,
+            username=user,
+        )
+        version = ((raw.get("version") or {}).get("number") or 1) + 1
+        existing_body = (((raw.get("body") or {}).get("storage") or {}).get("value") or "")
+        safe_note = html.escape(args.note, quote=True)
         payload = {
             "id": args.page_id,
             "type": raw.get("type", "page"),
             "title": raw.get("title", ""),
             "version": {"number": version},
-            "body": {"storage": {"value": f"{existing_body}<p>Update: {args.note}</p>", "representation": "storage"}},
+            "body": {
+                "storage": {
+                    "value": f"{existing_body}<p>Update: {safe_note}</p>",
+                    "representation": "storage",
+                }
+            },
         }
-        http_json(f"{base}/rest/api/content/{args.page_id}", token, method="PUT", payload=payload)
+        space_key = (raw.get("space") or {}).get("key")
+        if space_key:
+            payload["space"] = {"key": space_key}
+        http_json(f"{base}/rest/api/content/{page_q}", token, method="PUT", payload=payload, username=user)
         result = {"updated": args.page_id, "note": args.note, "mode": "live", "version": version}
     record_evidence("confluence_checked", "PASS", "confluence_cli", f"Confluence pagina {args.page_id} bijgewerkt")
     emit_json(result)
@@ -110,7 +147,7 @@ def main():
     p_u.set_defaults(func=cmd_update)
 
     args = parser.parse_args()
-    args.func(args)
+    run_cli(args.func, args)
 
 
 if __name__ == "__main__":

@@ -8,7 +8,9 @@ description: Inspecteer Rancher clusters en Kubernetes workloads via de lokale R
 ## Commando's
 - **Cluster & project overzicht**:
   `python3 tools/rancher_k8s_cli.py clusters`
-- **Workload & pod health in namespace**:
+- **Workload overzicht in namespace**:
   `python3 tools/rancher_k8s_cli.py workloads --namespace payments`
+- **Pod health & restarts in namespace**:
+  `python3 tools/rancher_k8s_cli.py pods --namespace payments`
 - **Deployment drift/status check**:
   `python3 tools/rancher_k8s_cli.py inspect --namespace payments --deployment deploy-guard-api`

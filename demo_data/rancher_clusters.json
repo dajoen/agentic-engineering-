@@ -23,5 +23,21 @@
       "probes_configured": true,
       "restarts_24h": 0
     }
+  ],
+  "pods": [
+    {
+      "name": "deploy-guard-api-7f8d9c4b6-k9x2p",
+      "namespace": "payments",
+      "phase": "Running",
+      "containers_ready": "1/1",
+      "restarts": 0
+    },
+    {
+      "name": "deploy-guard-api-7f8d9c4b6-m4q8v",
+      "namespace": "payments",
+      "phase": "Running",
+      "containers_ready": "1/1",
+      "restarts": 0
+    }
   ]
 }

@@ -3,9 +3,10 @@
 Gebruik dit draaiboek tijdens je presentatie voor een vlekkeloze live demo (werkt volledig offline, geen VPN of live tokens nodig).
 
 ## Voorbereiding (1 minuut voor de talk)
-1. Open een terminal in de map `agentic-engineering`.
+1. Open een terminal in de root van de repository (bijv. `presentatie-ai`).
 2. Zorg voor een groot lettertype (16-18pt) zodat de zaal mee kan lezen.
 3. Open eventueel `.github/copilot-instructions.md` en `policies/evidence-policy.yaml` alvast in twee tabbladen in VS Code.
+4. Tip: `demo_runner.py` schrijft demo-mutaties naar `.evidence/demo_state/`, dus je kunt onbeperkt oefenen zonder `demo_data/` in Git te vervuilen.
 
 ## Demo-stappen op het podium
 
