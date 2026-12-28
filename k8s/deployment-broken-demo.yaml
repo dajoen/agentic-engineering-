@@ -1,4 +1,4 @@
-# Bewust ongeldig manifest voor live demo van de K8s validator & policy gate
+# Intentionally invalid manifest for live demo of the K8s validator & policy gate
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -10,4 +10,4 @@ spec:
     spec:
       containers:
         - name: api
-          image: registry.intern.bedrijf.nl/devops/deploy-guard-api:latest
+          image: registry.internal.company.com/devops/deploy-guard-api:latest

@@ -1,15 +1,15 @@
 ---
 name: python-lint-test
-description: Voer lokale Python linting en unit tests uit en leg automatisch bewijs vast.
+description: Run local Python linting and unit tests and automatically record verifiable evidence.
 ---
 
 # Skill: Python Lint & Test
 
-## Commando's
-- **Lint uitvoeren**:
+## Commands
+- **Run linter**:
   `python3 tools/quality_cli.py lint --path demo_app`
-- **Unit tests uitvoeren**:
+- **Run unit tests**:
   `python3 tools/quality_cli.py test --path tests`
 
-## Bewijs
-Beide commando's schrijven automatisch een ondertekende uitvoerregel (`lint_passed`, `tests_passed`) naar `.evidence/evidence_log.jsonl`.
+## Evidence
+Both commands automatically write a timestamped, workspace-bound entry (`lint_passed`, `tests_passed`) to `.evidence/evidence_log.jsonl`.

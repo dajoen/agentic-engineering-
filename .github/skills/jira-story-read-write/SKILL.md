@@ -1,18 +1,18 @@
 ---
 name: jira-story-read-write
-description: Lees, maak en update Jira-stories via de lokale Jira CLI zonder MCP.
+description: Read, create, and update Jira stories via the local Jira CLI wrapper (or an equivalent curated MCP tool).
 ---
 
 # Skill: Jira Story Read & Write
 
-## Commando's
-- **Story ophalen**:
+## Commands
+- **Read a story**:
   `python3 tools/jira_cli.py get DEVOPS-142`
-- **Nieuwe story aanmaken**:
-  `python3 tools/jira_cli.py create --summary "Titel" --description "Beschrijving" --criteria "AC1;AC2"`
-- **Bewijs-comment plaatsen & status updaten**:
-  `python3 tools/jira_cli.py comment DEVOPS-142 --message "Geïmplementeerd en gevalideerd (lint/test/k8s PASS)."`
+- **Create a new story**:
+  `python3 tools/jira_cli.py create --summary "Title" --description "Description" --criteria "AC1;AC2"`
+- **Post evidence comment & transition status**:
+  `python3 tools/jira_cli.py comment DEVOPS-142 --message "Implemented and verified (lint/test/k8s PASS)."`
   `python3 tools/jira_cli.py transition DEVOPS-142 --status "In Review"`
 
-## Token-tip
-Haal altijd één specifiek ticket op in plaats van hele sprints of borden.
+## Token Tip
+Always fetch one specific ticket instead of entire sprints or boards.

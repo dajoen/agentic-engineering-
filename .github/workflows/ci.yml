@@ -1,0 +1,95 @@
+name: CI — Agentic DevOps Evidence Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  evidence-gate:
+    name: Evidence Policy Gate (No Evidence, No Done)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Collect lint evidence
+        id: lint
+        continue-on-error: true
+        run: python3 tools/quality_cli.py lint --path .
+
+      - name: Collect unit test evidence
+        id: tests
+        continue-on-error: true
+        run: python3 tools/quality_cli.py test --path tests
+
+      - name: Collect Kubernetes manifest validation evidence
+        id: k8s
+        continue-on-error: true
+        run: python3 tools/quality_cli.py validate-k8s --file k8s/deployment.yaml
+
+      - name: Enforce Evidence Policy Gate (code_review)
+        run: python3 hooks/verify_evidence.py --task-type code_review --github-summary
+
+      - name: Upload evidence trail artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidence-trail
+          path: .evidence/evidence_log.jsonl
+          if-no-files-found: error
+
+  e2e-demo-matrix:
+    name: End-to-End Offline Demo (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Run GitHub-native offline stage demo
+        env:
+          DEMO_MODE: "true"
+          NO_COLOR: "1"
+        run: python3 demo_runner_github.py
+
+      - name: Run Atlassian/DevOps offline stage demo
+        env:
+          DEMO_MODE: "true"
+          NO_COLOR: "1"
+        run: python3 demo_runner.py
+
+      - name: Verify broken demo manifest is caught deterministically
+        run: |
+          if python3 tools/quality_cli.py validate-k8s --file k8s/deployment-broken-demo.yaml --no-evidence; then
+            echo "Expected k8s/deployment-broken-demo.yaml to fail validation!"
+            exit 1
+          fi
+          echo "Broken manifest blocked as expected."
+
+      - name: Verify curated MCP stdio server responds cleanly
+        env:
+          DEMO_MODE: "true"
+        run: |
+          printf '{"jsonrpc":"2.0","id":1,"method":"tools/list"}\n{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_ci_error_logs","arguments":{"run_id":52291855600,"errors_only":true}}}\n' | python3 tools/mcp_server.py
+
+      - name: Ensure demo run did not dirty tracked files
+        run: git diff --exit-code

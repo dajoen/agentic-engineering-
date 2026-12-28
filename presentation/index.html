@@ -1,0 +1,2570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agentic Engineering Framework — Team Rockstars IT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --rs-yellow: #FFE000;
+      --rs-yellow-dim: #E0C400;
+      --rs-yellow-glow: rgba(255, 224, 0, 0.16);
+      --rs-black: #0B0B0C;
+      --rs-surface: #141416;
+      --rs-card: #1B1B1F;
+      --rs-card-hover: #222228;
+      --rs-border: #2C2C33;
+      --rs-text: #F7F7F8;
+      --rs-muted: #A1A1AA;
+      --rs-green: #22C55E;
+      --rs-green-bg: rgba(34, 197, 94, 0.14);
+      --rs-red: #EF4444;
+      --rs-red-bg: rgba(239, 68, 68, 0.14);
+      --rs-cyan: #38BDF8;
+      --rs-cyan-bg: rgba(56, 189, 248, 0.14);
+      --font-display: 'Barlow Condensed', 'Arial Narrow', 'Impact', system-ui, sans-serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, monospace;
+      --slide-w: 1280px;
+      --slide-h: 720px;
+      --slide-scale: 1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #050506;
+      color: var(--rs-text);
+      font-family: var(--font-body);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    /* Stage wrapper */
+    #viewport {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 40%, #161619 0%, #050506 78%);
+      transition: padding-bottom 0.25s ease;
+    }
+
+    body.notes-open #viewport {
+      padding-bottom: 220px;
+    }
+
+    #deck {
+      position: relative;
+      width: var(--slide-w);
+      height: var(--slide-h);
+      transform: scale(var(--slide-scale));
+      transform-origin: center center;
+      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.06);
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--rs-black);
+    }
+
+    /* Slide base */
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 1280px;
+      height: 720px;
+      padding: 52px 64px 62px 64px;
+      display: flex;
+      flex-direction: column;
+      background: var(--rs-black);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(28px);
+      transition: opacity 0.28s ease, transform 0.28s ease, visibility 0.28s;
+      overflow: hidden;
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(0);
+      z-index: 2;
+    }
+
+    .slide.prev {
+      transform: translateX(-28px);
+    }
+
+    /* Subtle dot/grid background texture */
+    .slide::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+      background-size: 28px 28px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .slide > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Yellow full-bleed impact slide */
+    .slide.theme-yellow {
+      background: var(--rs-yellow);
+      color: var(--rs-black);
+    }
+
+    .slide.theme-yellow::before {
+      background-image: radial-gradient(rgba(0, 0, 0, 0.09) 1px, transparent 1px);
+    }
+
+    /* Top yellow accent stripe */
+    .top-stripe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: var(--rs-yellow);
+      z-index: 5;
+    }
+
+    .slide.theme-yellow .top-stripe {
+      background: var(--rs-black);
+    }
+
+    /* Decorative diagonal slash */
+    .hero-slash {
+      position: absolute;
+      top: -40px;
+      right: -90px;
+      width: 470px;
+      height: 820px;
+      background: var(--rs-yellow);
+      transform: skewX(-14deg);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .hero-slash-dark {
+      position: absolute;
+      top: -40px;
+      right: 330px;
+      width: 24px;
+      height: 820px;
+      background: rgba(255, 224, 0, 0.22);
+      transform: skewX(-14deg);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Slide Header */
+    .slide-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 28px;
+      border-bottom: 1px solid var(--rs-border);
+      padding-bottom: 16px;
+    }
+
+    .slide.theme-yellow .slide-header {
+      border-bottom-color: rgba(11, 11, 12, 0.2);
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--rs-yellow);
+      margin-bottom: 6px;
+    }
+
+    .slide.theme-yellow .kicker {
+      color: var(--rs-black);
+    }
+
+    .kicker-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--rs-yellow);
+      color: var(--rs-black);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%);
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-family: var(--font-display);
+      font-size: 80px;
+      font-weight: 900;
+      line-height: 0.94;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+    }
+
+    h2 {
+      font-family: var(--font-display);
+      font-size: 50px;
+      font-weight: 800;
+      line-height: 0.98;
+      letter-spacing: 0.005em;
+      text-transform: uppercase;
+    }
+
+    h3 {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.08;
+      text-transform: uppercase;
+      letter-spacing: 0.01em;
+    }
+
+    .accent {
+      color: var(--rs-yellow);
+    }
+
+    .subtitle {
+      font-size: 20px;
+      line-height: 1.45;
+      color: var(--rs-muted);
+      font-weight: 400;
+    }
+
+    /* Slide Footer */
+    .slide-footer {
+      position: absolute;
+      bottom: 18px;
+      left: 64px;
+      right: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: #6B6B76;
+      z-index: 4;
+    }
+
+    .slide.theme-yellow .slide-footer {
+      color: rgba(11, 11, 12, 0.72);
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    /* Reusable layout grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .grid-2-wide {
+      display: grid;
+      grid-template-columns: 1.18fr 0.82fr;
+      gap: 26px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .card {
+      background: var(--rs-card);
+      border: 1px solid var(--rs-border);
+      border-radius: 8px;
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-yellow-top {
+      border-top: 4px solid var(--rs-yellow);
+    }
+
+    .card-red-top {
+      border-top: 4px solid var(--rs-red);
+    }
+
+    .card-green-top {
+      border-top: 4px solid var(--rs-green);
+    }
+
+    .card-cyan-top {
+      border-top: 4px solid var(--rs-cyan);
+    }
+
+    .card p {
+      font-size: 15.5px;
+      line-height: 1.5;
+      color: #D4D4D8;
+    }
+
+    .num-badge {
+      font-family: var(--font-display);
+      font-size: 42px;
+      font-weight: 900;
+      line-height: 1;
+      color: var(--rs-yellow);
+    }
+
+    /* Callout bar */
+    .callout {
+      margin-top: 18px;
+      background: linear-gradient(90deg, rgba(255, 224, 0, 0.14) 0%, rgba(255, 224, 0, 0.04) 100%);
+      border-left: 5px solid var(--rs-yellow);
+      border-radius: 0 8px 8px 0;
+      padding: 15px 22px;
+      font-size: 17px;
+      line-height: 1.45;
+      color: var(--rs-text);
+      font-weight: 500;
+    }
+
+    .callout strong {
+      color: var(--rs-yellow);
+    }
+
+    /* Code blocks */
+    .code-window {
+      background: #0D0E12;
+      border: 1px solid #2A2D37;
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      user-select: text;
+    }
+
+    .code-header {
+      background: #171920;
+      padding: 9px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #262933;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--rs-muted);
+    }
+
+    .code-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .code-dots span {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #363945;
+    }
+
+    .code-dots span:first-child { background: #EF4444; }
+    .code-dots span:nth-child(2) { background: #FFE000; }
+    .code-dots span:nth-child(3) { background: #22C55E; }
+
+    pre {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      line-height: 1.55;
+      padding: 16px 18px;
+      color: #E4E4E7;
+      overflow: hidden;
+      white-space: pre-wrap;
+    }
+
+    .tok-key { color: var(--rs-yellow); }
+    .tok-str { color: #86EFAC; }
+    .tok-cmd { color: var(--rs-cyan); }
+    .tok-com { color: #71717A; }
+    .tok-err { color: #FCA5A5; }
+    .tok-ok  { color: #4ADE80; font-weight: 700; }
+
+    /* Lists */
+    .rs-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .rs-list li {
+      position: relative;
+      padding-left: 24px;
+      font-size: 16px;
+      line-height: 1.48;
+      color: #E4E4E7;
+    }
+
+    .rs-list li::before {
+      content: "⚡";
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--rs-yellow);
+      font-size: 14px;
+    }
+
+    .rs-list.compact li {
+      font-size: 14.5px;
+      line-height: 1.42;
+      gap: 8px;
+    }
+
+    .tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 4px;
+      letter-spacing: 0.04em;
+    }
+
+    .tag-yellow { background: var(--rs-yellow); color: var(--rs-black); }
+    .tag-green  { background: var(--rs-green-bg); color: #4ADE80; border: 1px solid rgba(34,197,94,0.35); }
+    .tag-red    { background: var(--rs-red-bg); color: #F87171; border: 1px solid rgba(239,68,68,0.35); }
+    .tag-cyan   { background: var(--rs-cyan-bg); color: #7DD3FC; border: 1px solid rgba(56,189,248,0.35); }
+    .tag-dark   { background: #27272D; color: #E4E4E7; border: 1px solid #3A3A44; }
+
+    /* Comparison table */
+    .cmp-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 8px;
+      font-size: 15.5px;
+    }
+
+    .cmp-table th {
+      text-align: left;
+      padding: 10px 18px;
+      font-family: var(--font-display);
+      font-size: 22px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .cmp-table td {
+      padding: 13px 18px;
+      background: var(--rs-card);
+      border-top: 1px solid var(--rs-border);
+      border-bottom: 1px solid var(--rs-border);
+      line-height: 1.4;
+    }
+
+    .cmp-table td:first-child {
+      border-left: 1px solid var(--rs-border);
+      border-radius: 6px 0 0 6px;
+      font-weight: 700;
+      color: var(--rs-yellow);
+      width: 21%;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      text-transform: uppercase;
+    }
+
+    .cmp-table td:nth-child(2) {
+      color: #A1A1AA;
+      width: 39%;
+    }
+
+    .cmp-table td:last-child {
+      border-right: 1px solid rgba(255, 224, 0, 0.35);
+      border-left: 3px solid var(--rs-yellow);
+      border-radius: 0 6px 6px 0;
+      color: #F4F4F5;
+      background: #1F1F18;
+      width: 40%;
+      font-weight: 500;
+    }
+
+    /* Interactive Architecture SVG */
+    .arch-node {
+      cursor: pointer;
+      transition: filter 0.18s ease, transform 0.18s ease;
+    }
+
+    .arch-node:hover {
+      filter: brightness(1.18);
+    }
+
+    .arch-node.selected rect.node-box {
+      stroke: #FFE000;
+      stroke-width: 3;
+    }
+
+    .arch-inspector {
+      margin-top: 12px;
+      background: #17171B;
+      border: 1px solid var(--rs-border);
+      border-left: 4px solid var(--rs-yellow);
+      border-radius: 6px;
+      padding: 13px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      min-height: 68px;
+    }
+
+    /* Role pills on slide 6 */
+    .role-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #16161A;
+      border: 1px solid var(--rs-border);
+      border-radius: 6px;
+      padding: 11px 15px;
+      gap: 12px;
+    }
+
+    .role-name {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--rs-yellow);
+      white-space: nowrap;
+    }
+
+    .role-desc {
+      font-size: 13.5px;
+      color: #D4D4D8;
+      flex: 1;
+    }
+
+    /* Bar chart on slide 9 */
+    .bar-track {
+      height: 44px;
+      background: #141418;
+      border: 1px solid var(--rs-border);
+      border-radius: 6px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .bar-fill {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 15px;
+      white-space: nowrap;
+    }
+
+    /* Demo button */
+    .btn-rock {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--rs-black);
+      color: var(--rs-yellow);
+      border: 2px solid var(--rs-black);
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 12px 24px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-rock:hover {
+      transform: translateY(-2px);
+      background: #1F1F24;
+    }
+
+    /* Progress bar on deck bottom */
+    #progress-track {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      z-index: 10;
+    }
+
+    #progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--rs-yellow);
+      transition: width 0.25s ease;
+    }
+
+    /* Floating control HUD */
+    #hud {
+      position: fixed;
+      bottom: 14px;
+      right: 18px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(18, 18, 22, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid #2E2E36;
+      padding: 6px 10px;
+      border-radius: 999px;
+      z-index: 60;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      transition: bottom 0.25s ease;
+    }
+
+    body.notes-open #hud {
+      bottom: 230px;
+    }
+
+    .hud-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: #D4D4D8;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .hud-btn:hover {
+      background: #27272E;
+      color: var(--rs-yellow);
+    }
+
+    .hud-btn.active {
+      background: var(--rs-yellow);
+      color: var(--rs-black);
+    }
+
+    .hud-counter {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--rs-yellow);
+      padding: 0 8px;
+    }
+
+    /* Speaker Notes Drawer */
+    #notes-drawer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 215px;
+      background: #111114;
+      border-top: 2px solid var(--rs-yellow);
+      z-index: 55;
+      transform: translateY(100%);
+      transition: transform 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      padding: 14px 28px;
+    }
+
+    body.notes-open #notes-drawer {
+      transform: translateY(0);
+    }
+
+    .notes-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #26262E;
+    }
+
+    .notes-meta {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--rs-muted);
+    }
+
+    .timer-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #1C1C22;
+      border: 1px solid #30303A;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--rs-yellow);
+      font-weight: 700;
+    }
+
+    .timer-box button {
+      background: #2A2A34;
+      color: #F4F4F5;
+      border: none;
+      border-radius: 4px;
+      padding: 2px 7px;
+      font-size: 11px;
+      cursor: pointer;
+      font-family: var(--font-mono);
+    }
+
+    .timer-box button:hover {
+      background: var(--rs-yellow);
+      color: var(--rs-black);
+    }
+
+    #notes-content {
+      font-size: 15px;
+      line-height: 1.58;
+      color: #E4E4E7;
+      overflow-y: auto;
+      user-select: text;
+      max-width: 1100px;
+    }
+
+    /* Slide Overview Modal */
+    #overview-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 8, 10, 0.94);
+      backdrop-filter: blur(10px);
+      z-index: 80;
+      display: none;
+      flex-direction: column;
+      padding: 28px 40px;
+      overflow-y: auto;
+    }
+
+    #overview-modal.open {
+      display: flex;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .overview-item {
+      background: #17171C;
+      border: 1px solid #2C2C35;
+      border-radius: 8px;
+      padding: 16px;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+
+    .overview-item:hover {
+      border-color: var(--rs-yellow);
+      transform: translateY(-2px);
+    }
+
+    .overview-item.current {
+      border-color: var(--rs-yellow);
+      box-shadow: 0 0 0 2px rgba(255, 224, 0, 0.25);
+    }
+
+    /* Backup Demo Terminal Modal */
+    #demo-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 5, 7, 0.88);
+      backdrop-filter: blur(8px);
+      z-index: 90;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+    }
+
+    #demo-modal.open {
+      display: flex;
+    }
+
+    .demo-shell {
+      width: min(1020px, 95vw);
+      max-height: 86vh;
+      background: #0B0C10;
+      border: 2px solid var(--rs-yellow);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.85);
+    }
+
+    .demo-tabs {
+      display: flex;
+      gap: 8px;
+      padding: 12px 16px;
+      background: #14151B;
+      border-bottom: 1px solid #262933;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .demo-tab {
+      background: #1F212B;
+      color: #D4D4D8;
+      border: 1px solid #323544;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .demo-tab.active {
+      background: var(--rs-yellow);
+      color: var(--rs-black);
+      border-color: var(--rs-yellow);
+    }
+
+    #demo-output {
+      padding: 20px 24px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.55;
+      color: #E4E4E7;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      user-select: text;
+      flex: 1;
+    }
+
+    /* Print / PDF Export */
+    @page {
+      size: 1280px 720px;
+      margin: 0;
+    }
+
+    @media print {
+      html, body {
+        width: 1280px;
+        height: auto;
+        background: #0B0B0C !important;
+        overflow: visible !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      #hud, #notes-drawer, #overview-modal, #demo-modal, #progress-track, .no-print {
+        display: none !important;
+      }
+
+      #viewport {
+        position: static !important;
+        display: block !important;
+        padding: 0 !important;
+        background: none !important;
+      }
+
+      #deck {
+        transform: none !important;
+        width: 1280px !important;
+        height: auto !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        overflow: visible !important;
+      }
+
+      .slide {
+        position: relative !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: none !important;
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .slide:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="viewport">
+    <main id="deck" aria-label="Agentic Engineering Framework Presentation">
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 1: HERO / TITLE                                     -->
+      <!-- ========================================================= -->
+      <section class="slide active" data-title="From Vibe Coding to Agentic Engineering" data-time="~1 min"
+        data-notes="Welcome everyone! Today we will look at how to take AI coding agents from a fun playground to serious, production-grade software and DevOps engineering. Not by prompting harder, but through a lightweight Agentic Framework built on clear roles, micro-skills, filtered MCP & local CLI tools, and hard proof-of-work gates. We will cover every major lever to cut token waste and maximize engineering quality — and then run it live.">
+        <div class="top-stripe"></div>
+        <div class="hero-slash"></div>
+        <div class="hero-slash-dark"></div>
+
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; z-index:2;">
+          <div class="kicker-pill">⚡ TEAM ROCKSTARS IT // TECH TALK</div>
+          <!-- Stylized Rockstars Shield Emblem -->
+          <div style="display:flex; align-items:center; gap:10px; padding-right:10px;">
+            <svg width="54" height="60" viewBox="0 0 60 66" fill="none" aria-hidden="true">
+              <path d="M30 2L56 12V32C56 48 44 58.5 30 64C16 58.5 4 48 4 32V12L30 2Z" fill="#0B0B0C" stroke="#0B0B0C" stroke-width="3"/>
+              <path d="M34 14L18 35H29L25 52L43 29H31.5L34 14Z" fill="#FFE000"/>
+            </svg>
+          </div>
+        </div>
+
+        <div style="max-width: 780px; margin-top: 34px; z-index:2;">
+          <h1>
+            FROM VIBE CODING<br/>
+            TO <span class="accent">AGENTIC<br/>ENGINEERING</span>
+          </h1>
+          <p class="subtitle" style="margin-top: 24px; max-width: 680px; font-size: 22px; color: #D4D4D8;">
+            A production-ready, deterministic framework for AI agents in engineering teams —
+            <strong style="color:#FFF;">token-efficient, MCP &amp; CLI ready, and 100% verifiable.</strong>
+          </p>
+        </div>
+
+        <div style="margin-top: auto; display:flex; align-items:center; gap:14px; z-index:2;">
+          <span class="tag tag-yellow">DEVOPS &amp; SOFTWARE ENGINEERS</span>
+          <span class="tag tag-dark">25–30 MIN + LIVE DEMO</span>
+          <span class="tag tag-dark">HAPPY DEVELOPERS, HIGH IMPACT</span>
+        </div>
+
+        <!-- Right side visual stat badge inside yellow slash -->
+        <div style="position:absolute; right:48px; bottom:90px; width:275px; background:#0B0B0C; color:#FFF; padding:22px 24px; border-radius:8px; box-shadow: 0 20px 50px rgba(0,0,0,0.45); z-index:2;">
+          <div style="font-family:var(--font-mono); font-size:11px; color:var(--rs-yellow); letter-spacing:0.12em; text-transform:uppercase; margin-bottom:10px;">
+            ARCHITECTURE PROMISE
+          </div>
+          <div style="display:flex; flex-direction:column; gap:10px; font-size:14.5px;">
+            <div><strong style="color:var(--rs-yellow);">✓</strong> Clean context via Subagents</div>
+            <div><strong style="color:var(--rs-yellow);">✓</strong> Micro-Skills (&lt; 40 lines)</div>
+            <div><strong style="color:var(--rs-yellow);">✓</strong> Curated MCP &amp; Local CLIs</div>
+            <div><strong style="color:var(--rs-yellow);">✓</strong> Hard <em>No Evidence, No Done</em> gate</div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span class="brand-mark"><span style="color:var(--rs-yellow);">⚡</span> TEAM ROCKSTARS IT</span>
+          <span style="color:#0B0B0C; font-weight:800;">01 / 16</span>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 2: THE PROBLEM                                      -->
+      <!-- ========================================================= -->
+      <section class="slide" data-title="Why a Standalone AI Agent Fails in Enterprise" data-time="~2 min"
+        data-notes="Sound familiar? You point an AI agent at a real codebase with issue trackers, CI/CD, Kubernetes, and internal policies. Within an hour you hit 4 hard walls: context explosion from raw dumps, 'trust me bro' hallucinations, tool sprawl (either enabling 50 uncurated MCP tools that eat 20k tokens before turn 1, or having no approved tools at all), and a monthly credit budget burning up in days. These are architecture problems, not model problems.">
+        <div class="top-stripe"></div>
+        <div class="slide-header">
+          <div>
+            <div class="kicker">01 // PRODUCTION REALITY</div>
+            <h2>WHY A STANDALONE AGENT <span class="accent">FAILS</span> IN ENTERPRISE</h2>
+          </div>
+          <span class="tag tag-red">4 KNOWN PAIN POINTS</span>
+        </div>
+
+        <div class="grid-2" style="gap:20px;">
+          <div class="card card-red-top">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <h3>1. Context Explosion</h3>
+              <span class="tag tag-red">CONTEXT ROT</span>
+            </div>
+            <p>10,000-line build logs, huge YAML dumps, and entire repositories stuffed into one chat. The fuller the context window, the worse and pricier the reasoning gets.</p>
+          </div>
+
+          <div class="card card-red-top">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <h3>2. "Trust Me Bro" Delivery</h3>
+              <span class="tag tag-red">NO PROOF</span>
+            </div>
+            <p>The agent confidently claims <em>"Everything is tested and complies with the security baseline"</em> — yet skipped a linter, ignored an ADR, or left <code>:latest</code> in a manifest.</p>
+          </div>
+
+          <div class="card card-red-top">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <h3>3. Tool Sprawl &amp; Schema Bloat</h3>
+              <span class="tag tag-red">MCP OR AD-HOC</span>
+            </div>
+            <p>Enabling 50+ uncurated MCP tools burns 15k–30k tokens of schemas <em>before turn 1</em>; meanwhile, teams without MCP watch the LLM reinvent fragile ad-hoc API scripts.</p>
+          </div>
+
+          <div class="card card-red-top">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <h3>4. Budget Burn</h3>
+              <span class="tag tag-red">$100 IN 3 DAYS</span>
+            </div>
+            <p>Burning premium reasoning models on parsing raw logs, unused schemas, and retry loops. You pay for noise instead of engineering quality.</p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>Root cause:</strong> We treat a probabilistic language model as a reliable executor — without software architecture around it.
+        </div>
+
+        <div class="slide-footer">
+          <span class="brand-mark"><span style="color:var(--rs-yellow);">⚡</span> TEAM ROCKSTARS IT // AGENTIC FRAMEWORK</span>
+          <span>02 / 16</span>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 3: THE SHIFT                                        -->
+      <!-- ========================================================= -->
+      <section class="slide" data-title="The Shift: Prompting vs. Agentic Engineering" data-time="~2 min"
+        data-notes="The mindset shift is simple yet fundamental: stop hoping a giant mega-prompt gets everything right. Treat your AI workflow like any other production application: separation of concerns, curated interfaces (MCP or CLI), and automated quality gates. Let the LLM do what it excels at — reasoning — and let ordinary code do the deterministic execution, filtering, and verification.">
+        <div class="top-stripe"></div>
+        <div class="slide-header">
+          <div>
+            <div class="kicker">02 // PARADIGM SHIFT</div>
+            <h2>VIBE CODING <span class="accent">VS.</span> AGENTIC ENGINEERING</h2>
+          </div>
+          <span class="tag tag-yellow">MINDSET</span>
+        </div>
+
+        <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+          <table class="cmp-table">
+            <thead>
+              <tr>
+                <th style="color:var(--rs-muted);">Dimension</th>
+                <th style="color:#F87171;">✕ Ad-Hoc Prompting</th>
+                <th style="color:var(--rs-yellow);">⚡ Agentic Framework</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Context</td>
+                <td>One long chat packed with noise, retries, and raw logs</td>
+                <td>Isolated subagents with minimal, clean input</td>
+              </tr>
+              <tr>
+                <td>Knowledge</td>
+                <td>500 lines of instructions injected into every prompt</td>
+                <td>Just-in-time micro-skills (&lt; 40 lines per subtask)</td>
+              </tr>
+              <tr>
+                <td>Integrations</td>
+                <td>50+ bloated MCP schemas or throwaway curl/API scripts</td>
+                <td>Curated MCP servers &amp; local CLIs returning compact JSON</td>
+              </tr>
+              <tr>
+                <td>Quality</td>
+                <td>"Looks good to me" — subjective and unpredictable</td>
+                <td>Deterministic validators + mandatory Policy Stop Gate</td>
+              </tr>
+              <tr>
+                <td>Cost</td>
+                <td>35k–60k tokens per story due to noise &amp; retries</td>
+                <td>2.5k–5k tokens per story — smart models on real work</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout">
+          <strong>Golden Rule:</strong> Let the LLM <strong>reason about the problem</strong> — let deterministic code <strong>filter, execute, and verify</strong>.
+        </div>
+
+        <div class="slide-footer">
+          <span class="brand-mark"><span style="color:var(--rs-yellow);">⚡</span> TEAM ROCKSTARS IT // AGENTIC FRAMEWORK</span>
+          <span>03 / 16</span>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 4: THE 4 PILLARS                                    -->
+      <!-- ========================================================= -->
+      <section class="slide" data-title="The 4 Pillars of the Agentic Framework" data-time="~2 min"
+        data-notes="Every strong agentic framework — whether you use GitHub Copilot, Claude Code, Cursor, or a custom CI pipeline — stands on these 4 building blocks. 1) Orchestrator & Subagents for focus. 2) Micro-skills for domain knowledge without bloat. 3) Filtered Tools — exposed as curated MCP servers AND/OR local CLI wrappers — as a stable, token-efficient bridge. 4) A hard Evidence Policy & Stop Gate that enforces 'done' deterministically.">
+        <div class="top-stripe"></div>
+        <div class="slide-header">
+          <div>
+            <div class="kicker">03 // THE BLUEPRINT</div>
+            <h2>THE 4 PILLARS OF THE <span class="accent">FRAMEWORK</span></h2>
+          </div>
+          <span class="tag tag-dark">PROTOCOL- &amp; STACK-AGNOSTIC</span>
+        </div>
+
+        <div class="grid-4">
+          <div class="card card-yellow-top">
+            <div class="num-badge">01</div>
+            <h3>Orchestrator &amp; Subagents</h3>
+            <p>Split complex work into bounded roles (write, execute, review, ops), each running in its own clean context.</p>
+            <div style="margin-top:auto; padding-top:10px; border-top:1px solid var(--rs-border); font-family:var(--font-mono); font-size:12px; color:var(--rs-yellow);">
+              .github/agents/
+            </div>
+          </div>
+
+          <div class="card card-yellow-top">
+            <div class="num-badge">02</div>
+            <h3>Micro-Skills</h3>
+            <p>Short playbooks (&lt; 40 lines) with exact commands and guardrails. The agent loads only what the current step requires.</p>
+            <div style="margin-top:auto; padding-top:10px; border-top:1px solid var(--rs-border); font-family:var(--font-mono); font-size:12px; color:var(--rs-yellow);">
+              .github/skills/*/SKILL.md
+            </div>
+          </div>
+
+          <div class="card card-cyan-top">
+            <div class="num-badge" style="color:var(--rs-cyan);">03</div>
+            <h3>Filtered Tools (MCP &amp; CLIs)</h3>
+            <p>Curated MCP servers and local CLI wrappers sharing the same pre-filtering backend. Small schemas, compact JSON, auto-evidence.</p>
+            <div style="margin-top:auto; padding-top:10px; border-top:1px solid var(--rs-border); font-family:var(--font-mono); font-size:12px; color:var(--rs-cyan);">
+              ./tools/mcp_server.py &amp; *_cli.py
+            </div>
+          </div>
+
+          <div class="card card-green-top">
+            <div class="num-badge" style="color:var(--rs-green);">04</div>
+            <h3>Evidence &amp; Stop Gate</h3>
+            <p>Every tool writes timestamped, workspace-bound evidence. A stop hook blocks completion (<code>exit 2</code>) until all required checks pass.</p>
+            <div style="margin-top:auto; padding-top:10px; border-top:1px solid var(--rs-border); font-family:var(--font-mono); font-size:12px; color:var(--rs-green);">
+              policies/ &amp; hooks/
+            </div>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>Zero Vendor Lock-in:</strong> Plain Markdown + YAML + Python (MCP &amp; CLI). Runs with GitHub Copilot, Claude Code, Cursor, and GitHub Actions CI.
+        </div>
+
+        <div class="slide-footer">
+          <span class="brand-mark"><span style="color:var(--rs-yellow);">⚡</span> TEAM ROCKSTARS IT // AGENTIC FRAMEWORK</span>
+          <span>04 / 16</span>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 5: ARCHITECTURE (INTERACTIVE SVG DIAGRAM)           -->
+      <!-- ========================================================= -->
+      <section class="slide" data-title="Architecture at a Glance" data-time="~2 min"
+        data-notes="Here is how every piece fits together. Presenter tip: click any block in the diagram to inspect its details live! At the top, the Orchestrator classifies and delegates work. Subagents load only relevant micro-skills and invoke the Filtered Tools Layer — either through our curated 5-tool MCP server OR local CLI wrappers. Both talk to the exact same pre-filtering logic and write timestamped, workspace-fingerprinted proof to .evidence/evidence_log.jsonl.">
+        <div class="top-stripe"></div>
+        <div class="slide-header" style="margin-bottom:14px; padding-bottom:12px;">
+          <div>
+            <div class="kicker">04 // SYSTEM OVERVIEW (CLICK ANY LAYER)</div>
+            <h2>ARCHITECTURE <span class="accent">AT A GLANCE</span></h2>
+          </div>
+          <span class="tag tag-yellow">INTERACTIVE DIAGRAM</span>
+        </div>
+
+        <div style="flex:1; display:flex; flex-direction:column; justify-content:space-between; min-height:0;">
+          <svg viewBox="0 0 1152 385" style="width:100%; height:375px;" role="img" aria-label="Agentic Framework Architecture Diagram">
+            <defs>
+              <marker id="arr-yellow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#FFE000"/>
+              </marker>
+              <marker id="arr-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/>
+              </marker>
+              <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#22C55E"/>
+              </marker>
+            </defs>
+
+            <!-- Connectors -->
+            <path d="M 576 82 L 576 112 L 190 112 L 190 132" stroke="#FFE000" stroke-width="2.5" fill="none" marker-end="url(#arr-yellow)"/>
+            <path d="M 576 82 L 576 132" stroke="#FFE000" stroke-width="2.5" fill="none" marker-end="url(#arr-yellow)"/>
+            <path d="M 576 82 L 576 112 L 960 112 L 960 132" stroke="#FFE000" stroke-width="2.5" fill="none" marker-end="url(#arr-yellow)"/>
+
+            <!-- Subagents + Skills to Filtered Tools -->
+            <path d="M 190 250 L 190 272 L 380 272 L 380 288" stroke="#38BDF8" stroke-width="2.5" fill="none" marker-end="url(#arr-cyan)"/>
+            <path d="M 576 250 L 576 272 L 380 272 L 380 288" stroke="#38BDF8" stroke-width="2.5" fill="none" marker-end="url(#arr-cyan)"/>
+
+            <!-- Filtered Tools -> Evidence Log -->
+            <path d="M 625 335 L 778 335" stroke="#22C55E" stroke-width="2.5" fill="none" marker-end="url(#arr-green)"/>
+            <text x="702" y="325" fill="#4ADE80" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" text-anchor="middle">writes evidence</text>
+
+            <!-- Policy Gate verifies Evidence Log -->
+            <path d="M 960 250 L 960 288" stroke="#22C55E" stroke-width="2.5" stroke-dasharray="5,4" fill="none" marker-end="url(#arr-green)"/>
+            <text x="1032" y="274" fill="#4ADE80" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" text-anchor="middle">verifies (exit 0/2)</text>
+
+            <!-- NODE 1: ORCHESTRATOR / AI ENGINE -->
+            <g class="arch-node selected" data-arch="orchestrator" tabindex="0">
+              <rect class="node-box" x="316" y="8" width="520" height="74" rx="8" fill="#1F1F16" stroke="#FFE000" stroke-width="2.5"/>
+              <rect x="316" y="8" width="8" height="74" rx="3" fill="#FFE000"/>
+              <text x="342" y="36" fill="#FFE000" font-family="Barlow Condensed, sans-serif" font-size="24" font-weight="800" letter-spacing="0.03em">AI CODING AGENT + ORCHESTRATOR</text>
+              <text x="342" y="60" fill="#D4D4D8" font-family="JetBrains Mono, monospace" font-size="12.5">copilot-instructions.md  •  Classifies &amp; delegates selectively</text>
+            </g>
+
+            <!-- NODE 2: SUBAGENTS -->
+            <g class="arch-node" data-arch="subagents" tabindex="0">
+              <rect class="node-box" x="20" y="138" width="340" height="112" rx="8" fill="#1B1B20" stroke="#3F3F46" stroke-width="2"/>
+              <text x="40" y="168" fill="#FFE000" font-family="Barlow Condensed, sans-serif" font-size="24" font-weight="800">SUBAGENTS (.github/agents/)</text>
+              <text x="40" y="192" fill="#E4E4E7" font-family="JetBrains Mono, monospace" font-size="12">• story-writer     • code-reviewer</text>
+              <text x="40" y="212" fill="#E4E4E7" font-family="JetBrains Mono, monospace" font-size="12">• story-executor   • platform-ops</text>
+              <text x="40" y="234" fill="#A1A1AA" font-family="Inter, sans-serif" font-size="12">Each role runs in its own isolated, clean context</text>
+            </g>
+
+            <!-- NODE 3: MICRO-SKILLS -->
+            <g class="arch-node" data-arch="skills" tabindex="0">
+              <rect class="node-box" x="406" y="138" width="340" height="112" rx="8" fill="#1B1B20" stroke="#3F3F46" stroke-width="2"/>
+              <text x="426" y="168" fill="#FFE000" font-family="Barlow Condensed, sans-serif" font-size="24" font-weight="800">MICRO-SKILLS (.github/skills/)</text>
+              <text x="426" y="192" fill="#E4E4E7" font-family="JetBrains Mono, monospace" font-size="12">• github-issues    • github-actions</text>
+              <text x="426" y="212" fill="#E4E4E7" font-family="JetBrains Mono, monospace" font-size="12">• adr-docs-read    • python-lint</text>
+              <text x="426" y="234" fill="#A1A1AA" font-family="Inter, sans-serif" font-size="12">&lt; 40 lines per skill — loaded just-in-time</text>
+            </g>
+
+            <!-- NODE 4: POLICY & STOP HOOK -->
+            <g class="arch-node" data-arch="policy" tabindex="0">
+              <rect class="node-box" x="792" y="138" width="340" height="112" rx="8" fill="#16211B" stroke="#22C55E" stroke-width="2"/>
+              <text x="812" y="168" fill="#4ADE80" font-family="Barlow Condensed, sans-serif" font-size="24" font-weight="800">POLICY &amp; STOP HOOK</text>
+              <text x="812" y="192" fill="#E4E4E7" font-family="JetBrains Mono, monospace" font-size="12">policies/evidence-policy.yaml</text>
+              <text x="812" y="212" fill="#E4E4E7" font-family="JetBrains Mono, monospace" font-size="12">hooks/verify_evidence.py</text>
+              <text x="812" y="234" fill="#86EFAC" font-family="Inter, sans-serif" font-size="12">"No Evidence, No Done" — blocks (exit 2)</text>
+            </g>
+
+            <!-- NODE 5: FILTERED TOOLS LAYER (MCP + CLI) -->
+            <g class="arch-node" data-arch="tools" tabindex="0">
+              <rect class="node-box" x="120" y="294" width="505" height="82" rx="8" fill="#141F29" stroke="#38BDF8" stroke-width="2"/>
+              <text x="142" y="324" fill="#38BDF8" font-family="Barlow Condensed, sans-serif" font-size="24" font-weight="800">FILTERED TOOLS LAYER (MCP &amp; LOCAL CLIS)</text>
+              <text x="142" y="346" fill="#E4E4E7" font-family="JetBrains Mono, monospace" font-size="12">tools/mcp_server.py (5 tools)  |  tools/*_cli.py (GitHub/K8s/Jira)</text>
+              <text x="142" y="365" fill="#7DD3FC" font-family="Inter, sans-serif" font-size="12">Curated schemas • Edge pre-filtering • Compact JSON output</text>
+            </g>
+
+            <!-- NODE 6: EVIDENCE LOG -->
+            <g class="arch-node" data-arch="evidence" tabindex="0">
+              <rect class="node-box" x="786" y="294" width="346" height="82" rx="8" fill="#18181D" stroke="#22C55E" stroke-width="2"/>
+              <text x="806" y="324" fill="#4ADE80" font-family="Barlow Condensed, sans-serif" font-size="24" font-weight="800">EVIDENCE TRAIL (.evidence/)</text>
+              <text x="806" y="346" fill="#E4E4E7" font-family="JetBrains Mono, monospace" font-size="12">evidence_log.jsonl (append-only)</text>
+              <text x="806" y="365" fill="#A1A1AA" font-family="Inter, sans-serif" font-size="12">Timestamped, workspace-bound PASS/FAIL proof</text>
+            </g>
+          </svg>
+
+          <!-- Dynamic inspector panel -->
+          <div class="arch-inspector" id="arch-inspector">
+            <div>
+              <div style="font-family:var(--font-mono); font-size:11.5px; color:var(--rs-yellow); font-weight:700; text-transform:uppercase;" id="arch-detail-title">
+                AI CODING AGENT + ORCHESTRATOR (.github/copilot-instructions.md)
+              </div>
+              <div style="font-size:15px; color:#E4E4E7; margin-top:3px;" id="arch-detail-body">
+                Classifies every request into a task type (e.g. github_story_execution or code_review), passes minimal context to the right subagent, and enforces the stop hook before completion.
+              </div>
+            </div>
+            <span class="tag tag-dark" style="white-space:nowrap;">CLICK BLOCKS TO INSPECT</span>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span class="brand-mark"><span style="color:var(--rs-yellow);">⚡</span> TEAM ROCKSTARS IT // AGENTIC FRAMEWORK</span>
+          <span>05 / 16</span>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 6: PILLAR 1 — SUBAGENTS                             -->
+      <!-- ========================================================= -->
+      <section class="slide" data-title="Pillar 1: Subagents & Context Hygiene" data-time="~1.5 min"
+        data-notes="Why do separate subagents outperform a single long chat so dramatically? As soon as an agent explores 15 files, writes code, and then reviews its own changes, its context is polluted with its own assumptions and noise. Separating roles gives every subagent a fresh start with only the issue number, objective, and relevant file paths. Bonus: you can also scope MCP toolsets per subagent so the reviewer never loads deployment tools.">
+        <div class="top-stripe"></div>
+        <div class="slide-header">
+          <div>
+            <div class="kicker">PILLAR 01 // CONTEXT HYGIENE</div>
+            <h2>SUBAGENTS: <span class="accent">SMALL ROLES</span>, CLEAN CONTEXT</h2>
+          </div>
+          <span class="tag tag-yellow">.github/agents/</span>
+        </div>
+
+        <div class="grid-2-wide">
+          <div style="display:flex; flex-direction:column; gap:18px;">
+            <div class="card card-yellow-top">
+              <h3>The Orchestrator Pattern</h3>
+              <ul class="rs-list" style="margin-top:4px;">
+                <li><strong>Classify first:</strong> map every request directly to a task type in your policy.</li>
+                <li><strong>Pass minimal input:</strong> hand the subagent only the issue/ticket ID, relevant files, and goal.</li>
+                <li><strong>Separation of duties:</strong> the agent writing code is never the same context reviewing it.</li>
+                <li><strong>Scoped tool surfaces:</strong> give each subagent only the MCP tools &amp; skills its role needs.</li>
+              </ul>
+            </div>
+
+            <div class="code-window" style="flex:1;">
+              <div class="code-header">
+                <div class="code-dots"><span></span><span></span><span></span></div>
+                <span>.github/agents/devops-orchestrator.agent.md</span>
+              </div>
+              <pre><span class="tok-key">1. Classify</span> the request into a task type:
+   <span class="tok-cmd">story_writing</span>          -&gt; delegate to <span class="tok-str">story-writer</span>
+   <span class="tok-cmd">github_story_execution</span> -&gt; delegate to <span class="tok-str">story-executor</span>
+   <span class="tok-cmd">code_review</span>            -&gt; delegate to <span class="tok-str">code-reviewer</span>
+<span class="tok-key">2. Keep context clean:</span> only issue ID + files + goal.
+<span class="tok-key">3. Verify:</span> always run <span class="tok-cmd">verify_evidence.py</span>.</pre>
+            </div>
+          </div>
+
+          <div class="card" style="gap:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <h3>Reference Roles</h3>
+              <span class="tag tag-dark">5 AGENTS</span>
+            </div>
+            <p style="font-size:14px; color:var(--rs-muted);">Each agent is a crisp ~15–20 line Markdown file:</p>
+
+            <div class="role-row">
+              <span class="role-name">orchestrator</span>
+              <span class="role-desc">Coordinator: routes tasks &amp; enforces policy gate</span>
+            </div>
+            <div class="role-row">
+              <span class="role-name">story-writer</span>
+              <span class="role-desc">Checks ADRs/docs &amp; writes sharp stories</span>
+            </div>
+            <div class="role-row">
+              <span class="role-name">story-executor</span>
+              <span class="role-desc">Builds code, manifests, unit tests &amp; lint</span>
+            </div>
+            <div class="role-row">
+              <span class="role-name">code-reviewer</span>
+              <span class="role-desc">Independent review for quality &amp; security</span>
+            </div>
+            <div class="role-row">
+              <span class="role-name">platform-ops</span>
+              <span class="role-desc">Inspects clusters, CI runs &amp; deployments</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span class="brand-mark"><span style="color:var(--rs-yellow);">⚡</span> TEAM ROCKSTARS IT // AGENTIC FRAMEWORK</span>
+          <span>06 / 16</span>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 7: PILLAR 2 — MICRO-SKILLS                          -->
+      <!-- ========================================================= -->
+      <section class="slide" data-title="Pillar 2: Micro-Skills — Just-in-Time Knowledge" data-time="~1.5 min"
+        data-notes="A classic mistake when teams adopt AI agents is creating one massive 600-line copilot-instructions.md or CLAUDE.md file. Every simple prompt pays the token tax for all domain rules at once — and the model loses focus. With micro-skills, you split procedures into small SKILL.md files under 40 lines. Look at the real example on the right: github-actions-check is just 17 lines. Short, executable, with one hard guardrail at the bottom.">
+        <div class="top-stripe"></div>
+        <div class="slide-header">
+          <div>
+            <div class="kicker">PILLAR 02 // PROGRESSIVE DISCLOSURE</div>
+            <h2>MICRO-SKILLS: <span class="accent">&lt; 40 LINES</span> PER SUBTASK</h2>
+          </div>
+          <span class="tag tag-yellow">.github/skills/</span>
+        </div>
+
+        <div class="grid-2">
+          <div style="display:flex; flex-direction:column; gap:18px;">
+            <div class="card card-red-top" style="padding:18px 22px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3>Anti-Pattern: Mega-Instructions</h3>
+                <span class="tag tag-red">500+ LINES</span>
+              </div>
+              <p>Cramming every API, coding standard, K8s policy, and release checklist into one root file. Every prompt wastes tokens and dilutes attention.</p>
+            </div>
+
+            <div class="card card-green-top" style="flex:1;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3>Pattern: Modular Micro-Skills</h3>
+                <span class="tag tag-green">15–40 LINES</span>
+              </div>
+              <ul class="rs-list compact" style="margin-top:6px;">
+                <li><strong>Lazy loading:</strong> the agent reads only the skill required for the current step.</li>
+                <li><strong>Single responsibility:</strong> exact CLI/MCP invocations, flags, and 1 hard guardrail.</li>
+                <li><strong>Easy to maintain:</strong> versioned and code-reviewed right alongside your app in Git.</li>
+                <li><strong>Portable:</strong> the same <code>SKILL.md</code> format works across Copilot, Claude Code, and Antigravity.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="code-window">
+            <div class="code-header">
+              <div class="code-dots"><span></span><span></span><span></span></div>
+              <span>.github/skills/github-actions-check/SKILL.md (17 lines!)</span>
+            </div>
+            <pre style="font-size:13.8px; line-height:1.6;"><span class="tok-com">---</span>
+<span class="tok-key">name:</span> github-actions-check
+<span class="tok-key">description:</span> Inspect GitHub Actions workflow runs and
+  fetch compact failure logs without log bloat.
+<span class="tok-com">---</span>
+
+<span class="tok-key"># Skill: GitHub Actions Check</span>
+
+<span class="tok-key">## Commands</span>
+- Fetch latest run status:
+  <span class="tok-cmd">python3 tools/github_actions_cli.py status --branch main</span>
+
+- Compact error summary (max 15 error lines):
+  <span class="tok-cmd">python3 tools/github_actions_cli.py logs --run-id 52291855600 --errors-only</span>
+
+- Trigger a workflow (after local checks):
+  <span class="tok-cmd">python3 tools/github_actions_cli.py trigger --workflow ci.yml</span>
+
+<span class="tok-key">## Rule</span>
+<span class="tok-err">Never send full raw GitHub Actions logs to the LLM;</span>
+<span class="tok-ok">always use --errors-only.</span></pre>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span class="brand-mark"><span style="color:var(--rs-yellow);">⚡</span> TEAM ROCKSTARS IT // AGENTIC FRAMEWORK</span>
+          <span>07 / 16</span>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 8: PILLAR 3 — MCP & LOCAL CLIS SIDE BY SIDE         -->
+      <!-- ========================================================= -->
+      <section class="slide" data-title="Pillar 3: Curated MCP & Local CLIs" data-time="~2.5 min"
+        data-notes="MCP is NOT the enemy — uncurated, bloated tool surfaces and unfiltered raw responses are! Use MCP where it shines: standardized OAuth, shared org-wide integrations, and IDE-native tool discovery. Use local CLI wrappers when MCP is blocked by SecOps, for CI/CD parity, or when you want zero-daemon simplicity. Best of all: in our repo, tools/mcp_server.py exposes the EXACT same 5 pre-filtered, evidence-logging functions over MCP stdio as our local CLIs. Same discipline, any protocol.">
+        <div class="top-stripe"></div>
+        <div class="slide-header">
+          <div>
+            <div class="kicker">PILLAR 03 // RIGHT TOOL, SAME GUARDRAILS</div>
+            <h2>CURATED <span class="accent">MCP</span> &amp; LOCAL CLIS</h2>
+          </div>
+          <span class="tag tag-cyan">mcp_server.py &amp; *_cli.py</span>
+        </div>
+
+        <div class="grid-2">
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            <div class="card card-yellow-top" style="padding:18px 20px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3>Use Curated MCP When…</h3>
+                <span class="tag tag-yellow">STANDARDIZED</span>
+              </div>
+              <ul class="rs-list compact" style="margin-top:4px;">
+                <li>You want <strong>OAuth / enterprise SSO</strong> and shared org-wide integrations.</li>
+                <li>You want IDE-native tool discovery across Copilot, Claude Code &amp; Cursor.</li>
+                <li><strong>Critical rule:</strong> scope to 5–10 focused tools per role and filter responses server-side.</li>
+              </ul>
+            </div>
+
+            <div class="card card-cyan-top" style="padding:18px 20px; flex:1;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3>Use Local CLIs When…</h3>
+                <span class="tag tag-cyan">PORTABLE &amp; CI-READY</span>
+              </div>
+              <ul class="rs-list compact" style="margin-top:4px;">
+                <li>SecOps restricts external MCP servers — plain Git-reviewed scripts work everywhere.</li>
+                <li>You want <strong>100% CI/CD parity</strong> (exact same command runs locally &amp; in GitHub Actions).</li>
+                <li><strong>Zero schema tax:</strong> CLI tools consume 0 tool-definition tokens until a skill calls them.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            <div class="code-window">
+              <div class="code-header">
+                <div class="code-dots"><span></span><span></span><span></span></div>
+                <span>.vscode/mcp.json.example (Curated 5-Tool MCP Server)</span>
+              </div>
+              <pre style="font-size:12px; line-height:1.45; padding:12px 15px;">{
+  <span class="tok-key">"servers"</span>: {
+    <span class="tok-key">"agentic-devops-curated"</span>: {
+      <span class="tok-key">"type"</span>: <span class="tok-str">"stdio"</span>,
+      <span class="tok-key">"command"</span>: <span class="tok-cmd">"python3"</span>,
+      <span class="tok-key">"args"</span>: [<span class="tok-str">"tools/mcp_server.py"</span>]
+    }
+  }
+}</pre>
+            </div>
+
+            <div class="code-window" style="flex:1;">
+              <div class="code-header">
+                <div class="code-dots"><span></span><span></span><span></span></div>
+                <span>Same Pre-Filtered Output (CLI or MCP tool call)</span>
+              </div>
+              <pre style="font-size:12px; line-height:1.42; padding:12px 15px;"><span class="tok-com"># Both CLI --errors-only &amp; MCP get_ci_error_logs return:</span>
+{
+  <span class="tok-key">"run_id"</span>: 52291855600,
+  <span class="tok-key">"returned_lines_count"</span>: 3,
+  <span class="tok-key">"lines"</span>: [
+    <span class="tok-err">"[ERROR] k8s/deployment.yaml: readinessProbe missing"</span>,
+    <span class="tok-err">"[ERROR] k8s/deployment.yaml: image uses ':latest'"</span>,
+    <span class="tok-err">"[FAIL] Evidence Policy Gate BLOCKED (exit code 2)"</span>
+  ]
+}</pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span class="brand-mark"><span style="color:var(--rs-yellow);">⚡</span> TEAM ROCKSTARS IT // AGENTIC FRAMEWORK</span>
+          <span>08 / 16</span>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 9: TOKEN & BUDGET IMPACT                            -->
+      <!-- ========================================================= -->
+      <section class="slide" data-title="Token & Budget Impact" data-time="~1.5 min"
+        data-notes="What is the bottom-line impact on tokens and budget? Without discipline, an average end-to-end story easily consumes 35,000 to 60,000 tokens due to uncurated MCP schemas, raw log dumps, and retry loops. With curated tools, micro-skills, and isolated subagents, that drops to 2,500–5,000 tokens per story — over 90% less noise. Next, let's break down every single lever to reduce tokens and optimize quality systematically.">
+        <div class="top-stripe"></div>
+        <div class="slide-header">
+          <div>
+            <div class="kicker">05 // EFFICIENCY &amp; SCALABILITY</div>
+            <h2>MORE <span class="accent">BRAINPOWER</span> PER DOLLAR</h2>
+          </div>
+          <span class="tag tag-yellow">~90% LESS CONTEXT NOISE</span>
+        </div>
+
+        <div class="grid-2-wide" style="align-items:stretch;">
+          <div class="card" style="justify-content:space-between; gap:22px;">
+            <div>
+              <h3>Token Usage per Story (Indicative)</h3>
+              <p style="font-size:14.5px; color:var(--rs-muted); margin-top:4px;">Context load comparison for an end-to-end story (code + tests + CI + docs)</p>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:22px;">
+              <div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:15px;">
+                  <strong>Without Discipline (bloated MCP schemas + raw dumps)</strong>
+                  <span style="font-family:var(--font-mono); color:#F87171; font-weight:700;">35,000 – 60,000 tokens</span>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill" style="width:94%; background:linear-gradient(90deg, #991B1B, #EF4444); color:#FFF;">
+                    50+ SCHEMAS + RAW LOGS + RETRIES
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:15px;">
+                  <strong style="color:var(--rs-yellow);">With Agentic Framework (curated MCP/CLI + skills + subagents)</strong>
+                  <span style="font-family:var(--font-mono); color:var(--rs-yellow); font-weight:700;">2,500 – 5,000 tokens</span>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill" style="width:11%; min-width:110px; background:var(--rs-yellow); color:var(--rs-black);">
+                    ~9%
+                  </div>
+                  <span style="margin-left:14px; font-family:var(--font-mono); font-size:13px; color:#86EFAC;">
+                    Compact JSON + focused diff + verified proof
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; padding-top:12px; border-top:1px solid var(--rs-border);">
+              <div>
+                <div style="font-family:var(--font-mono); font-size:12px; color:var(--rs-muted);">EXAMPLE BUDGET</div>
+                <div style="font-size:18px; font-weight:700; margin-top:2px;">$100/mo Copilot Credits</div>
+              </div>
+              <div>
+                <div style="font-family:var(--font-mono); font-size:12px; color:var(--rs-muted);">DIRECT EFFECT</div>
+                <div style="font-size:18px; font-weight:700; color:var(--rs-yellow); margin-top:2px;">10× more stories with top models</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:18px;">
+            <div class="card card-yellow-top" style="align-items:flex-start; justify-content:center; flex:1; background:linear-gradient(155deg, #212013 0%, #17171B 100%);">
+              <div style="font-family:var(--font-display); font-size:96px; font-weight:900; line-height:0.9; color:var(--rs-yellow);">
+                -90%
+              </div>
+              <h3 style="margin-top:8px;">Less Context Noise</h3>
+              <p style="margin-top:4px;">Fewer tokens doesn't just lower cost — it delivers <strong>higher precision</strong> and fewer hallucinations.</p>
+            </div>
+
+            <div class="card" style="padding:18px 22px;">
+              <div style="font-family:var(--font-mono); font-size:12px; color:var(--rs-cyan); font-weight:700; margin-bottom:6px;">THE CORE INSIGHT</div>
+              <p style="font-size:14.5px;">Every unnecessary token you keep out of the context window improves both your bill <em>and</em> output quality.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span class="brand-mark"><span style="color:var(--rs-yellow);">⚡</span> TEAM ROCKSTARS IT // AGENTIC FRAMEWORK</span>
+          <span>09 / 16</span>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 10: TOKEN REDUCTION PLAYBOOK (ALL 7 LEVERS)         -->
+      <!-- ========================================================= -->
+      <section class="slide" data-title="Token Reduction Playbook (7 Levers)" data-time="~2.5 min"
+        data-notes="Here is the complete checklist of 7 levers to cut token waste — whether you use MCP, CLIs, or both. Pay special attention to Lever #1: MCP schema bloat. Many teams turn on GitHub, Jira, Slack, Postgres, and AWS MCP servers globally, silently burning 25,000 tokens on every single turn before you even ask a question! Combine schema scoping with edge pre-filtering, micro-skills, subagent isolation, targeted reads, model routing, and session compaction.">
+        <div class="top-stripe"></div>
+        <div class="slide-header" style="margin-bottom:18px; padding-bottom:12px;">
+          <div>
+            <div class="kicker">06 // COMPLETE COST &amp; CONTEXT STRATEGY</div>
+            <h2>TOKEN REDUCTION PLAYBOOK: <span class="accent">7 LEVERS</span></h2>
+          </div>
+          <span class="tag tag-yellow">MCP + CLI COMPATIBLE</span>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; flex:1; align-content:start;">
+          <div class="role-row" style="padding:12px 16px; border-left:4px solid var(--rs-yellow); align-items:flex-start;">
+            <span class="role-name" style="font-size:16px;">01</span>
+            <div>
+              <div style="font-weight:700; font-size:15px; color:#FFF;">Curate MCP Tool Surfaces (Schema Budget)</div>
+              <div style="font-size:13px; color:var(--rs-muted); margin-top:2px;">Scope MCP servers per role, disable unused tools, or use deferred tool loading instead of injecting 50+ schemas every turn.</div>
+            </div>
+          </div>
+
+          <div class="role-row" style="padding:12px 16px; border-left:4px solid var(--rs-cyan); align-items:flex-start;">
+            <span class="role-name" style="font-size:16px; color:var(--rs-cyan);">02</span>
+            <div>
+              <div style="font-weight:700; font-size:15px; color:#FFF;">Pre-Filter at the Tool Edge (MCP or CLI)</div>
+              <div style="font-size:13px; color:var(--rs-muted); margin-top:2px;">Strip 10,000-line CI logs and huge API responses into compact JSON (<code>--errors-only</code>, field projection, strict pagination).</div>
+            </div>
+          </div>
+
+          <div class="role-row" style="padding:12px 16px; border-left:4px solid var(--rs-yellow); align-items:flex-start;">
+            <span class="role-name" style="font-size:16px;">03</span>
+            <div>
+              <div style="font-weight:700; font-size:15px; color:#FFF;">Progressive Disclosure via Micro-Skills</div>
+              <div style="font-size:13px; color:var(--rs-muted); margin-top:2px;">Keep root instructions &lt; 40 lines; load short <code>SKILL.md</code> playbooks just-in-time only when a subtask needs them.</div>
+            </div>
+          </div>
+
+          <div class="role-row" style="padding:12px 16px; border-left:4px solid var(--rs-cyan); align-items:flex-start;">
+            <span class="role-name" style="font-size:16px; color:var(--rs-cyan);">04</span>
+            <div>
+              <div style="font-weight:700; font-size:15px; color:#FFF;">Context Isolation via Subagents</div>
+              <div style="font-size:13px; color:var(--rs-muted); margin-top:2px;">Run noisy exploration, implementation, and review in isolated contexts; return only compact summaries to the orchestrator.</div>
+            </div>
+          </div>
+
+          <div class="role-row" style="padding:12px 16px; border-left:4px solid var(--rs-yellow); align-items:flex-start;">
+            <span class="role-name" style="font-size:16px;">05</span>
+            <div>
+              <div style="font-weight:700; font-size:15px; color:#FFF;">Scoped Reads &amp; Targeted Diffs</div>
+              <div style="font-size:13px; color:var(--rs-muted); margin-top:2px;">Fetch 1 issue, 1 ADR, or 1 file range instead of full sprint boards, git histories, or entire directories.</div>
+            </div>
+          </div>
+
+          <div class="role-row" style="padding:12px 16px; border-left:4px solid var(--rs-cyan); align-items:flex-start;">
+            <span class="role-name" style="font-size:16px; color:var(--rs-cyan);">06</span>
+            <div>
+              <div style="font-weight:700; font-size:15px; color:#FFF;">Model Routing &amp; Tiering</div>
+              <div style="font-size:13px; color:var(--rs-muted); margin-top:2px;">Route boilerplate &amp; routine checks to fast, low-cost models; reserve frontier reasoning models for architecture &amp; hard bugs.</div>
+            </div>
+          </div>
+
+          <div class="role-row" style="grid-column: 1 / -1; padding:12px 16px; border-left:4px solid var(--rs-green); align-items:center;">
+            <span class="role-name" style="font-size:16px; color:var(--rs-green);">07</span>
+            <div style="flex:1;">
+              <strong style="font-size:15px; color:#FFF;">Session Hygiene &amp; Compaction:</strong>
+              <span style="font-size:13.5px; color:#D4D4D8;"> Start a fresh session or compact history between stories — never pay quadratic re-send costs on yesterday's debugging trail.</span>
+            </div>
+            <span class="tag tag-green">LOWEST EFFORT, HUGE WIN</span>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span class="brand-mark"><span style="color:var(--rs-yellow);">⚡</span> TEAM ROCKSTARS IT // AGENTIC FRAMEWORK</span>
+          <span>10 / 16</span>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 11: QUALITY OPTIMIZATION PLAYBOOK (ALL 6 LEVERS)    -->
+      <!-- ========================================================= -->
+      <section class="slide" data-title="Quality Optimization Playbook (6 Levers)" data-time="~2.5 min"
+        data-notes="Cutting tokens is only half the story — how do we guarantee consistently high engineering quality? Here are the 6 deterministic quality levers built into this framework. Notice the overarching theme: move every objective check out of probabilistic prompting into deterministic code, bind proof to the exact workspace fingerprint, separate writer from reviewer, ground every decision in versioned ADRs, and run the exact same gate locally and in GitHub Actions.">
+        <div class="top-stripe"></div>
+        <div class="slide-header" style="margin-bottom:18px; padding-bottom:12px;">
+          <div>
+            <div class="kicker">07 // DETERMINISTIC ENGINEERING EXCELLENCE</div>
+            <h2>QUALITY OPTIMIZATION PLAYBOOK: <span class="accent">6 LEVERS</span></h2>
+          </div>
+          <span class="tag tag-green">VERIFIABLE BY DESIGN</span>
+        </div>
+
+        <div class="grid-3" style="grid-template-rows: 1fr 1fr; gap:16px;">
+          <div class="card card-green-top" style="padding:16px 18px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="tag tag-green">LEVER 01</span>
+              <span style="font-family:var(--font-mono); font-size:11.5px; color:var(--rs-muted);">ZERO RETRIES</span>
+            </div>
+            <h3 style="font-size:23px;">Deterministic Validators</h3>
+            <p style="font-size:14px;">Offload syntax, typing, security, and K8s baseline rules to linters, unit tests, and structured YAML/OPA validators — never prompt-hope.</p>
+          </div>
+
+          <div class="card card-yellow-top" style="padding:16px 18px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="tag tag-yellow">LEVER 02</span>
+              <span style="font-family:var(--font-mono); font-size:11.5px; color:var(--rs-muted);">ANTI-STALE</span>
+            </div>
+            <h3 style="font-size:23px;">Workspace-Bound Proof</h3>
+            <p style="font-size:14px;">Bind code checks to a SHA-256 workspace fingerprint. Any edit after tests ran immediately invalidates stale PASS entries.</p>
+          </div>
+
+          <div class="card card-cyan-top" style="padding:16px 18px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="tag tag-cyan">LEVER 03</span>
+              <span style="font-family:var(--font-mono); font-size:11.5px; color:var(--rs-muted);">NO BIAS</span>
+            </div>
+            <h3 style="font-size:23px;">Independent Review</h3>
+            <p style="font-size:14px;">Delegate review to a clean <code>code-reviewer</code> subagent with zero writer confirmation bias — focused on edge cases &amp; security.</p>
+          </div>
+
+          <div class="card card-yellow-top" style="padding:16px 18px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="tag tag-yellow">LEVER 04</span>
+              <span style="font-family:var(--font-mono); font-size:11.5px; color:var(--rs-muted);">ADR-DRIVEN</span>
+            </div>
+            <h3 style="font-size:23px;">Grounded Domain Docs</h3>
+            <p style="font-size:14px;">Anchor every story in versioned ADRs (<code>docs/adr/</code>) or Confluence runbooks so generated code matches team architecture.</p>
+          </div>
+
+          <div class="card card-green-top" style="padding:16px 18px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="tag tag-green">LEVER 05</span>
+              <span style="font-family:var(--font-mono); font-size:11.5px; color:var(--rs-muted);">CI PARITY</span>
+            </div>
+            <h3 style="font-size:23px;">One Gate Everywhere</h3>
+            <p style="font-size:14px;">Run the exact same <code>verify_evidence.py</code> in the local Stop Hook, Git <code>pre-push</code> hook, and GitHub Actions PR gate.</p>
+          </div>
+
+          <div class="card card-cyan-top" style="padding:16px 18px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="tag tag-cyan">LEVER 06</span>
+              <span style="font-family:var(--font-mono); font-size:11.5px; color:var(--rs-muted);">SAFE TESTING</span>
+            </div>
+            <h3 style="font-size:23px;">Built-In Sandbox Mode</h3>
+            <p style="font-size:14px;">Support <code>DEMO_MODE=true</code> across every CLI &amp; MCP tool for safe onboarding, offline rehearsals, and deterministic CI tests.</p>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span class="brand-mark"><span style="color:var(--rs-yellow);">⚡</span> TEAM ROCKSTARS IT // AGENTIC FRAMEWORK</span>
+          <span>11 / 16</span>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 12: PILLAR 4 — NO EVIDENCE, NO DONE                 -->
+      <!-- ========================================================= -->
+      <section class="slide" data-title="Pillar 4: No Evidence, No Done (Stop Hook)" data-time="~2 min"
+        data-notes="Here is how our Evidence Policy Gate looks in real code. Every task type in policies/evidence-policy.yaml lists its required evidence, max age, and which code checks are bound to the workspace fingerprint. Whether the agent used our curated MCP server or local CLIs, the Stop Hook (and GitHub Actions CI) verifies .evidence/evidence_log.jsonl and blocks with exit code 2 if anything is missing, failed, or stale.">
+        <div class="top-stripe"></div>
+        <div class="slide-header">
+          <div>
+            <div class="kicker">PILLAR 04 // DETERMINISTIC GOVERNANCE</div>
+            <h2>"NO EVIDENCE, NO DONE" — <span class="accent">THE STOP GATE</span></h2>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <span class="tag tag-red">EXIT 2 = BLOCKED</span>
+            <span class="tag tag-green">EXIT 0 = PASS</span>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="code-window">
+            <div class="code-header">
+              <div class="code-dots"><span></span><span></span><span></span></div>
+              <span>policies/evidence-policy.yaml</span>
+            </div>
+            <pre style="font-size:12.5px; line-height:1.5;"><span class="tok-key">version:</span> <span class="tok-str">"1.1"</span>
+<span class="tok-key">max_age_minutes:</span> 60
+
+<span class="tok-key">code_bound_evidence:</span>
+  - lint_passed
+  - tests_passed
+  - k8s_manifest_validated
+
+<span class="tok-key">task_policies:</span>
+  <span class="tok-cmd">github_story_execution:</span>
+    <span class="tok-key">required_evidence:</span>
+      - github_issue_read
+      - docs_adr_checked
+      - lint_passed
+      - tests_passed
+      - k8s_manifest_validated
+      - github_actions_checked
+      - github_issue_commented</pre>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <div class="code-window">
+              <div class="code-header">
+                <div class="code-dots"><span></span><span></span><span></span></div>
+                <span>.github/hooks/hooks.json (Stop Hook)</span>
+              </div>
+              <pre style="font-size:12.5px; line-height:1.5;">{
+  <span class="tok-key">"version"</span>: 1,
+  <span class="tok-key">"hooks"</span>: {
+    <span class="tok-key">"stop"</span>: [{
+      <span class="tok-key">"type"</span>: <span class="tok-str">"command"</span>,
+      <span class="tok-key">"command"</span>: <span class="tok-cmd">"python3 hooks/verify_evidence.py --task-type ${AGENT_TASK_TYPE:-story_execution}"</span>,
+      <span class="tok-key">"timeoutSec"</span>: 15
+    }]
+  }
+}</pre>
+            </div>
+
+            <div class="card card-green-top" style="flex:1; gap:10px;">
+              <h3>How the Feedback Loop Works</h3>
+              <ul class="rs-list compact">
+                <li><strong>1. Agent thinks it's done</strong> → Stop Hook fires automatically.</li>
+                <li><strong>2. Proof missing, failed, or stale?</strong> → <code>exit 2</code> + JSON listing exact gaps.</li>
+                <li><strong>3. Agent self-corrects</strong> → runs only the missing CLI or MCP checks.</li>
+                <li><strong>4. All checks fresh &amp; green?</strong> → <code>exit 0</code> (same gate runs in GitHub Actions PR CI!).</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span class="brand-mark"><span style="color:var(--rs-yellow);">⚡</span> TEAM ROCKSTARS IT // AGENTIC FRAMEWORK</span>
+          <span>12 / 16</span>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 13: LIVE DEMO INTERLUDE (YELLOW IMPACT SLIDE)       -->
+      <!-- ========================================================= -->
+      <section class="slide theme-yellow" data-title="Live Demo Time!" data-time="~5 min"
+        data-notes="Time for the live demo! Switch to your terminal (16–18pt font) and run `python3 demo_runner_github.py` (offline) or `python3 demo_runner_github.py --live --issue 2` (live on real GitHub!). Narrate all 3 steps: (1) Red/BLOCKED without proof, (2) Filtered tools collect 7 evidence items via GitHub Issues, local ADR-301, lint, unit tests, K8s validation & GitHub Actions, (3) Green/PASS. Bonus: run the broken K8s validator, test the curated 5-tool MCP server over stdio, and open the live GitHub Actions PR Evidence Gate summary. If your terminal ever hiccups, click 'BACKUP TERMINAL SIMULATION'!">
+        <div class="top-stripe"></div>
+
+        <div class="slide-header">
+          <div>
+            <div class="kicker">08 // TALK IS CHEAP, SHOW ME THE TERMINAL</div>
+            <h2 style="font-size:64px; color:#0B0B0C;">LIVE DEMO TIME ⚡</h2>
+          </div>
+          <span class="tag" style="background:#0B0B0C; color:#FFE000; padding:6px 14px; font-size:13px;">GITHUB-NATIVE • CLI &amp; MCP • OFFLINE OR LIVE</span>
+        </div>
+
+        <div class="grid-3" style="margin-top:4px;">
+          <div style="background:#0B0B0C; color:#FFF; border-radius:8px; padding:22px; display:flex; flex-direction:column; gap:10px;">
+            <span class="tag tag-red" style="align-self:flex-start;">STEP 1 // RED (EXIT 2)</span>
+            <h3 style="color:#FFF;">Stopping Without Proof</h3>
+            <p style="font-size:15px; color:#D4D4D8; line-height:1.5;">The agent tries to finish. <code>verify_evidence.py</code> immediately intervenes with <strong>BLOCKED</strong> and lists all 7 missing checks.</p>
+          </div>
+
+          <div style="background:#0B0B0C; color:#FFF; border-radius:8px; padding:22px; display:flex; flex-direction:column; gap:10px;">
+            <span class="tag tag-cyan" style="align-self:flex-start;">STEP 2 // FILTERED TOOLS</span>
+            <h3 style="color:#FFF;">Issue + ADR + CI + K8s</h3>
+            <p style="font-size:15px; color:#D4D4D8; line-height:1.5;">GitHub Issue, Git <code>ADR-301</code>, Lint, Unit Tests, K8s check &amp; GitHub Actions run via compact JSON — same backend over <strong>CLI or MCP</strong>.</p>
+          </div>
+
+          <div style="background:#0B0B0C; color:#FFF; border-radius:8px; padding:22px; display:flex; flex-direction:column; gap:10px;">
+            <span class="tag tag-green" style="align-self:flex-start;">STEP 3 // GREEN (EXIT 0)</span>
+            <h3 style="color:#FFF;">Policy Gate PASS</h3>
+            <p style="font-size:15px; color:#D4D4D8; line-height:1.5;">The stop hook verifies 7/7 fresh workspace-bound PASS checks — and GitHub Actions renders the exact same summary on PR #1.</p>
+          </div>
+        </div>
+
+        <div style="margin-top:20px; background:rgba(11,11,12,0.1); border:2px solid #0B0B0C; border-radius:8px; padding:16px 22px; display:flex; align-items:center; justify-content:space-between; gap:20px;">
+          <div style="font-family:var(--font-mono); font-size:13.5px; color:#0B0B0C; line-height:1.7;">
+            <div><strong>$ python3 demo_runner_github.py</strong> <span style="opacity:0.75;"># Offline (or --live --issue 2)</span></div>
+            <div><strong>$ python3 tools/quality_cli.py validate-k8s --file k8s/deployment-broken-demo.yaml</strong></div>
+            <div><strong>$ echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | python3 tools/mcp_server.py</strong></div>
+          </div>
+          <button class="btn-rock no-print" id="open-demo-btn" type="button">
+            ▶ Backup Terminal Simulation
+          </button>
+        </div>
+
+        <div class="slide-footer">
+          <span class="brand-mark">⚡ TEAM ROCKSTARS IT // LIVE DEMO</span>
+          <span style="font-weight:800;">13 / 16</span>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 14: APPLY TO YOUR OWN STACK                         -->
+      <!-- ========================================================= -->
+      <section class="slide" data-title="Applying to Your Own Team & Stack" data-time="~2 min"
+        data-notes="Our live demo ran on GitHub Issues, Git ADRs, Kubernetes, and GitHub Actions — and the repo also includes Jira, Bamboo, Confluence, Rancher, and a curated MCP server — because the pattern is completely generic. Swap the tools for your squad's stack and you get the exact same guarantees in an afternoon. Start small: pick 1 recurring workflow and grow incrementally.">
+        <div class="top-stripe"></div>
+        <div class="slide-header">
+          <div>
+            <div class="kicker">09 // FROM REFERENCE TO YOUR SQUAD</div>
+            <h2>APPLY TO <span class="accent">ANY</span> ENGINEERING STACK</h2>
+          </div>
+          <span class="tag tag-yellow">UNIVERSAL PATTERN</span>
+        </div>
+
+        <div class="grid-3" style="flex:0 0 auto; margin-bottom:20px;">
+          <div class="card card-yellow-top">
+            <span class="tag tag-yellow" style="align-self:flex-start;">SOFTWARE / FULLSTACK</span>
+            <h3>Product Squads</h3>
+            <ul class="rs-list compact">
+              <li><strong>Tools:</strong> GitHub/Linear MCP or CLI, OpenAPI diff, Vitest, Playwright</li>
+              <li><strong>Skills:</strong> PR conventions, DB migrations, UI design tokens</li>
+              <li><strong>Gate:</strong> Typecheck + tests + bundle check green</li>
+            </ul>
+          </div>
+
+          <div class="card card-cyan-top">
+            <span class="tag tag-cyan" style="align-self:flex-start;">PLATFORM / DEVOPS</span>
+            <h3>Infra &amp; SRE Teams</h3>
+            <ul class="rs-list compact">
+              <li><strong>Tools:</strong> GitHub/Jira, Actions/Bamboo, Rancher/K8s, Terraform plan</li>
+              <li><strong>Skills:</strong> ADR baselines, incident runbooks, Helm checks</li>
+              <li><strong>Gate:</strong> K8s/OPA policy + dry-run + pipeline PASS</li>
+            </ul>
+          </div>
+
+          <div class="card card-green-top">
+            <span class="tag tag-green" style="align-self:flex-start;">DATA / AI ENGINEERING</span>
+            <h3>Data Platforms</h3>
+            <ul class="rs-list compact">
+              <li><strong>Tools:</strong> dbt test, Great Expectations, Airflow/Dagster CLI/MCP</li>
+              <li><strong>Skills:</strong> Schema contracts, PII rules, SQL style</li>
+              <li><strong>Gate:</strong> Schema validation + lineage + quality checks</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 4-step adoption strip -->
+        <div style="background:var(--rs-card); border:1px solid var(--rs-border); border-radius:8px; padding:18px 22px; flex:1; display:flex; flex-direction:column; justify-content:center;">
+          <div style="font-family:var(--font-mono); font-size:12px; color:var(--rs-yellow); font-weight:700; letter-spacing:0.1em; margin-bottom:12px;">
+            4-STEP ADOPTION PATH (START TOMORROW IN 1 SPRINT)
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:14px;">
+            <div style="border-left:3px solid var(--rs-yellow); padding-left:12px;">
+              <div style="font-weight:800; font-size:15px;">1. Pick 1 Workflow</div>
+              <div style="font-size:13.5px; color:var(--rs-muted); margin-top:3px;">E.g., bugfix, PR review, or story execution.</div>
+            </div>
+            <div style="border-left:3px solid var(--rs-yellow); padding-left:12px;">
+              <div style="font-weight:800; font-size:15px;">2. Curate 2–5 Tools</div>
+              <div style="font-size:13.5px; color:var(--rs-muted); margin-top:3px;">MCP or CLI — compact JSON + auto-logging to <code>.evidence/</code>.</div>
+            </div>
+            <div style="border-left:3px solid var(--rs-yellow); padding-left:12px;">
+              <div style="font-weight:800; font-size:15px;">3. Add 1 Stop Gate</div>
+              <div style="font-size:13.5px; color:var(--rs-muted); margin-top:3px;">Enforce lint + tests before stop, push, or merge.</div>
+            </div>
+            <div style="border-left:3px solid var(--rs-green); padding-left:12px;">
+              <div style="font-weight:800; font-size:15px;">4. Scale with Skills</div>
+              <div style="font-size:13.5px; color:var(--rs-muted); margin-top:3px;">Capture every team lesson in a &lt; 40-line skill.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span class="brand-mark"><span style="color:var(--rs-yellow);">⚡</span> TEAM ROCKSTARS IT // AGENTIC FRAMEWORK</span>
+          <span>14 / 16</span>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 15: PITFALLS & LESSONS LEARNED                      -->
+      <!-- ========================================================= -->
+      <section class="slide" data-title="Pitfalls & Lessons from Practice" data-time="~2 min"
+        data-notes="Four honest lessons from real practice before we wrap up. One: keep root instructions razor-thin, otherwise you drift back into prompt bloat. Two: bind code evidence to freshness AND a workspace fingerprint. Three: never enable every MCP server globally — scope tool surfaces per role and fall back to local CLIs when needed. Four: always build DEMO_MODE into your tools for safe onboarding, CI, and stage demos.">
+        <div class="top-stripe"></div>
+        <div class="slide-header">
+          <div>
+            <div class="kicker">10 // ENGINEERING REAL TALK</div>
+            <h2>PITFALLS &amp; <span class="accent">LESSONS</span> FROM PRACTICE</h2>
+          </div>
+          <span class="tag tag-dark">DO'S &amp; DON'TS</span>
+        </div>
+
+        <div class="grid-2" style="gap:20px;">
+          <div class="card">
+            <div style="display:flex; gap:10px; align-items:center;">
+              <span class="tag tag-red">PITFALL</span>
+              <h3>Bloated Root Instructions</h3>
+            </div>
+            <p style="color:#A1A1AA;">Stuffing everything into <code>copilot-instructions.md</code> until every prompt costs thousands of tokens.</p>
+            <div style="margin-top:auto; padding-top:10px; border-top:1px solid var(--rs-border); color:#86EFAC; font-size:15px;">
+              <strong>✓ Better:</strong> Keep root &lt; 40 lines as a router and move details into micro-skills.
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; gap:10px; align-items:center;">
+              <span class="tag tag-red">PITFALL</span>
+              <h3>Accepting Stale Evidence</h3>
+            </div>
+            <p style="color:#A1A1AA;">A green test run from before your latest code edit does not prove your current diff works.</p>
+            <div style="margin-top:auto; padding-top:10px; border-top:1px solid var(--rs-border); color:#86EFAC; font-size:15px;">
+              <strong>✓ Better:</strong> Enforce both <code>max_age_minutes</code> and workspace fingerprint matching.
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; gap:10px; align-items:center;">
+              <span class="tag tag-red">PITFALL</span>
+              <h3>Enabling Every MCP Tool Globally</h3>
+            </div>
+            <p style="color:#A1A1AA;">Turning on 50+ MCP tools silently burns 15k–30k tokens of schemas on every single turn and confuses tool selection.</p>
+            <div style="margin-top:auto; padding-top:10px; border-top:1px solid var(--rs-border); color:#86EFAC; font-size:15px;">
+              <strong>✓ Better:</strong> Curate 5–10 scoped MCP tools per role, pre-filter responses, or pair with local CLIs.
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; gap:10px; align-items:center;">
+              <span class="tag tag-red">PITFALL</span>
+              <h3>Agents Without Sandbox / Demo Mode</h3>
+            </div>
+            <p style="color:#A1A1AA;">Testing directly against production trackers or live clusters makes engineers rightly hesitant.</p>
+            <div style="margin-top:auto; padding-top:10px; border-top:1px solid var(--rs-border); color:#86EFAC; font-size:15px;">
+              <strong>✓ Better:</strong> Build <code>DEMO_MODE=true</code> into every CLI &amp; MCP tool for safe onboarding, CI, and demos.
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span class="brand-mark"><span style="color:var(--rs-yellow);">⚡</span> TEAM ROCKSTARS IT // AGENTIC FRAMEWORK</span>
+          <span>15 / 16</span>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 16: WRAP-UP & Q&A                                   -->
+      <!-- ========================================================= -->
+      <section class="slide" data-title="Takeaways & Q&A" data-time="~2 min + Q&A"
+        data-notes="To summarize in 3 takeaways you can apply tomorrow morning: (1) Context is gold — isolate subagents, load micro-skills lazily, and curate MCP tool surfaces. (2) Pre-filter at the edge — whether over MCP or local CLIs, return compact JSON instead of raw dumps. (3) Verify, don't hope — enforce 'No Evidence, No Done' with deterministic validators, workspace fingerprints, and one gate across local hooks and GitHub Actions. Thank you! What questions or experiences would you like to share?">
+        <div class="top-stripe"></div>
+        <div class="hero-slash" style="right:-130px; width:420px;"></div>
+
+        <div class="kicker-pill">⚡ HAPPY DEVELOPERS, HIGH IMPACT</div>
+
+        <div style="max-width:790px; margin-top:14px;">
+          <h1 style="font-size:70px;">
+            ENGINEER YOUR AGENTS,<br/>
+            <span class="accent">PROVE YOUR QUALITY.</span>
+          </h1>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:14px; max-width:760px; margin-top:26px;">
+          <div class="role-row" style="padding:14px 18px; border-left:4px solid var(--rs-yellow);">
+            <span class="role-name" style="font-size:18px;">01</span>
+            <span class="role-desc" style="font-size:16.5px; color:#FFF;"><strong>Protect your context:</strong> isolated subagents, micro-skills (&lt; 40 lines), and scoped MCP tool surfaces.</span>
+          </div>
+          <div class="role-row" style="padding:14px 18px; border-left:4px solid var(--rs-cyan);">
+            <span class="role-name" style="font-size:18px; color:var(--rs-cyan);">02</span>
+            <span class="role-desc" style="font-size:16.5px; color:#FFF;"><strong>Filter at the edge:</strong> curated MCP servers &amp; local CLIs return compact JSON — never 10k-line dumps.</span>
+          </div>
+          <div class="role-row" style="padding:14px 18px; border-left:4px solid var(--rs-green);">
+            <span class="role-name" style="font-size:18px; color:var(--rs-green);">03</span>
+            <span class="role-desc" style="font-size:16.5px; color:#FFF;"><strong>No Evidence, No Done:</strong> enforce quality via deterministic validators, Stop Hooks &amp; GitHub Actions.</span>
+          </div>
+        </div>
+
+        <div style="margin-top:auto; display:flex; align-items:center; gap:16px;">
+          <div class="code-window" style="display:inline-flex; flex-direction:row; align-items:center; padding:10px 18px; gap:14px;">
+            <span style="font-family:var(--font-mono); font-size:13px; color:var(--rs-muted);">TRY IT YOURSELF:</span>
+            <span style="font-family:var(--font-mono); font-size:14.5px; color:var(--rs-yellow); font-weight:700;">python3 demo_runner_github.py</span>
+          </div>
+          <span class="tag tag-dark">ZERO DEPENDENCIES • MCP &amp; CLI • PYTHON 3.10+</span>
+        </div>
+
+        <!-- Right Q&A Callout -->
+        <div style="position:absolute; right:42px; top:50%; transform:translateY(-50%); width:270px; background:#0B0B0C; color:#FFF; padding:30px 26px; border-radius:10px; box-shadow: 0 24px 60px rgba(0,0,0,0.5); text-align:center;">
+          <div style="font-family:var(--font-display); font-size:74px; font-weight:900; line-height:0.9; color:var(--rs-yellow);">
+            Q&amp;A
+          </div>
+          <div style="font-size:16px; color:#E4E4E7; margin-top:12px; line-height:1.45;">
+            Questions, discussion, or want to dive live into the code?
+          </div>
+          <div style="margin-top:18px; padding-top:14px; border-top:1px solid #2C2C33; font-family:var(--font-mono); font-size:11.5px; color:var(--rs-yellow); letter-spacing:0.1em;">
+            TEAM ROCKSTARS IT ⚡
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span class="brand-mark"><span style="color:var(--rs-yellow);">⚡</span> TEAM ROCKSTARS IT</span>
+          <span style="color:#0B0B0C; font-weight:800;">16 / 16</span>
+        </div>
+      </section>
+
+      <div id="progress-track"><div id="progress-bar"></div></div>
+    </main>
+  </div>
+
+  <!-- Floating HUD -->
+  <nav id="hud" aria-label="Presentation controls">
+    <button class="hud-btn" id="btn-prev" title="Previous slide (←)">◀</button>
+    <span class="hud-counter" id="hud-counter">01 / 16</span>
+    <button class="hud-btn" id="btn-next" title="Next slide (→)">▶</button>
+    <span style="width:1px; height:16px; background:#2E2E36; margin:0 2px;"></span>
+    <button class="hud-btn" id="btn-overview" title="Slide overview (O)">Grid</button>
+    <button class="hud-btn" id="btn-notes" title="Speaker notes (N)">Notes</button>
+    <button class="hud-btn" id="btn-fullscreen" title="Fullscreen (F)">Full</button>
+    <button class="hud-btn" id="btn-print" title="Export as PDF (P)">PDF</button>
+  </nav>
+
+  <!-- Speaker Notes Drawer -->
+  <aside id="notes-drawer" aria-label="Speaker Notes">
+    <div class="notes-top">
+      <div class="notes-meta">
+        <strong style="color:var(--rs-yellow); letter-spacing:0.08em;">SPEAKER NOTES</strong>
+        <span id="notes-slide-title">Slide 1</span>
+        <span class="tag tag-dark" id="notes-slide-time">~1 min</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <div class="timer-box">
+          <span>⏱</span>
+          <span id="talk-timer">00:00</span>
+          <button id="timer-toggle" type="button">Start</button>
+          <button id="timer-reset" type="button">Reset</button>
+        </div>
+        <button class="hud-btn" id="notes-close" type="button">✕ Close (N)</button>
+      </div>
+    </div>
+    <div id="notes-content"></div>
+  </aside>
+
+  <!-- Overview Grid Modal -->
+  <div id="overview-modal" role="dialog" aria-label="Slide overview">
+    <div style="display:flex; justify-content:space-between; align-items:center; max-width:1200px; width:100%; margin:0 auto;">
+      <div>
+        <div class="kicker">SLIDE OVERVIEW</div>
+        <h2 style="font-size:38px;">CHOOSE A <span class="accent">SLIDE</span></h2>
+      </div>
+      <button class="hud-btn" id="overview-close" style="border:1px solid #3A3A44; padding:8px 16px;">✕ Close (Esc)</button>
+    </div>
+    <div class="overview-grid" id="overview-grid" style="max-width:1200px; width:100%; margin:20px auto 0;"></div>
+  </div>
+
+  <!-- Backup Interactive Demo Terminal Modal -->
+  <div id="demo-modal" role="dialog" aria-label="Backup Demo Terminal">
+    <div class="demo-shell">
+      <div class="demo-tabs">
+        <button class="demo-tab active" data-demo="step1">1. Stop Hook (BLOCKED)</button>
+        <button class="demo-tab" data-demo="step2">2. GitHub + Filtered Tools</button>
+        <button class="demo-tab" data-demo="step3">3. Policy Gate (PASS)</button>
+        <button class="demo-tab" data-demo="bonus-k8s">Bonus: Broken K8s</button>
+        <button class="demo-tab" data-demo="bonus-mcp">Bonus: Curated MCP</button>
+        <button class="hud-btn" id="demo-close" style="margin-left:auto; border:1px solid #3A3A44;">✕ Close (Esc)</button>
+      </div>
+      <div id="demo-output"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const total = slides.length;
+      let current = 0;
+
+      const hudCounter = document.getElementById('hud-counter');
+      const progressBar = document.getElementById('progress-bar');
+      const notesContent = document.getElementById('notes-content');
+      const notesTitle = document.getElementById('notes-slide-title');
+      const notesTime = document.getElementById('notes-slide-time');
+      const btnNotes = document.getElementById('btn-notes');
+      const overviewModal = document.getElementById('overview-modal');
+      const overviewGrid = document.getElementById('overview-grid');
+      const demoModal = document.getElementById('demo-modal');
+      const demoOutput = document.getElementById('demo-output');
+
+      function pad(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      /* Scale 1280x720 canvas cleanly to any screen */
+      function updateScale() {
+        const notesHeight = document.body.classList.contains('notes-open') ? 220 : 0;
+        const availW = window.innerWidth - 36;
+        const availH = window.innerHeight - notesHeight - 36;
+        const scale = Math.max(0.25, Math.min(availW / 1280, availH / 720));
+        document.documentElement.style.setProperty('--slide-scale', scale.toFixed(4));
+      }
+
+      function showSlide(index, updateHash = true) {
+        const nextIdx = Math.max(0, Math.min(total - 1, index));
+        slides.forEach((s, i) => {
+          s.classList.remove('active', 'prev');
+          if (i === nextIdx) s.classList.add('active');
+          else if (i < nextIdx) s.classList.add('prev');
+        });
+        current = nextIdx;
+
+        hudCounter.textContent = `${pad(current + 1)} / ${pad(total)}`;
+        progressBar.style.width = `${((current + 1) / total) * 100}%`;
+
+        const activeSlide = slides[current];
+        notesTitle.textContent = `Slide ${current + 1}: ${activeSlide.dataset.title || ''}`;
+        notesTime.textContent = activeSlide.dataset.time || '';
+        notesContent.textContent = activeSlide.dataset.notes || '';
+
+        if (updateHash) {
+          history.replaceState(null, '', `#slide-${current + 1}`);
+        }
+        renderOverviewSelection();
+      }
+
+      /* Build Overview Grid */
+      function buildOverview() {
+        overviewGrid.innerHTML = '';
+        slides.forEach((s, idx) => {
+          const item = document.createElement('div');
+          item.className = 'overview-item';
+          item.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <span style="font-family:var(--font-mono); font-size:12px; font-weight:700; color:var(--rs-yellow);">SLIDE ${pad(idx + 1)}</span>
+              <span style="font-family:var(--font-mono); font-size:11px; color:var(--rs-muted);">${s.dataset.time || ''}</span>
+            </div>
+            <div style="font-family:var(--font-display); font-size:22px; font-weight:800; text-transform:uppercase; line-height:1.1; color:#FFF;">
+              ${s.dataset.title || 'Slide'}
+            </div>
+          `;
+          item.addEventListener('click', () => {
+            showSlide(idx);
+            overviewModal.classList.remove('open');
+          });
+          overviewGrid.appendChild(item);
+        });
+        renderOverviewSelection();
+      }
+
+      function renderOverviewSelection() {
+        const items = overviewGrid.querySelectorAll('.overview-item');
+        items.forEach((el, i) => el.classList.toggle('current', i === current));
+      }
+
+      function toggleNotes() {
+        document.body.classList.toggle('notes-open');
+        btnNotes.classList.toggle('active', document.body.classList.contains('notes-open'));
+        setTimeout(updateScale, 60);
+        updateScale();
+      }
+
+      function toggleOverview() {
+        overviewModal.classList.toggle('open');
+      }
+
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.();
+        } else {
+          document.exitFullscreen?.();
+        }
+      }
+
+      /* Interactive Architecture Diagram Inspector (Slide 5) */
+      const archDetails = {
+        orchestrator: {
+          title: 'AI CODING AGENT + ORCHESTRATOR (.github/copilot-instructions.md)',
+          body: 'Classifies every request into a task type (e.g. github_story_execution or code_review), passes minimal context to the right subagent, and enforces the stop hook before completion.'
+        },
+        subagents: {
+          title: 'SUBAGENTS (.github/agents/)',
+          body: 'Specialized roles (story-writer, story-executor, code-reviewer, platform-ops) that each run in a clean, isolated context with scoped tool surfaces — no polluted mega-chats.'
+        },
+        skills: {
+          title: 'MICRO-SKILLS (.github/skills/*/SKILL.md)',
+          body: 'Short, focused playbooks (< 40 lines) loaded just-in-time with exact CLI/MCP commands and guardrails.'
+        },
+        policy: {
+          title: 'POLICY & STOP HOOK (policies/ + hooks/verify_evidence.py)',
+          body: 'Enforces "No Evidence, No Done" deterministically. Returns exit code 2 (BLOCKED) listing exact missing, failed, or stale checks until fresh proof exists.'
+        },
+        tools: {
+          title: 'FILTERED TOOLS LAYER (tools/mcp_server.py & tools/*_cli.py)',
+          body: 'Curated 5-tool MCP server and local CLI wrappers sharing the same pre-filtering backend. Prevents schema bloat, strips log noise before the LLM, and logs evidence automatically.'
+        },
+        evidence: {
+          title: 'EVIDENCE TRAIL (.evidence/evidence_log.jsonl)',
+          body: 'Append-only JSONL audit log with timestamped, workspace-fingerprinted PASS/FAIL records verified by the Stop Hook and GitHub Actions CI gate.'
+        }
+      };
+
+      document.querySelectorAll('.arch-node').forEach((node) => {
+        const activate = () => {
+          document.querySelectorAll('.arch-node').forEach((n) => n.classList.remove('selected'));
+          node.classList.add('selected');
+          const key = node.dataset.arch;
+          const info = archDetails[key];
+          if (info) {
+            document.getElementById('arch-detail-title').textContent = info.title;
+            document.getElementById('arch-detail-body').textContent = info.body;
+          }
+        };
+        node.addEventListener('click', activate);
+        node.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            e.stopPropagation();
+            activate();
+          }
+        });
+      });
+
+      /* Backup Terminal Demo Modal (Slide 13) */
+      const demoSnippets = {
+        step1: `<span style="color:#FFE000;font-weight:700;">========================================================================
+  STEP 1/3 — AGENT TRIES TO STOP WITHOUT EVIDENCE (STOP HOOK)
+========================================================================</span>
+
+<span style="color:#38BDF8;">▶ Check Policy Gate before any local evidence is collected</span>
+<span style="color:#71717A;">  $ python3 hooks/verify_evidence.py --task-type github_story_execution</span>
+{
+  <span style="color:#FFE000;">"status"</span>: <span style="color:#EF4444;font-weight:700;">"BLOCKED"</span>,
+  <span style="color:#FFE000;">"task_type"</span>: "github_story_execution",
+  <span style="color:#FFE000;">"reason"</span>: "Policy gate refuses completion: not all required evidence entries are fresh and green.",
+  <span style="color:#FFE000;">"passed_count"</span>: 0,
+  <span style="color:#FFE000;">"required_count"</span>: 7,
+  <span style="color:#FFE000;">"missing_evidence"</span>: [
+    "github_issue_read", "docs_adr_checked", "lint_passed", "tests_passed",
+    "k8s_manifest_validated", "github_actions_checked", "github_issue_commented"
+  ]
+}
+  Status: <span style="color:#EF4444;font-weight:700;">BLOCKED as expected (exit 2)</span>`,
+
+        step2: `<span style="color:#FFE000;font-weight:700;">========================================================================
+  STEP 2/3 — FILTERED TOOLS: GITHUB ISSUES + GIT ADR + QUALITY/K8S + CI
+========================================================================</span>
+
+<span style="color:#38BDF8;">▶ GitHub Issues Skill: Fetch Issue #2</span>
+  { "number": 2, "title": "Add /healthz and /readyz endpoints + K8s probes to deploy-guard-api", "state": "OPEN" }
+  Status: <span style="color:#22C55E;font-weight:700;">OK (exit 0)</span>
+
+<span style="color:#38BDF8;">▶ Local ADR Skill: Read docs/adr/ADR-301 from Git</span>
+  { "id": "ADR-301", "file": "docs/adr/ADR-301-k8s-probes-security.md" }
+  Status: <span style="color:#22C55E;font-weight:700;">OK (exit 0)</span>
+
+<span style="color:#38BDF8;">▶ Quality Skill: Python lint &amp; unittest</span>
+  lint (demo_app): <span style="color:#22C55E;">PASS (0 issues)</span>  |  unittest (tests): <span style="color:#22C55E;">PASS (OK)</span>
+
+<span style="color:#38BDF8;">▶ K8s Skill: Structured YAML validation against ADR-301</span>
+  { "file": "k8s/deployment.yaml", "status": <span style="color:#22C55E;">"PASS"</span>, "violations": [] }
+
+<span style="color:#38BDF8;">▶ GitHub Actions Skill &amp; Issue Evidence Comment</span>
+  GitHub Actions CI: <span style="color:#22C55E;">success</span>  |  Evidence comment posted on GitHub Issue #2`,
+
+        step3: `<span style="color:#FFE000;font-weight:700;">========================================================================
+  STEP 3/3 — RE-VERIFY POLICY GATE (NO EVIDENCE, NO DONE)
+========================================================================</span>
+
+<span style="color:#38BDF8;">▶ Re-evaluate stop hook with collected GitHub evidence trail</span>
+<span style="color:#71717A;">  $ python3 hooks/verify_evidence.py --task-type github_story_execution</span>
+{
+  <span style="color:#FFE000;">"status"</span>: <span style="color:#22C55E;font-weight:700;">"PASS"</span>,
+  <span style="color:#FFE000;">"task_type"</span>: "github_story_execution",
+  <span style="color:#FFE000;">"message"</span>: "All required evidence entries are present, fresh, and verified. Completion allowed.",
+  <span style="color:#FFE000;">"passed_count"</span>: <span style="color:#22C55E;font-weight:700;">7</span>,
+  <span style="color:#FFE000;">"required_count"</span>: 7,
+  <span style="color:#FFE000;">"evidence"</span>: [
+    "github_issue_read (PASS)", "docs_adr_checked (PASS)", "lint_passed (PASS)",
+    "tests_passed (PASS)", "k8s_manifest_validated (PASS)",
+    "github_actions_checked (PASS)", "github_issue_commented (PASS)"
+  ]
+}
+  Status: <span style="color:#22C55E;font-weight:700;">OK (exit 0)</span>`,
+
+        'bonus-k8s': `<span style="color:#38BDF8;">$ python3 tools/quality_cli.py validate-k8s --file k8s/deployment-broken-demo.yaml --no-evidence</span>
+{
+  <span style="color:#FFE000;">"check"</span>: "validate-k8s",
+  <span style="color:#FFE000;">"file"</span>: "k8s/deployment-broken-demo.yaml",
+  <span style="color:#FFE000;">"status"</span>: <span style="color:#EF4444;font-weight:700;">"FAIL"</span>,
+  <span style="color:#FFE000;">"violations"</span>: [
+    <span style="color:#FCA5A5;">"livenessProbe is missing (required by ADR-301)"</span>,
+    <span style="color:#FCA5A5;">"readinessProbe is missing (required by ADR-301)"</span>,
+    <span style="color:#FCA5A5;">"resources.limits is missing"</span>,
+    <span style="color:#FCA5A5;">"resources.requests is missing"</span>,
+    <span style="color:#FCA5A5;">"securityContext.runAsNonRoot: true is missing"</span>,
+    <span style="color:#FCA5A5;">"Container image uses ':latest' — always pin a specific tag"</span>
+  ]
+}
+<span style="color:#71717A;">Exit code: 1 — caught deterministically with zero extra LLM turns!</span>`,
+
+        'bonus-mcp': `<span style="color:#38BDF8;">$ printf '{"jsonrpc":"2.0","id":1,"method":"tools/list"}\\n{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_ci_error_logs","arguments":{"run_id":52291855600}}}\\n' | python3 tools/mcp_server.py</span>
+<span style="color:#71717A;">// 1) Curated tool surface: only 5 focused tools (minimal schema token cost)</span>
+["get_github_issue", "read_adr", "validate_k8s_manifest", "get_ci_error_logs", "verify_evidence_gate"]
+
+<span style="color:#71717A;">// 2) Pre-filtered MCP response (3 error lines instead of 10,000 raw log lines)</span>
+{
+  <span style="color:#FFE000;">"run_id"</span>: 52291855600,
+  <span style="color:#FFE000;">"returned_lines_count"</span>: 3,
+  <span style="color:#FFE000;">"lines"</span>: [
+    <span style="color:#FCA5A5;">"[ERROR] k8s/deployment.yaml: readinessProbe missing (required by ADR-301)"</span>,
+    <span style="color:#FCA5A5;">"[ERROR] k8s/deployment.yaml: Container image uses ':latest' — always pin a specific tag"</span>,
+    <span style="color:#FCA5A5;">"[FAIL] Evidence Policy Gate BLOCKED (exit code 2): k8s_manifest_validated FAILED"</span>
+  ]
+}
+<span style="color:#22C55E;">→ Exact same backend &amp; evidence trail whether called via MCP or local CLI!</span>`
+      };
+
+      function showDemoTab(key) {
+        document.querySelectorAll('.demo-tab').forEach((t) => {
+          t.classList.toggle('active', t.dataset.demo === key);
+        });
+        demoOutput.innerHTML = demoSnippets[key] || '';
+      }
+
+      document.getElementById('open-demo-btn').addEventListener('click', () => {
+        showDemoTab('step1');
+        demoModal.classList.add('open');
+      });
+
+      document.querySelectorAll('.demo-tab').forEach((tab) => {
+        tab.addEventListener('click', () => showDemoTab(tab.dataset.demo));
+      });
+
+      document.getElementById('demo-close').addEventListener('click', () => {
+        demoModal.classList.remove('open');
+      });
+
+      /* Speaker Timer */
+      let timerSeconds = 0;
+      let timerInterval = null;
+      const timerDisplay = document.getElementById('talk-timer');
+      const timerToggle = document.getElementById('timer-toggle');
+
+      function renderTimer() {
+        const m = Math.floor(timerSeconds / 60);
+        const s = timerSeconds % 60;
+        timerDisplay.textContent = `${pad(m)}:${pad(s)}`;
+      }
+
+      timerToggle.addEventListener('click', () => {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          timerToggle.textContent = 'Start';
+        } else {
+          timerInterval = setInterval(() => {
+            timerSeconds += 1;
+            renderTimer();
+          }, 1000);
+          timerToggle.textContent = 'Pause';
+        }
+      });
+
+      document.getElementById('timer-reset').addEventListener('click', () => {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerSeconds = 0;
+        timerToggle.textContent = 'Start';
+        renderTimer();
+      });
+
+      /* HUD buttons */
+      document.getElementById('btn-prev').addEventListener('click', () => showSlide(current - 1));
+      document.getElementById('btn-next').addEventListener('click', () => showSlide(current + 1));
+      document.getElementById('btn-overview').addEventListener('click', toggleOverview);
+      document.getElementById('overview-close').addEventListener('click', () => overviewModal.classList.remove('open'));
+      document.getElementById('btn-notes').addEventListener('click', toggleNotes);
+      document.getElementById('notes-close').addEventListener('click', toggleNotes);
+      document.getElementById('btn-fullscreen').addEventListener('click', toggleFullscreen);
+      document.getElementById('btn-print').addEventListener('click', () => window.print());
+
+      /* Keyboard shortcuts */
+      document.addEventListener('keydown', (e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+        if (e.key === 'Escape') {
+          demoModal.classList.remove('open');
+          overviewModal.classList.remove('open');
+          return;
+        }
+        if (demoModal.classList.contains('open') || overviewModal.classList.contains('open')) {
+          return;
+        }
+
+        switch (e.key) {
+          case 'ArrowRight':
+          case 'PageDown':
+          case ' ':
+            e.preventDefault();
+            showSlide(current + 1);
+            break;
+          case 'ArrowLeft':
+          case 'PageUp':
+            e.preventDefault();
+            showSlide(current - 1);
+            break;
+          case 'Home':
+            e.preventDefault();
+            showSlide(0);
+            break;
+          case 'End':
+            e.preventDefault();
+            showSlide(total - 1);
+            break;
+          case 'n':
+          case 'N':
+            e.preventDefault();
+            toggleNotes();
+            break;
+          case 'o':
+          case 'O':
+          case 'g':
+          case 'G':
+            e.preventDefault();
+            toggleOverview();
+            break;
+          case 'f':
+          case 'F':
+            e.preventDefault();
+            toggleFullscreen();
+            break;
+          case 'p':
+          case 'P':
+            e.preventDefault();
+            window.print();
+            break;
+        }
+      });
+
+      /* Touch swipe support */
+      let touchStartX = null;
+      document.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+      document.addEventListener('touchend', (e) => {
+        if (touchStartX === null) return;
+        const dx = e.changedTouches[0].screenX - touchStartX;
+        if (Math.abs(dx) > 50) {
+          showSlide(dx < 0 ? current + 1 : current - 1);
+        }
+        touchStartX = null;
+      }, { passive: true });
+
+      window.addEventListener('resize', updateScale);
+
+      /* Init from hash */
+      buildOverview();
+      const hashMatch = window.location.hash.match(/^#slide-(\d+)$/);
+      const startIdx = hashMatch ? parseInt(hashMatch[1], 10) - 1 : 0;
+      showSlide(startIdx, false);
+      updateScale();
+    })();
+  </script>
+</body>
+</html>

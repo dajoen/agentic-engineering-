@@ -2,13 +2,13 @@
   "clusters": [
     {
       "id": "c-m-acc01",
-      "name": "aks-acceptatie-eu",
+      "name": "aks-acceptance-eu",
       "state": "active",
       "k8s_version": "v1.31.2"
     },
     {
       "id": "c-m-prod01",
-      "name": "rke2-productie-nl",
+      "name": "rke2-production-eu",
       "state": "active",
       "k8s_version": "v1.31.2"
     }
@@ -17,11 +17,27 @@
     {
       "name": "deploy-guard-api",
       "namespace": "payments",
-      "cluster": "rke2-productie-nl",
+      "cluster": "rke2-production-eu",
       "replicas_ready": "2/2",
-      "image": "registry.intern.bedrijf.nl/devops/deploy-guard-api:1.4.2",
+      "image": "registry.internal.company.com/devops/deploy-guard-api:1.4.2",
       "probes_configured": true,
       "restarts_24h": 0
+    }
+  ],
+  "pods": [
+    {
+      "name": "deploy-guard-api-7f8d9c4b6-k9x2p",
+      "namespace": "payments",
+      "phase": "Running",
+      "containers_ready": "1/1",
+      "restarts": 0
+    },
+    {
+      "name": "deploy-guard-api-7f8d9c4b6-m4q8v",
+      "namespace": "payments",
+      "phase": "Running",
+      "containers_ready": "1/1",
+      "restarts": 0
     }
   ]
 }

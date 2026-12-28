@@ -1,17 +1,17 @@
 ---
 name: bamboo-build-check
-description: Inspecteer Bamboo builds en haal compacte failure-samenvattingen op zonder log-overkill.
+description: Inspect Bamboo builds and fetch compact failure summaries without log bloat.
 ---
 
 # Skill: Bamboo Build Check
 
-## Commando's
-- **Laatste buildstatus ophalen**:
+## Commands
+- **Fetch latest build status**:
   `python3 tools/bamboo_cli.py status --plan DEVOPS-SVC`
-- **Compacte foutsamenvatting (max 15 relevante foutregels)**:
+- **Compact error summary (max 15 relevant error lines)**:
   `python3 tools/bamboo_cli.py logs --build DEVOPS-SVC-88 --errors-only`
-- **Build triggeren (na lokale checks)**:
+- **Trigger a build (after local checks)**:
   `python3 tools/bamboo_cli.py trigger --plan DEVOPS-SVC`
 
-## Regel
-Stuur nooit volledige ruwe buildlogs naar de LLM; gebruik altijd `--errors-only`.
+## Rule
+Never send full raw build logs to the LLM; always use `--errors-only`.

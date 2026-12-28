@@ -1,5 +1,6 @@
 param(
-    [string]$RepoUrl = "https://github.com/dajoen/agentic-engineering-.git"
+    [string]$RepoUrl = "git@github.com:dajoen/agentic-engineering-.git",
+    [string]$CommitMessage = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -9,7 +10,7 @@ Push-Location $RepoRoot
 
 try {
     Write-Host "============================================================" -ForegroundColor Yellow
-    Write-Host " Pushing Agentic DevOps Framework naar: $RepoUrl" -ForegroundColor Yellow
+    Write-Host " Pushing Agentic DevOps Framework to: $RepoUrl" -ForegroundColor Yellow
     Write-Host "============================================================" -ForegroundColor Yellow
 
     if (-not (Test-Path ".git")) {
@@ -23,19 +24,34 @@ try {
         git remote add origin $RepoUrl
     }
 
-    git add .
-    $staged = git diff --cached --name-only
-    if ($staged) {
-        git commit -m "feat: initial agentic DevOps framework (no-MCP, skills, subagents & evidence hooks)"
+    git rev-parse --verify HEAD 2>$null | Out-Null
+    $hasCommits = ($LASTEXITCODE -eq 0)
+
+    if (-not $hasCommits) {
+        git add .
+        $msg = if ($CommitMessage) { $CommitMessage } else { "feat: initial agentic DevOps framework (no-MCP, skills, subagents & evidence hooks)" }
+        git commit -m $msg
     } else {
-        Write-Host "Geen nieuwe wijzigingen om te committen."
+        $staged = git diff --cached --name-only
+        if ($staged) {
+            $msg = if ($CommitMessage) { $CommitMessage } else { "chore: update agentic DevOps framework" }
+            git commit -m $msg
+        } else {
+            $status = git status --short
+            if ($status) {
+                Write-Host "Notice: unstaged changes detected (NOT auto-staged):" -ForegroundColor Yellow
+                Write-Host $status
+                Write-Host "Stage desired files first with 'git add <files>' and re-run this script." -ForegroundColor Yellow
+            } else {
+                Write-Host "No new changes to commit."
+            }
+        }
     }
 
-    git rev-parse --verify HEAD | Out-Null
-    git branch -M main
-
-    git push -u origin main
-    Write-Host "Klaar! Repository bijgewerkt." -ForegroundColor Green
+    $currentBranch = (git rev-parse --abbrev-ref HEAD).Trim()
+    Write-Host "Pushing branch '$currentBranch' to origin/$currentBranch..."
+    git push -u origin $currentBranch
+    Write-Host "Done! Repository updated." -ForegroundColor Green
 } finally {
     Pop-Location
 }

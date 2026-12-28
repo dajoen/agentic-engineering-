@@ -1,12 +1,29 @@
 #!/usr/bin/env python3
-"""Lokale Jira CLI-wrapper (geen MCP vereist). Ondersteunt DEMO_MODE en live Jira REST API."""
+"""Local Jira CLI wrapper (no MCP required). Supports DEMO_MODE and live Jira REST API."""
 import argparse
 import os
 import sys
+import urllib.parse
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from tools.common import emit_json, http_json, is_demo_mode, load_demo_json, record_evidence, save_demo_json
+from tools.common import (
+    emit_json,
+    http_json,
+    is_demo_mode,
+    load_demo_json,
+    record_evidence,
+    require_env,
+    run_cli,
+    save_demo_json,
+)
+
+
+def _jira_auth() -> tuple[str, str, str | None]:
+    base = require_env("JIRA_BASE_URL").rstrip("/")
+    token = require_env("JIRA_API_TOKEN")
+    user = os.getenv("JIRA_USER_EMAIL", "").strip() or None
+    return base, token, user
 
 
 def cmd_get(args):
@@ -14,7 +31,7 @@ def cmd_get(args):
         db = load_demo_json("jira_issues.json")
         issue = db["issues"].get(args.key)
         if not issue:
-            emit_json({"error": f"Ticket {args.key} niet gevonden"})
+            emit_json({"error": f"Ticket {args.key} not found"})
             sys.exit(1)
         compact = {
             "key": issue["key"],
@@ -26,18 +43,19 @@ def cmd_get(args):
             "confluence_ref": issue.get("confluence_ref"),
         }
     else:
-        base = os.environ["JIRA_BASE_URL"].rstrip("/")
-        raw = http_json(f"{base}/rest/api/2/issue/{args.key}", os.environ["JIRA_API_TOKEN"])
-        fields = raw.get("fields", {})
+        base, token, user = _jira_auth()
+        key_q = urllib.parse.quote(args.key, safe="")
+        raw = http_json(f"{base}/rest/api/2/issue/{key_q}", token, username=user)
+        fields = raw.get("fields") or {}
         compact = {
             "key": raw.get("key"),
             "summary": fields.get("summary"),
-            "status": fields.get("status", {}).get("name"),
-            "priority": fields.get("priority", {}).get("name"),
-            "description": fields.get("description", "")[:1500],
+            "status": (fields.get("status") or {}).get("name"),
+            "priority": (fields.get("priority") or {}).get("name"),
+            "description": (fields.get("description") or "")[:1500],
         }
 
-    record_evidence("jira_story_read", "PASS", "jira_cli", f"Jira ticket {args.key} opgehaald")
+    record_evidence("jira_story_read", "PASS", "jira_cli", f"Fetched Jira ticket {args.key}")
     emit_json(compact)
 
 
@@ -57,21 +75,31 @@ def cmd_create(args):
             "comments": [],
         }
         save_demo_json("jira_issues.json", db)
-        result = {"created": key, "summary": args.summary, "status": "To Do"}
+        result = {"created": key, "summary": args.summary, "status": "To Do", "priority": args.priority}
     else:
-        base = os.environ["JIRA_BASE_URL"].rstrip("/")
-        payload = {
-            "fields": {
-                "project": {"key": os.getenv("JIRA_PROJECT_KEY", "DEVOPS")},
-                "summary": args.summary,
-                "description": args.description,
-                "issuetype": {"name": "Story"},
-            }
+        base, token, user = _jira_auth()
+        description = args.description
+        if criteria:
+            bullet_list = "\n".join(f"- {item}" for item in criteria)
+            description = f"{description}\n\nAcceptance Criteria:\n{bullet_list}"
+        fields = {
+            "project": {"key": os.getenv("JIRA_PROJECT_KEY", "DEVOPS")},
+            "summary": args.summary,
+            "description": description,
+            "issuetype": {"name": "Story"},
         }
-        raw = http_json(f"{base}/rest/api/2/issue", os.environ["JIRA_API_TOKEN"], method="POST", payload=payload)
-        result = {"created": raw.get("key"), "summary": args.summary}
+        if args.priority:
+            fields["priority"] = {"name": args.priority}
+        raw = http_json(
+            f"{base}/rest/api/2/issue",
+            token,
+            method="POST",
+            payload={"fields": fields},
+            username=user,
+        )
+        result = {"created": raw.get("key"), "summary": args.summary, "priority": args.priority}
 
-    record_evidence("jira_story_created", "PASS", "jira_cli", f"Story aangemaakt: {result['created']}")
+    record_evidence("jira_story_created", "PASS", "jira_cli", f"Created story: {result['created']}")
     emit_json(result)
 
 
@@ -80,22 +108,24 @@ def cmd_comment(args):
         db = load_demo_json("jira_issues.json")
         issue = db["issues"].get(args.key)
         if not issue:
-            emit_json({"error": f"Ticket {args.key} niet gevonden"})
+            emit_json({"error": f"Ticket {args.key} not found"})
             sys.exit(1)
         issue.setdefault("comments", []).append(args.message)
         save_demo_json("jira_issues.json", db)
         result = {"key": args.key, "comment_added": True, "comment_preview": args.message[:120]}
     else:
-        base = os.environ["JIRA_BASE_URL"].rstrip("/")
+        base, token, user = _jira_auth()
+        key_q = urllib.parse.quote(args.key, safe="")
         http_json(
-            f"{base}/rest/api/2/issue/{args.key}/comment",
-            os.environ["JIRA_API_TOKEN"],
+            f"{base}/rest/api/2/issue/{key_q}/comment",
+            token,
             method="POST",
             payload={"body": args.message},
+            username=user,
         )
         result = {"key": args.key, "comment_added": True}
 
-    record_evidence("jira_comment_posted", "PASS", "jira_cli", f"Bewijs-comment geplaatst op {args.key}")
+    record_evidence("jira_comment_posted", "PASS", "jira_cli", f"Posted evidence comment on {args.key}")
     emit_json(result)
 
 
@@ -104,20 +134,46 @@ def cmd_transition(args):
         db = load_demo_json("jira_issues.json")
         issue = db["issues"].get(args.key)
         if not issue:
-            emit_json({"error": f"Ticket {args.key} niet gevonden"})
+            emit_json({"error": f"Ticket {args.key} not found"})
             sys.exit(1)
         old = issue["status"]
         issue["status"] = args.status
         save_demo_json("jira_issues.json", db)
         result = {"key": args.key, "from": old, "to": args.status}
     else:
-        result = {"key": args.key, "requested_status": args.status, "note": "Map transitionId per Jira workflow"}
+        base, token, user = _jira_auth()
+        key_q = urllib.parse.quote(args.key, safe="")
+        transitions_resp = http_json(f"{base}/rest/api/2/issue/{key_q}/transitions", token, username=user)
+        transitions = transitions_resp.get("transitions") or []
+        wanted = args.status.strip().lower()
+        match = next(
+            (
+                t
+                for t in transitions
+                if (t.get("name") or "").strip().lower() == wanted
+                or ((t.get("to") or {}).get("name") or "").strip().lower() == wanted
+            ),
+            None,
+        )
+        if not match:
+            available = [t.get("name") for t in transitions if t.get("name")]
+            raise RuntimeError(
+                f"Transition to '{args.status}' not found for {args.key}. Available: {available}"
+            )
+        http_json(
+            f"{base}/rest/api/2/issue/{key_q}/transitions",
+            token,
+            method="POST",
+            payload={"transition": {"id": match["id"]}},
+            username=user,
+        )
+        result = {"key": args.key, "transition_id": match["id"], "to": args.status}
 
     emit_json(result)
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Lokale Jira CLI (No-MCP)")
+    parser = argparse.ArgumentParser(description="Local Jira CLI (No-MCP)")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_get = sub.add_parser("get")
@@ -142,7 +198,7 @@ def main():
     p_tr.set_defaults(func=cmd_transition)
 
     args = parser.parse_args()
-    args.func(args)
+    run_cli(args.func, args)
 
 
 if __name__ == "__main__":

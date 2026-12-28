@@ -1,14 +1,14 @@
 ---
 name: evidence-verification
-description: Controleer via de policy gate of alle verplichte bewijsstukken aanwezig en geldig zijn voordat je stopt.
+description: Verify via the policy gate that all required evidence entries are present, fresh, and valid before stopping.
 ---
 
 # Skill: Evidence Verification Gate
 
-## Commando
+## Command
 ```bash
-python3 hooks/verify_evidence.py --task-type <story_execution|code_review|story_writing|platform_deploy>
+python3 hooks/verify_evidence.py --task-type <github_story_execution|story_execution|code_review|story_writing|platform_deploy>
 ```
 
-## Actie bij BLOCKED (exit code 2)
-Lees het veld `missing_evidence` in de JSON-output, voer alleen de ontbrekende lokale tool-checks uit en draai de verificatie opnieuw.
+## Action on BLOCKED (exit code 2)
+Read `missing_evidence`, `failed_evidence`, and `stale_evidence` in the JSON output, run only the required local tool checks, and re-run verification.
