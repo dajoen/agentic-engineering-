@@ -71,6 +71,8 @@ def cmd_get(args):
             raw = json.loads(raw_text)
         except json.JSONDecodeError as exc:
             raise RuntimeError(f"Invalid JSON returned by gh CLI: {exc}") from exc
+        if not isinstance(raw, dict):
+            raise RuntimeError(f"Unexpected JSON payload returned by gh CLI: expected object, got {type(raw).__name__}")
         compact = {
             "number": raw.get("number"),
             "title": raw.get("title"),
